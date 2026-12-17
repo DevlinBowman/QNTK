@@ -22,7 +22,12 @@ end
 
 function Issue.callback(fn, ...)
     local ok, value, reason = pcall(fn, ...)
-    if not ok then error(Issue.wrap(value, "callback"), 0) end
+    if not ok then
+        local problem = Issue.wrap(value, "callback")
+        -- A callback's missing dependency cannot mean the outer record is absent.
+        if problem.code == "missing" then Issue.raise("callback", problem) end
+        error(problem, 0)
+    end
     if value == nil or value == false then
         Issue.raise("callback", reason or "Transfer was not accepted")
     end

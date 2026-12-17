@@ -1,5 +1,6 @@
 -- Select the latest intact copy under the record lock. Recovery may skip
 -- damaged bytes but must never skip a valid, incompatible application format.
+local Transfer = require("memoria.format.transfer")
 local Envelope = require("memoria.format.envelope")
 local Issue = require("memoria.issue")
 local Snapshots = {}
@@ -12,7 +13,7 @@ end
 
 function Snapshots.compatible(spec, info)
     if info.format ~= spec.format then
-        Issue.raise("format", "Saved format differs from the configured format")
+        Issue.raise("format", ("Saved format %q is incompatible with %q"):format(info.format, spec.format))
     end
 end
 
@@ -20,7 +21,7 @@ function Snapshots.initialized(spec)
     return spec.backend:read(spec.key .. ".initialized", function() return true end)
 end
 
-function Snapshots.select(spec, repair)
+function Snapshots.select(spec, repair, migrations)
     local best, damaged
     for _, suffix in ipairs { ".a", ".b" } do
         local name = spec.key .. suffix
@@ -35,12 +36,24 @@ function Snapshots.select(spec, repair)
         end
     end
     if best then
-        Snapshots.compatible(spec, best)
         best.degraded = damaged or false
+        if best.format ~= spec.format and migrations then
+            local convert = rawget(migrations, best.format)
+            if convert then return best, convert end
+        end
+        Snapshots.compatible(spec, best)
     elseif not repair and (damaged or Snapshots.initialized(spec)) then
         Issue.raise("corrupt", "Neither copy is usable")
     end
     return best
+end
+
+function Snapshots.consume(spec, info, consume)
+    local value = spec.backend:read(info.name, function(read)
+        return Transfer.consume(read, info, consume)
+    end)
+    if value == nil then Issue.raise("io", "Snapshot vanished during load") end
+    return value
 end
 
 function Snapshots.describe(info)

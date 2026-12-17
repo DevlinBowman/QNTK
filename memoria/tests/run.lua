@@ -168,6 +168,7 @@ local function versions()
 end
 
 require("tests.records")
+require("tests.migrations")
 local crc = require("memoria.format.checksum")()
 crc("1234")
 crc("56789")

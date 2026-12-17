@@ -144,7 +144,13 @@ local nextVersion = Memoria.open { location = saveDirectory, format = "settings-
 local saved, issue = nextVersion:migrate("settings", "settings-v1", convertSettings)
 ```
 
-The converter receives the old bytes. Return the new bytes or `nil, reason`. The old copy stays in place if conversion fails. Memoria makes no assumptions about the schema or whether two editions of a rulebook are compatible. Backup, restore and migration materialize a whole record.
+The converter receives the old bytes. Return the new bytes or `nil, reason`. The old copy stays in place if conversion fails. Memoria makes no assumptions about the schema or whether two editions of a rulebook are compatible. Backup, restore and this explicit byte converter materialize a whole record.
+
+For streaming conversion during load, pass a table of source formats to `store:load_into(key, consume, migrations)`. Each entry is a function `convert(read, size, write)` that consumes the full old payload and writes the replacement. Return true or its exact byte count. The [tests](tests/migrations.lua) exercise partial reads, failed validation, writer exclusion and generation selection.
+
+Memoria verifies the newest intact generation under lock. A current-format record goes straight to `consume(read, size)`. A registered older format enters the same publication path as explicit migration. Before publishing, Memoria verifies the staged envelope and calls `consume(read, size, sourceFormat)` on the new payload. The consumer must accept it and consume all bytes. Hold off on installing its result until the outer load succeeds. Unknown formats fail without trying an older slot. Reopen after an uncertain acknowledgement.
+
+The Strata adapter accepts `checkpoint:load(fresh, migrations, prepare)`. Each mapping supplies an `open()` function returning a compatible source session and `convert(legacy, current)` returning the upgraded session. The adapter streams the source and destination checkpoints. It restores the staged bytes against `fresh` and requires a supplied `prepare(restored)` to succeed before migration commits. QNTK builds these handlers from the game's save declaration.
 
 ## Large records
 

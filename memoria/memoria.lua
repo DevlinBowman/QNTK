@@ -4,7 +4,6 @@ local Archive = require("memoria.storage.archive")
 local Issue = require("memoria.issue")
 local Publication = require("memoria.storage.publication")
 local Snapshots = require("memoria.storage.snapshots")
-local Transfer = require("memoria.format.transfer")
 local Store = {}
 Store.__index = Store
 
@@ -44,17 +43,35 @@ function Store:observe(key)
     end)
 end
 
-function Store:load_into(key, consume)
+-- Both explicit and on-load conversions hold the record lock throughout.
+-- An on-load consumer must accept the staged bytes before publication.
+local function migrate(spec, old, convert, validate)
+    local function produce(write)
+        return Snapshots.consume(spec, old, function(read, size)
+            return convert(read, size, write)
+        end)
+    end
+    return Publication.commit(spec, old, produce, true, validate)
+end
+
+function Store:load_into(key, consume, migrations)
     return locked(self, key, function(spec)
-        local info = Snapshots.select(spec)
+        local info, convert = Snapshots.select(spec, false, migrations)
         if not info then
             spec.observed[key] = false
             Issue.raise("missing", "No saved record")
         end
-        local value = spec.backend:read(info.name, function(read)
-            return Transfer.consume(read, info, consume)
-        end)
-        if value == nil then Issue.raise("io", "Snapshot vanished during load") end
+        if convert then
+            local result
+            local function validate(read, size)
+                local value, reason = consume(read, size, info.format)
+                result = value
+                return value, reason
+            end
+            local committed = migrate(spec, info, convert, validate)
+            return result, committed
+        end
+        local value = Snapshots.consume(spec, info, consume)
         spec.observed[key] = info
         return value, Snapshots.describe(info)
     end)
@@ -108,13 +125,9 @@ function Store:migrate(key, from, convert)
         end
         local source = { backend = spec.backend, key = key, limit = spec.limit, format = from }
         local old = current(source)
-        local function produce(write)
-            return spec.backend:read(old.name, function(read)
-                local bytes = read(old.offset, old.size)
-                return write(Issue.callback(convert, bytes))
-            end)
-        end
-        return Publication.commit(spec, old, produce, true)
+        return migrate(spec, old, function(read, size, write)
+            return write(Issue.callback(convert, read(size)))
+        end)
     end)
 end
 

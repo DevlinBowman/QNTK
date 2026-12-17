@@ -51,13 +51,17 @@ local function publish(spec, pending, target, verified)
     return Snapshots.describe(verified)
 end
 
-function Publication.commit(spec, current, producer, restoring)
+function Publication.commit(spec, current, producer, restoring, validate)
     admit(spec, current, restoring)
     local pending = spec.key .. ".pending"
     local target = spec.key .. (current and current.name == spec.key .. ".a" and ".b" or ".a")
     local generation = current and current.generation + 1 or 1
     local function perform()
         local verified = stage(spec, pending, generation, producer)
+        if validate then
+            verified.name = pending
+            Snapshots.consume(spec, verified, validate)
+        end
         return publish(spec, pending, target, verified)
     end
     local ok, result = pcall(perform)
