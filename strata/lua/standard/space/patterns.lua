@@ -1,31 +1,14 @@
 -- Store reusable footprint definitions separately from their owners. A key
 -- selects an indexed sequence of local right/forward offsets, including empty ones.
 local a=require("lua.author")
-local sequence=require("lua.sequence")
+local offsets=require("lua.standard.space.patterns.offsets")
 local pattern=require("lua.standard.space.pattern")
 local Patterns={}
-
-local function integer(value)
-    return type(value)=="number" and value%1==0 and math.abs(value)<=2147483647
-end
-
-local function validate(points)
-    local seen={}
-    for _,point in ipairs(sequence(points,"pattern offsets")) do
-        assert(#sequence(point,"right, forward")==2 and integer(point[1]) and integer(point[2]),
-            "expected integer right, forward")
-        local right,forward=point[1],point[2]
-        local column=seen[right] or {}
-        assert(not column[forward],"duplicate pattern offset")
-        column[forward]=true
-        seen[right]=column
-    end
-end
 
 function Patterns:add(key,points)
     assert(not self.sealed,"pattern catalog already compiled")
     assert(key==self.count+1,"expected next pattern key")
-    validate(points)
+    offsets.validate(points)
     for _,point in ipairs(points) do
         local row={[self.key]=key,[self.right]=point[1],[self.forward]=point[2]}
         self.allocate(row)
