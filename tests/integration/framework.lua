@@ -3,11 +3,16 @@
 local qntk = require("qntk")
 local courier = require("examples.courier.game")
 local library = arg[1]
+local deliveries = qntk.View.facts("deliveries","Delivered",function(entry,actor,session)
+    if entry.actor~=actor then return end
+    local calls = session:explain(entry.event).calls
+    return {depot="Depot "..entry.inputs.to,started=calls[#calls].revision}
+end):withReceipts()
 local surface = {
     disclosure="legal",
     candidates={{command="Dispatch",args={3}}},
     describe=function(id) return {name="Depot "..id} end,
-    fields={{key="credit",project=function(s) return s:get(1,"credit") end}},
+    fields={deliveries,{key="credit",project=function(s) return s:get(1,"credit") end}},
 }
 local game = {
     rules=courier.build,surface=surface,undo=true,
@@ -19,9 +24,14 @@ local function resume()
     local match = assert(qntk.match(game,options))
     local ui = match:controls()
     assert(not (ui.host or ui.session or ui.saved or ui.close))
+    local publication = ui.decision
+    assert(ui==match:controls() and publication==match.decision)
     local first,client = ui.routes[1],match.host:client(1)
-    assert(ui:play(first))
-    assert(ui.request and #ui.answers==2 and ui.canUndo)
+    assert(not ui:play({route=first.route}))
+    assert(ui.decision==publication)
+    local sent,_,start = ui:play(first)
+    assert(sent and start.revision==1 and #start.evidence.deliveries==0)
+    assert(ui.request and #ui.answers==2 and ui.canUndo and ui.decision~=publication)
     assert(not ui:play(first))
     match:close()
     assert(not client:view() and not ui:play(first) and not ui.view)
@@ -29,11 +39,19 @@ local function resume()
     ui = match:controls()
     assert(ui.request and not ui.canUndo)
     local row = ui.answers[1]
+    local id = row.value
+    row.value = ui.answers[2].value
+    assert(not ui:preview(row) and not ui:play(row))
+    row.value = id
     assert(row.data.name=="Depot 4")
     local before = match.session:save()
     assert(ui:preview(row) and match.session:save()==before)
-    assert(ui:play(row) and ui.view.credit==1)
-    assert(ui:undo() and ui.view.credit==0 and ui.request)
+    local ok,_,answer = ui:play(row)
+    assert(ok and ui.view.credit==1 and answer.revision==2)
+    local delivery = answer.evidence.deliveries[1]
+    assert(delivery.depot==row.data.name and delivery.started==start.revision)
+    assert(delivery.evidence.revision==answer.revision)
+    assert(ui:undo() and ui.view.credit==0 and ui.request and #ui.view.deliveries==0)
     assert(not ui:play(row) and not ui:undo())
     assert(ui:play(ui.answers[2]) and ui:restart())
     assert(not ui.request and ui.view.credit==0 and not ui.canUndo)
@@ -47,9 +65,13 @@ local function conflicts()
     local second = assert(qntk.match(game,options))
     assert(second:play(second.answers[1]))
     local state = first.session:save()
+    local prior,row = first.decision,first.answers[1]
     assert(not first:undo() and not first:restart())
     assert(first.canUndo and first.session:save()==state)
-    assert(not first:play(first.answers[1]))
+    assert(first.decision==prior)
+    local ok,issue,receipt = first:play(row)
+    assert(not ok and issue and not receipt)
+    assert(first.decision~=prior and not first:preview(row))
     assert(first.canUndo and first.session:save()==state and first.request)
     first:close()
     second:close()
@@ -80,6 +102,27 @@ local function invalidTurn()
     match:close()
 end
 
+local function failedRebind()
+    local failing = false
+    local match = assert(qntk.match({
+        rules=courier.build,surface=surface,
+        seat=function()
+            if failing then error("seat temporarily unavailable") end
+            return 1
+        end,
+    },{library=library}))
+    local ui,before = match:controls(),match.session:save()
+    local row,client = ui.routes[1],match.host:client(1)
+    failing = true
+    local ok,first,second = ui:play(row)
+    assert(not ok and first and second and not ui.decision and not client:view())
+    assert(not ui:play(row) and not match:recover() and match.session:save()==before)
+    failing = false
+    assert(match:recover() and not ui:play(row) and ui:play(ui.routes[1]) and ui.request)
+    match:close()
+    assert(not match:recover())
+end
+
 local function independent()
     local bare = {rules=courier.build,surface=surface}
     local first = assert(qntk.match(bare,{library=library}))
@@ -93,6 +136,7 @@ end
 
 assert(not package.loaded.forma and not package.loaded.memoria)
 independent()
+failedRebind()
 invalidTurn()
 assert(not package.loaded.memoria and not package.loaded.forma)
 resume()

@@ -6,8 +6,19 @@ local paths = {"?.lua","strata/?.lua","strata/?/init.lua","porta/?.lua","forma/?
 for i,path in ipairs(paths) do paths[i] = root..path end
 package.path = table.concat(paths,";")..";"..package.path
 
-local modules = {strata="lua.strata",porta="porta",forma="forma",memoria="memoria"}
+local modules = {
+    strata="lua.strata",porta="porta",forma="forma",memoria="memoria",
+    Grid="qntk.authoring.grid",
+    Options="qntk.authoring.options",View="qntk.interaction.view",
+    Parameter="qntk.authoring.parameter",Route="qntk.interaction.route",
+}
 local qntk = setmetatable({},{__index=function(api,key)
+    if key=="Concept" or key=="Action" then
+        return require("qntk.authoring.definition")[key]
+    end
+    if key=="Offset" or key=="Offsets" then
+        return require("qntk.authoring.offset")[key]
+    end
     if not modules[key] then return end
     local library = require(modules[key])
     rawset(api,key,library)
@@ -24,6 +35,10 @@ end
 function qntk.match(game,options)
     options = options or {}
     return require("qntk.session.match").open(game,options,options.library or native())
+end
+
+function qntk.selection(match,fields)
+    return require("qntk.interaction.selection").new(match,fields)
 end
 
 function qntk.screen(layout)

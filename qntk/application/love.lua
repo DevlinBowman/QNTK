@@ -9,7 +9,12 @@ end
 
 local function start(app,open,mount)
     if app.background then love.graphics.setBackgroundColor(app.background) end
-    local match = assert(open(app.game,{location=location(app.game)}))
+    local match,code,detail = open(app.game,{location=location(app.game)})
+    if not match then
+        local save = app.game.save
+        local name = save and (save.name.." ("..save.format..")") or "match"
+        error("Cannot open "..name.." ["..tostring(code).."] "..(detail or "Load failed"),0)
+    end
     local ok,screen = pcall(function() return mount(app.screen(match:controls())) end)
     if not ok then
         match:close()
