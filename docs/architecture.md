@@ -1,0 +1,48 @@
+# Architecture and interoperability
+
+[QNTK](../README.md) · [Intent](../INTENT.md) · [Framework API](quickstart.md) · [Development](development.md)
+
+## One declaration, one owner
+
+An author declares something once. The owner preserves its meaning through the operations it supports. A caller should be able to follow a decision from the original declaration to an observable result without recreating the owner's reasoning. Sharing an implementation must preserve distinctions the author relies on.
+
+For example, a screen can replace a list of destinations with a board. The board maps a pointer to an advertised choice. The same choice still goes through the same admission check. Two choices that occupy the same cell keep their distinct identities.
+
+| Owner | What the author supplies | What the library maintains |
+| --- | --- | --- |
+| Strata | Concepts, actions, rules and disclosure policy | Legal execution, pending decisions, consequences, evidence and replay |
+| Porta | Participants, controllers, room and connection policy | Bound clients, delivery, revisions, retries, handoff and rejoin |
+| Forma | Components, styling, layout and gestures | Retained views, input, geometry, drawing and animation |
+| Memoria | Record names, formats, codecs and grouping | Verified storage, publication, generation checks and recovery |
+| QNTK | Game declaration, optional persistence and screen factory | Local match bindings, checkpoints, recovery, participant handoff and application callbacks |
+| Application | The game, public information, active seat, outcome and screen | Domain and product policy, including when to request a new game |
+
+The [framework](../qntk.lua) coordinates independent local matches. Each match owns its session and bindings. The optional desktop adapter installs LÖVE callbacks only when explicitly run. A headless host can omit Forma. A tool can use Forma and Memoria with no rules engine. An application may substitute its own provider or storage backend through the existing contracts.
+
+## Follow a decision
+
+1. The game supplies a [Strata player surface](../strata/docs/players.md). The host binds the actor. The endpoint determines which actions, answers and previews that viewer can receive.
+2. The [Porta provider](../porta/porta/providers/strata.lua) adapts that endpoint. [Porta](../porta/README.md#make-a-decision) ties requests to a participant and retires obsolete decisions. Seat identity and the current actor can differ.
+3. A [Forma control](../porta/README.md#use-forma) presents a published choice. A [custom control](../porta/tests/forma.lua) can use the same invocation. Drawing, hovering or skipping an animation cannot advance the match.
+4. The provider validates the submission against the current authority. Use a fresh decision after a rejection or a handoff. An uncertain delivery follows [Porta's receipt recovery](../porta/docs/hosting.md). Creating a new submission can repeat an action.
+
+The host retains live pages, rule evidence and storage handles. Screens receive scoped operations and detached public data. An external game can supply [its own provider](../porta/tests/game.lua) without importing Strata.
+
+## What survives an interruption?
+
+| Situation | Owner and evidence | What to do |
+| --- | --- | --- |
+| An actor changes while a screen is open | [Porta notifications](../porta/README.md#follow-changes) | Retire the old interaction and read the new view for the same participant. |
+| A reply is lost while the host stays alive | [Porta attachment and receipt](../porta/tests/hosting/recovery.lua) | Rejoin the same binding while permitted and resolve the outstanding request. |
+| A client misses a projection update | [Porta projection checkpoint](../porta/docs/hosting.md#private-projection-changes) | Refresh the private display baseline. It cannot recreate the match. |
+| The host exits during a choice | [Strata checkpoint](../strata/docs/lua.md) and [Memoria record](../memoria/README.md#save-a-strata-session) | Load into a compatible fresh session. The local match binds fresh participants. Custom hosts own their replacement policy. |
+| A write is interrupted | [Memoria recovery](../memoria/README.md#what-happens-when-a-save-fails) | Read the most recent valid generation and handle any reported degradation. |
+| A developer wants to reproduce a UI interaction | [Porta recording](../porta/README.md#record-or-connect) | Play recorded exchanges in order. To reproduce authoritative outcomes, use Strata replay. |
+
+A save can pass storage checks and still fail rulebook admission. Keep a working session until the replacement has passed both checks. Persist related records together when a partial update would violate an application invariant. The game determines what a purchase or reward means.
+
+## Where to make a change
+
+Start with a small example against existing public calls. If the problem concerns one library's guarantee, fix it there and add a focused test. Put shared lifecycle behavior in QNTK and game-specific policy in the application. Reuse the [optional Forma adapter](../porta/porta/forma.lua) and [Strata checkpoint adapter](../memoria/memoria/strata.lua) where they fit. An adapter should only load the libraries it connects when explicitly selected.
+
+Before creating a common interface, test whether the operations actually have the same inputs, authority, lifetime and failure behavior. In particular, a rule revision, connection generation, mounted view and durable record generation all have different owners. They are unsafe substitutes for one another.

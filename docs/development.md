@@ -1,0 +1,46 @@
+# Development and verification
+
+[QNTK](../README.md) · [Architecture](architecture.md)
+
+## Run a focused check
+
+From the QNTK root, use `./tools/check.sh` for the full headless suite. Select a smaller check when working in one domain.
+
+| Argument | What runs | Requirements |
+| --- | --- | --- |
+| `strata` | Native build, CTest, Lua contracts, inventory and mutation checks | CMake 3.16+, C, C++17, LuaJIT and Python 3 |
+| `forma` | Component, layout, input, playback, resource and geometry suites with recorded graphics | Lua and LuaJIT |
+| `porta` | Independent provider, participants, delivery, rooms, recovery, projections and simulated discovery | Lua and LuaJIT |
+| `memoria` | Portable records, filesystem locking, interrupted writes and recovery | Lua and LuaJIT |
+| `integration` | Build Strata, run Memoria including a disk checkpoint, exercise Porta's adapters and check [a pending decision](../tests/integration/continuation.lua) and [external chess](chess-benchmark.md) plus the [framework contract](../tests/integration/framework.lua) | Native build tools, Lua, LuaJIT and Python 3 |
+| `docs` | Check local Markdown file paths | Python 3 |
+
+The shared runner targets macOS and Linux with a single-configuration CMake generator. The initial development checks used macOS arm64, Lua 5.5 and LuaJIT 2.1. Install the listed tools before a full run. Strata's own CMake project can omit optional checks when dependencies are missing. LÖVE is only needed for live graphics examples and the separate native display checks.
+
+The default native build is local to `strata/build/`. Set `QNTK_BUILD_DIR` to use a different build tree. Always build the shared library from the same source as the Lua binding and header. With the default build, run the integration test directly on macOS with `luajit tests/integration/continuation.lua strata/build/libstrata.dylib`. On Linux use `strata/build/libstrata.so`.
+
+## Source and documentation
+
+- The four top-level library directories contain their own implementations, tests and examples. Keep API and detailed design changes beside the code that owns them. Strata's [implementation guide](../strata/engineering/goal/implementation-guide.md) and [ownership inventory](../strata/engineering/audit/ownership.md) apply within their stated scope.
+- Put cross-library behavior in [architecture](architecture.md). Link to the owning reference for fields, methods and error semantics. Keep the root README as a route into the project.
+- Keep playable, cross-library examples in `examples/` with their own launch instructions and headless tests.
+- Use `tests/integration/` for checks across multiple libraries. A change to a shared interaction should have a headless case showing its successful result and what happens on interruption or rejection.
+- Use `tools/` for repository checks. Library-specific tooling stays local. Strata's [offline reference](../strata/tools/api_map/README.md) is generated from the checked-in task map and public exports.
+
+## Using a tested checkout
+
+Run `./bin/qntk check` from a selected checkout for the full headless suite. Use `./tools/check.sh integration` for the cross-library checks and `python3 -B tools/chess_benchmark.py --test` for the standalone chess benchmark. The launcher builds a missing engine. Use `./bin/qntk build` after native source changes.
+
+Keep the game and the SDK in separate repositories. Once a tested SDK commit exists, record its Git revision with the game and select the launcher from a checkout pinned to that revision. A working directory with uncommitted changes is a development dependency. For upgrades, check the candidate revision with its own build directory, run the external game's tests and verify existing saves before switching the game. A checkout path alone does not pin a version.
+
+## Separation from Quali
+
+The initial import used working sources from the four sandbox libraries, including uncommitted changes. The sandbox remains a separate snapshot. There is no automatic synchronization. Develop reusable capabilities here and integrate an explicit SDK revision into the game when it is ready.
+
+The game checkout retains its Strata rulebook and comparison fixtures, Forma migration experiments, network host and transport examples, profile codecs and collection benchmarks. Historical engineering notes preserve the original evidence and identify external source paths as text. Their older measurements describe those experiments. Run the current checks for this checkout.
+
+## Limits of the current evidence
+
+The integration test restores a pending choice through Memoria's memory backend. [Disk continuation](../memoria/tests/strata.lua) and [interrupted publication](../memoria/tests/files.lua) have separate tests. A live host reconnect and a process restart make different promises. A complete application restart with a real remote participant remains an integration question.
+
+The runner uses headless graphics and simulated datagrams. Native rendering, real network transport, a full game migration and cross-platform release compatibility require separate evidence. The repository currently contains development sources only.
