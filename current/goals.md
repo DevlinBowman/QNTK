@@ -11,7 +11,6 @@ An author can name a whole behavior, use it as a part of another behavior and st
 | A · Game authoring | Define the game's vocabulary, relationships, values, selectors and actions. Express a bespoke ability by composing existing operations, conditions, scoped results and interventions. |
 | B · General rules execution | Execute those declarations deterministically, including simultaneous changes, replacement, mandatory settlement, nested attempts, decisions, suspension, rollback and replay. Keep game policy in the game. |
 | C · Language authoring | Expose the same definitions through aliases and composable grammatical forms. Resolve context, time and references before compiling. Report ambiguity and unsupported meaning. Test novel text independently of any training corpus. |
-| Develop with the running game | [Inspect and tune](developer.md) declared behavior through public APIs. The SDK owns the optional tools and can omit them completely without editing game code. |
 | Deliver a playable application | Assemble the rulebook, participants, presentation and durable recovery through one conventional entry point. Each library remains independently usable. |
 
 **Current priority** is internal consistency across A, B and the application boundary. Language authoring depends on those guarantees. Corpus matching, suggestions and generated prose cannot establish that an ability has executable meaning.

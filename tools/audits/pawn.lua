@@ -126,22 +126,19 @@ local function promotion(changed)
     local game = require("game")
     local options = {initial="7k/P7/1p6/8/8/8/8/4K3 w - - 0 1",backend=q.memoria.memory()}
     local match = assert(q.match(game,options))
-    local keys = require("ui.keys")
-    local input = require("ui.input").new(match:controls())
+    local selection = require("rules.route"):selection(match:controls())
     local from,to = B.id("a7"),B.id("a8")
-    input:activate(keys.square(from))
-    input:activate(keys.square(to))
+    assert(selection:activate(from) and selection:activate(to))
     local first = changed and B.knight or B.queen
-    assert(input:home()==keys.promotion(first) and input:scope()[input:home()])
-    assert(#input.move.order==(changed and 2 or 4))
+    assert(selection.order[1]==first)
+    assert(#selection.order==(changed and 2 or 4))
     for _,kind in ipairs({B.queen,B.rook,B.bishop,B.knight}) do
         local expected = not changed or kind==B.knight or kind==B.rook
         local accepted = match.session:fork():submit(1,"Move",{source=from,target=to,promotion=kind})
-        assert((accepted~=nil)==expected and (input.move.choices[kind]~=nil)==expected)
+        assert((accepted~=nil)==expected and (selection.choices[kind]~=nil)==expected)
     end
-    input:point(input:home())
-    assert(input.preview.promotion==first)
-    input:activate(input:home())
+    assert(selection:point(first).row.data.promotion==first)
+    assert(selection:activate(first))
     match:close()
     local restored = assert(q.match(game,options))
     assert(restored.view.moves[1].promotion==first and restored.view.board[to]==first)
@@ -151,7 +148,7 @@ local function promotion(changed)
     assert(move:activate(B.id("e2")) and move.targets[B.id("e3")])
     assert((move.targets[B.id("e4")]~=nil)==(not changed))
     opening:close()
-    print("Pawn movement, promotion admission, order, focus, preview and resume passed")
+    print("Pawn movement, promotion admission, order, preview and resume passed")
 end
 
 if arg[1]=="chess" or arg[1]=="variant" then

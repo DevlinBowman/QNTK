@@ -8,17 +8,6 @@
 
 The check uses the existing literal schema and scalar read paths for checked applications that emit Strata instructions. [Setup arithmetic](../tests/integration/authoring.lua) still works with plain numbers. Executable builders that copied a literal from the use need to [bind the operand](../docs/authoring.md#keep-the-argument-attached-to-its-use). A field with no literal contract and no declaration reference remains outside this guarantee.
 
-## Live motion tuning
-
-**December 17, 2026.** The [developer domain](developer.md) has a headless host API. Run `./tools/check.sh developer` to exercise both fixtures.
-
-- [Motion](../tests/developer/motion.lua) uses the same bounce twice in a leap. Lua 5.5 and LuaJIT check independent uses, invalid edits, reset, stale visits and a Memoria preset conflict on the memory backend.
-- [Chess](../tests/developer/chess.lua) drives a rejected drop through the mounted board. An in-flight bounce kept its original height of 6. The next reached 12 and reset returned to 6. The neighboring square, match checkpoint and public decision stayed unchanged.
-- A LuaJIT probe with a fresh temporary disk store saved impact amount 0.3 and landing height 12. A new store recovered both values, published an empty reset and refused a stale writer.
-- The full headless chess suite passed through a temporary SDK root containing the launcher, QNTK runtime and its four library directories, with no developer directory. This exercised source loading. Release packaging still needs its own check.
-
-This covers one mounted visit. A separate window, capture and replay, shared edits, project writeback and a packaged distribution remain open.
-
 ## Named inputs in composed actions
 
 **December 17, 2026 · Case 11.** The [structured input probe](#structured-input-probe) now fails during composition. The owner already links each declaration once per position. The [field checks](../strata/lua/standard/symbols/fields.lua) follow those references into derived instructions. The [authoring guide](../docs/authoring.md#bind-a-named-input-to-an-instruction) covers definition builders and parent assembly.

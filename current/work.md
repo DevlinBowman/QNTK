@@ -27,17 +27,6 @@ The ordering reflects the December 17 review. Close a claim only for the paths t
 | Can optional, dynamic and nested arguments share the same evidence? | Follow a value through a named cost, a modifier and a later effect. Confirm public quote, trusted debit, copies and retained outcomes agree. |
 | Which branches contain at least one executable completion? | Use the late refusal fixture and a game where the absence of legal replies ends play. Preserve the cost difference between exploring and proving a complete move. |
 
-## Developer tools
-
-Track the independent [developer domain](developer.md) alongside the rule work above.
-
-| Next question | First proof to seek |
-| --- | --- |
-| Can a companion select the precise mounted behavior? | Open a separate Forma window from the development host, select an action region and tune a discovered parameter. Closing the companion leaves play intact. |
-| Can we repeat an interaction without playing it again? | Loop a captured rejected drop with the same geometry and timing inputs. Scrub it without a second gameplay submission. |
-| Can the author keep an edit across builds? | Show affected uses and a diff. Apply the approved value to its declared project configuration, reject stale writes and reopen without a developer override. |
-| Can the production artifact omit the whole domain? | Build from production dependencies with developer sources and local presets absent. Verify the game runs without tool modules, callbacks or a companion connection. |
-
 ## Ongoing checks
 
 - Plain Lua configuration, optional integers without a default and arbitrary custom checks may lack literal slots. Establish which of these need a typed operand before extending case 12.

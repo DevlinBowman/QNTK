@@ -12,8 +12,6 @@ Start here when picking up work across libraries. This directory lives in the QN
 
 ## Where to resume
 
-**Developer tools** · [Live inspection and tuning](developer.md) is a separate QNTK workstream. Use the running chess rebound as the first acceptance case. The game must still run with the entire developer domain absent.
-
 **17 December 2026** · [Case 11](work.md) now rejects silently dropped named references in composed actions. [Evidence](evidence.md#named-inputs-in-composed-actions) covers both ordinary and compact programs. [Case 12](evidence.md#bound-scalar-inputs) covers declared integer inputs on executable builders. The next exercise is a second mover with overlapping alternatives. Keep the move coordinator independent of piece-specific policy, and use the same application checks on each alternative.
 
 ## How to keep this useful
