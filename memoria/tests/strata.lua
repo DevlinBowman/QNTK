@@ -1,0 +1,45 @@
+-- Prove a game can stop at a live Strata question and resume with exactly
+-- the original legal answers. The game alone validates resumed play.
+local directory, root, library = assert(arg[1]), assert(arg[2]), assert(arg[3])
+package.path = root .. "/?.lua;" .. root .. "/?/init.lua;" .. package.path
+local Memoria = require("memoria")
+local checkpoint = require("memoria.strata")
+local Strata = require("lua.strata")
+local game = require("examples.courier.game").build()
+
+local function storage()
+    return Memoria.open { location = directory, format = "courier-v1" }
+end
+
+local original = Strata.open(library, game)
+assert(original:submit(1, "Dispatch", {3}))
+local before = original:save()
+assert(original:pending(1))
+local saved = assert(checkpoint(storage(), "courier"):save(original))
+assert(saved.size == #before)
+assert(original:answer(1, original:pending(1), 5))
+local resumed, info = checkpoint(storage(), "courier"):load(Strata.open(library, game))
+assert(resumed, tostring(info))
+assert(resumed:save() == before)
+assert(not resumed:pending(2))
+local request = assert(resumed:pending(1))
+assert(#request.choices == 2)
+assert(not resumed:answer(1, request, 3))
+assert(resumed:save() == before and resumed:pending(1).id == request.id)
+assert(resumed:answer(1, request, 4))
+assert(resumed:get(3, "carrier") == 4 and original:get(3, "carrier") == 5)
+assert(resumed:save() == resumed:replay():save())
+local match = checkpoint(storage(), "courier")
+local backup = assert(match:backup())
+assert(match:load(Strata.open(library, game)))
+assert(match:save(resumed).generation == 2)
+local wrong = Memoria.open { backend = Memoria.memory(), format = "courier-v1" }
+assert(wrong:save("courier", "not a checkpoint"))
+local invalid, issue = match:restore(assert(wrong:backup("courier")), Strata.open(library, game))
+assert(not invalid and issue.code == "callback")
+assert(storage():inspect("courier").generation == 2)
+assert(match:load(Strata.open(library, game)):save() == resumed:save())
+local recovered, receipt = match:restore(backup, Strata.open(library, game))
+assert(receipt.generation == 3 and recovered:save() == before)
+assert(match:load(Strata.open(library, game)):save() == before)
+print("Strata suspended choice, independent restoration, backup admission and replay passed", saved.size, "bytes")
