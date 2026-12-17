@@ -20,6 +20,8 @@ Keep the game in its own repository. Point its launch script or development tool
 
 ## What belongs in the game
 
+For a working example of reusable actions and typed concepts, [author a piece](authoring.md).
+
 The [chess entry point](../examples/chess/main.lua) is a complete application bootstrap.
 
 ```lua
@@ -57,18 +59,65 @@ match:close()
 | `players` | Number of local humans. Defaults to one. |
 | `seat(session)` | Choose the active participant, including during prompts. Defaults to seat one. |
 | `result(view, routes, request, answers)` | Optional adjudication. Return a truthy result to finish play. |
-| `save` | Optional table with `name` and `format`. Enables resume and checkpointing on play, undo and restart. Omit for transient play. |
+| `save` | Optional table with `name`, `format` and optional [migrations](#upgrading-saved-games). Enables resume and checkpointing on play, undo and restart. Omit for transient play. |
 | `undo` | Set to true to retain one previous position in memory. |
 
 Options supply an existing save directory via `location` or a Memoria `backend` when persistence is enabled. The desktop adapter uses the application's LÖVE save directory under `matches/`. An optional `initial` starts a fresh scenario. An optional `library` overrides the native library path for a host.
 
 A missing checkpoint starts a new game. Other load failures return `nil, code`. Invalid configuration or a malformed rulebook raises a Lua error. An accepted move that fails to save restores the previous position and returns `nil, reason`. A conflicting writer requires reopening the match. Undo history expires on restart or close.
 
+If both the next publication and restoration of the previous page fail, `play` returns `nil, originalIssue, rebindIssue`. The trusted match retains the previous session. There is no active decision until the host repairs the callback and calls `match:recover()`. Closing the match abandons that retry. Treat each issued row, including its public data, as read-only. Keep display decorations in screen state.
+
+### Upgrading saved games
+
+Keep the same save name and give the new rulebook a new format. In `game.save.migrations`, map each supported source format to its reader and a conversion to the current rules. Both headless matches and desktop startup use this declaration.
+
+```lua
+save = {
+    name = "chess",
+    format = "chess-v2",
+    migrations = {
+        ["chess-v1"] = {
+            rules = function(initial) return require("migrations.v1.game")(initial) end,
+            convert = require("rules.migrate"),
+        },
+    },
+}
+```
+
+The [chess example](../examples/chess/game.lua) ships the [original rulebook](../examples/chess/migrations/v1/game.lua) because Strata checks the exact setup and compiled rules. Only a matching old save loads it. The reader receives the same `options.initial` as the current rules. Supply a compatible starting position.
+
+`convert(legacy, fresh)` gets the restored old session and an isolated current session. Return a session compatible with the current rules or `nil, reason`. Chess [resubmits committed moves](../examples/chess/rules/migrate.lua), checks the resulting position and verifies replay. Each game decides what must survive. Provide a direct converter for each supported format. Use ordinary functions to share conversion steps.
+
+Memoria holds the record lock during conversion. Keep callbacks free of external side effects and avoid writes to the same record. QNTK restores the staged checkpoint against the current rules and builds the first participant decision before Memoria publishes it. Success advances the generation once. Subsequent opens follow normal resume. The previous generation remains in the alternate slot until another save uses it.
+
+Unknown formats return `nil, "format", detail`. A failed read, conversion or preparation leaves the selected generation in place. A lost publication acknowledgement returns `uncertain`. Reopen to discover which generation survived. Only a missing record starts fresh. See the [suspended choice test](../tests/integration/migrations.lua) and [chess upgrade test](../examples/chess/tests/migration.lua).
+
 ### Decisions and controls
 
-Read `view`, `seat`, `routes`, `request`, `answers`, `result` and `canUndo` from the match. Pass an original current route or answer to `:preview(row)` for a projected view or `:play(row)` to act. Use `:undo()` and `:restart()` for explicit replacement. Mutations return true on success or `nil, reason` on refusal. Read the current rows again after a change or rollback.
+Read `decision`, `view`, `seat`, `routes`, `request`, `answers`, `result` and `canUndo` from the match. Pass an original current route or answer to `:preview(row)` for a projected view or `:play(row)` to act. Use `:undo()` and `:restart()` for explicit replacement. Mutations return true on success or `nil, reason` on refusal. Read the current rows again after a change or rollback.
 
-Use `match:controls()` for a local screen. It exposes those operations and the current public decision. The trusted host retains `match.session`, `match.host` and `match:close()`. Bypassing the match to mutate these handles bypasses its checkpoint and turn policy. Use the standalone APIs for custom lifecycles, network clients, controllers, nested decisions or numeric ranges.
+Use `match:controls()` for a local screen. It exposes those operations and the current public decision. The trusted host retains `match.session`, `match.host` and `match:close()`. Bypassing the match to mutate these handles bypasses its checkpoint and turn policy. For a row with `more`, call `:choices(row)` and use the returned `routes` within this decision. An expandable row is also submittable when marked `direct`. Use the standalone APIs for custom lifecycles, network clients, bots or numeric ranges.
+
+### Inspecting accepted results
+
+On success, `local ok, why, receipt = match:play(row)` returns `true, nil, receipt` after the next decision and any required save succeed. The controls, route selection and input adapter forward this result on submission. Selecting a source or opening a submenu produces no receipt. Check `ok` first because the third return on a failed recovery is a diagnostic.
+
+The receipt carries Porta's submission ID, accepted Strata revision and any public outcome. A game can opt a history field into receipts. Add the field to `surface.fields` once. Public history and the submission result then share its projection.
+
+```lua
+local deliveries = Q.View.facts("deliveries","Delivered",function(entry,actor,session)
+    if entry.actor~=actor then return nil end
+    local calls = session:explain(entry.event).calls
+    return {depot="Depot "..entry.inputs.to,started=calls[#calls].revision}
+end):withReceipts()
+```
+
+In the [courier example](../tests/integration/framework.lua) the game makes depot labels public. Dispatch opens a prompt at revision 1, so `receipt.evidence.deliveries` is empty. Answering produces a delivery at revision 2. Its `started` field follows Strata's recorded calls back to revision 1. Expose that earlier context only when the viewer may know it.
+
+- Return a table of permitted fields or `nil` to omit an occurrence. A fourth argument to `Q.View.facts` can translate fields in place with `function(row,ref) row.item = ref(row.item) end`. Use the viewer translator for private identifiers. An existing [route history](../tests/integration/transfer.lua) can call `:withReceipts()` directly and reuse its declared reference mapping.
+- Opting in reserves `row.evidence`. It carries the producing revision and an opaque viewer-scoped occurrence reference. Two equal results remain distinct. Each receipt includes detached rows from the submitting participant's presented history for that revision, even across a seat change. A removed field stays absent. An empty list means zero visible rows.
+- A revision groups work produced during one accepted input. It cannot identify a particular nested call or all future consequences. Use retained Strata links for those questions. Undo can reuse a revision. Reopening rebuilds history with fresh references. Keep receipt snapshots separate from live permissions.
 
 ### qntk.run(app) and qntk.screen(layout)
 

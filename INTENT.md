@@ -4,6 +4,8 @@
 
 QNTK is a unified development framework built from four independently usable libraries. Each library owns a capability. QNTK owns the conventions, defaults and coordination that make those capabilities work together. A developer can start with one example, follow a move through it, then learn individual APIs as needed.
 
+Use [current direction](current/README.md) to find the active priorities, acceptance cases and verification evidence across libraries.
+
 ## Dependency direction
 
 Applications may use QNTK or any library directly. QNTK depends on the libraries through their public contracts. A library must remain usable without QNTK or its siblings. Optional adapters load only the dependencies they connect.

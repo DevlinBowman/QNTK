@@ -1,0 +1,24 @@
+# QNTK · Current direction
+
+**Developers describe their game. QNTK assembles the environment that runs it.** The immediate goal is to preserve what the author meant all the way through a decision, a consequence and a recovered match.
+
+Start here when picking up work across libraries. This directory lives in the QNTK checkout. It contains no independent project, runtime state or generated inventory.
+
+1. Read [Goals and values](goals.md) for the outcome and the decisions we protect.
+2. Pick the first unresolved guarantee in [Work and acceptance](work.md). Check neighboring work and use the smallest failing combination you can demonstrate.
+3. Read [Evidence](evidence.md) before repeating a test or claiming a fix. Record the behavior observed, its scope and the next unproven case.
+
+[Framework intent](../INTENT.md) and the [Strata implementation guide](../strata/engineering/goal/implementation-guide.md) govern design. [Architecture](../docs/architecture.md), [identity](../docs/identity.md) and [authoring](../docs/authoring.md) describe the public boundaries. Keep detailed implementation evidence with the responsible library. Link to it here. If the implementation and the intent disagree, record the gap.
+
+## Where to resume
+
+**Developer tools** · [Live inspection and tuning](developer.md) is a separate QNTK workstream. Use the running chess rebound as the first acceptance case. The game must still run with the entire developer domain absent.
+
+**17 December 2026** · [Case 11](work.md) now rejects silently dropped named references in composed actions. [Evidence](evidence.md#named-inputs-in-composed-actions) covers both ordinary and compact programs. [Case 12](evidence.md#bound-scalar-inputs) covers declared integer inputs on executable builders. The next exercise is a second mover with overlapping alternatives. Keep the move coordinator independent of piece-specific policy, and use the same application checks on each alternative.
+
+## How to keep this useful
+
+- Keep one row per unresolved guarantee. State the owner, the smallest counterexample, and the observation that closes it. Split partially proven claims.
+- Preserve the difference between a product decision, an observed defect, an implementation proposal and an untested question. Date evidence and say which checkout or command it covers.
+- When work changes direction, update the current recommendation and its reason. Move resolved examples into evidence. Leave superseded implementation details in version history.
+- Before taking on a feature, identify which existing declaration or occurrence supplies its facts. Give a new mechanism a concrete failing example first.

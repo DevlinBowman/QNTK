@@ -26,3 +26,11 @@ python3 -B tools/chess_benchmark.py --test
 The [benchmark](../tools/chess_benchmark.py) prints current counts and copies only the example's Lua files into a temporary directory outside the checkout. It runs the selected SDK launcher against that game. Omit `--test` to count only. The automated checks use a headless graphics fixture.
 
 Require the same legal move counts, special moves, inspection, turn display, promotion, replay, save conflict recovery, resume and input behavior. [A second rulebook](../tests/integration/framework.lua) checks pending choices, isolated matches, empty or incompatible saves and stale input independently of chess.
+
+## Authoring pass
+
+The [pawn](../examples/chess/pieces/standard.lua) now supplies the movement uses and promotion choices. The [route](../examples/chess/rules/route.lua) supplies the public mapping to the surface, history and selection. The panel and initial focus use only issued options. Run `luajit tools/audits/pawn.lua variant` to change the pawn in isolation and verify those paths. The [developer guide](authoring.md) explains how to define a tool.
+
+The [courier test](../tests/integration/authoring.lua) exercises dependent choices through the scoped match, including recovery and expiry. Chess still needs fully probed moves. Counting an expandable branch as a legal reply can change a checkmate result.
+
+The [ownership check](../examples/chess/tests/ownership.lua) follows an individual unit through movement, promotion, castling, undo and reopening. For a pawn, the Moved fact also identifies the exact PawnStep occurrence. The [surface](../examples/chess/surface.lua) follows that reference to the authored application site. [Identity checks](../examples/chess/tests/identity.lua) verify that selecting e2–e4 returns one move at `movement.2` in `receipt.evidence.moves`. Moving a knight returns a move without a pawn site. Each [receipt](quickstart.md#inspecting-accepted-results) uses the submitting player's published history.
