@@ -10,18 +10,8 @@ local x, y = get(from,"file"), get(from,"rank")
 local tx, ty = get(to,"file"), get(to,"rank")
 local dx = a.abs(a.sub(tx,x))
 local home = a.sub(a.mul(side,7),6)
-local forward = a.sub(3,a.mul(side,2))
+local Pawn = require("rules.pawn")
 local function empty(square) return eq(get(square,"kind"),0) end
-
-local function pawn()
-    local nextRank = a.add(y,forward)
-    local first = eq(y,a.add(home,forward))
-    local two = both(first,eq(ty,a.add(nextRank,forward)))
-    local advance = either(eq(ty,nextRank),a.and_then(two,empty(a.invoke("Square",x,nextRank))))
-    local eligible = either(a.negate(empty(to)),eq(get(a.ref(1),"ep"),to))
-    return either(both(both(eq(x,tx),empty(to)),advance),
-        both(eligible,a.invoke("Attacks",from,to)))
-end
 
 local function castle(file, rookFile, crossing)
     local rook = a.invoke("Square",rookFile,y)
@@ -42,7 +32,7 @@ end
 
 local function reachable()
     local available = both(a.negate(eq(side,get(to,"side"))),a.negate(eq(get(to,"kind"),B.king)))
-    local move = either(a.and_then(eq(kind,B.pawn),pawn()),
+    local move = either(a.and_then(eq(kind,B.pawn),Pawn.reachable),
         a.and_then(a.negate(eq(kind,B.pawn)),either(a.invoke("Attacks",from,to),castling())))
     return a.and_then(both(get(to,"cell"),available),move)
 end

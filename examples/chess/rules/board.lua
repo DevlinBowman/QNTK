@@ -2,6 +2,9 @@
 -- and 2, followed by the 64 squares in algebraic order from a1 to h8.
 local Board = { pawn=1, knight=2, bishop=3, rook=4, queen=5, king=6 }
 local letters = "PNBRQK"
+Board.pieceNames = {"pawn","knight","bishop","rook","queen","king"}
+
+function Board.letter(kind) return letters:sub(kind,kind) end
 
 function Board.square(file, rank) return 2 + (rank - 1) * 8 + file end
 
@@ -20,6 +23,7 @@ local function cell(file, rank, piece, rights)
     if side == 2 then flag = flag:lower() end
     return { id=Board.square(file,rank), cell=true, file=file, rank=rank,
         rising=file-rank, falling=file+rank, side=side, kind=kind,
+        unit=kind~=0 and Board.square(file,rank) or 0,
         virgin=kind==Board.king or (kind==Board.rook and rights:find(flag,1,true)~=nil) }
 end
 
@@ -47,6 +51,7 @@ end
 
 Board.fields = {
     {"seat","int",0}, {"turn","int",1}, {"quiet","int",0}, {"ep","ref",1},
+    {"unit","int",0}, {"grant","event",0},
     {"cell","bool",false}, {"file","int",0}, {"rank","int",0},
     {"rising","int",0}, {"falling","int",0}, {"kind","int",0},
     {"side","int",0}, {"virgin","bool",false},
