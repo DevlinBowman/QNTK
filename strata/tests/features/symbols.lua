@@ -1,0 +1,88 @@
+-- Prove that symbolic contracts drive admission, detached reverse lookups and
+-- distinct native outcomes for two operations with identical physical effects.
+local S=require("lua.standard").Symbols
+local Session=require("lua.strata")
+local courier=require("examples.courier.game")
+local a=require("lua.author")
+local command=a.invoke(courier.Deliver,a.ref(3),a.ref(4))
+assert(a.lower({command})[3].name=="Deliver" and command.name==courier.Deliver)
+local spec=courier.build()
+local s=Session.open(arg[1],spec)
+local users=S.usedBy(s,courier.Transfer)
+assert(#users==2 and users[1].id==courier.Deliver.id and users[2].id==courier.Reroute.id)
+users[1].id="edited"
+assert(S.usedBy(s,courier.Transfer)[1].id==courier.Deliver.id)
+local row=S.describe(s,courier.Deliver)
+assert(row.bindings.parcel.type==courier.Parcel.id and row.bindings.to.type==courier.Depot.id)
+assert(#row.bindings.to.reads==3 and #row.uses==4)
+assert(s:query(1,"Deliver.allowed",{3,4})==1 and s:query(2,"Deliver.allowed",{3,4})==0)
+local send=S.describe(s,"Command.Send")
+assert(send.uses[1].id==courier.Deliver.id and send.uses[1].site=="call")
+local reward=S.describe(s,"Rule.Reward")
+assert(reward.uses[1].id=="Fact.Delivered" and reward.uses[1].site=="after")
+local before=s:save()
+assert(not s:submit(1,"Send",{4,3}) and not s:submit(1,"Redirect",{3,4}))
+assert(s:save()==before)
+local waiting=s:fork()
+assert(waiting:submit(1,"Dispatch",{3}))
+local request=waiting:pending(1)
+assert(request and not waiting:pending(2))
+local resumed=Session.open(arg[1],courier.build()):restore(waiting:save())
+assert(not resumed:answer(2,request,4))
+assert(resumed:answer(1,request,5) and resumed:get(3,"carrier")==5)
+assert(resumed:get(1,"credit")==1 and not resumed:answer(1,request,4))
+assert(resumed:replay():save()==resumed:save())
+local branch=s:fork()
+assert(branch:submit(2,"Redirect",{3,4}) and s:submit(1,"Send",{3,4}))
+assert(s:get(3,"carrier")==4 and branch:get(3,"carrier")==4)
+assert(s:get(1,"credit")==1 and branch:get(2,"credit")==0)
+assert(#s:events("Delivered")==1 and #branch:events("Rerouted")==1)
+assert(s:query(2,"Reroute.allowed",{3,4})==0)
+assert(s:replay():save()==s:save() and #S.usedBy(s:restore(s:save()),courier.Transfer)==2)
+
+local transfer=s:events(courier.Transfer)[1]
+assert(s:occurrence(transfer).symbol==courier.Transfer.id)
+assert(s:replay():occurrence(transfer).symbol==courier.Transfer.id)
+local trace=S.explain(s,s:events("Delivered")[1])
+assert(trace.calls[1].symbol=="Fact.Delivered" and trace.calls[1].inputs.parcel==3)
+assert(trace.calls[2].symbol==courier.Deliver.id and trace.calls[2].inputs.to==4)
+assert(trace.calls[3].symbol=="Command.Send")
+
+-- Authored constants retain nominal dependencies even in raw commands.
+local scale=S.define("Scale","Travel",{price=3,enabled=false})
+local amount=a.constant(scale,"price")
+local function constants()
+    local g=S.catalog()
+    local D=require("lua.standard.definition")
+    local command=D.command("Quote","",{},"int",amount)
+    local records=g:records{definitions={command}}
+    local edge=records.Symbol["Command.Quote"].uses[1]
+    assert(edge.id==scale.id and edge.site=="constant.price")
+    local lowered=a.lower({amount,a.constant(scale,"enabled")})
+    assert(lowered[1].op=="int" and lowered[1].value==3 and not lowered[1].constant)
+    assert(lowered[2].op=="bool" and lowered[2].value==0 and amount.constant==scale)
+    assert(not pcall(a.constant,scale,"unknown") and not pcall(a.constant,scale,"name"))
+end
+constants()
+
+local graph=S.catalog()
+local scope=graph:scope(courier.Deliver)
+local input=scope:bind(S.binding("subject",courier.Depot))
+local function rejects(f,expected)
+    local ok,why=pcall(f)
+    assert(not ok and tostring(why):find(expected,1,true),tostring(why))
+end
+rejects(function() scope:expect(input,courier.Parcel,"anchor") end,"expected Concept.Parcel")
+rejects(function() scope:read(S.binding("subject",courier.Depot),"charge") end,"foreign binding")
+rejects(function() graph:declare(S.define("Concept","Depot")) end,"duplicate definition")
+rejects(function() courier.Depot.name="Other" end,"immutable")
+
+local shared=S.define("Concept","Shared")
+local many=S.catalog()
+for i=1,513 do many:declare(S.define("Selector","Pick"..i,{result=shared})) end
+local fixture=Session.open(arg[1],{entities={{id=1}},records=many:records(),definitions={}})
+local page=S.usersPage(fixture,shared,3)
+assert(page.pages==3 and page.total==513 and #page==1 and page[1].id=="Selector.Pick513")
+assert(#S.usedBy(fixture,shared)==513)
+
+require("tests.support.input_mapper")(arg[1])

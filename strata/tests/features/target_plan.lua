@@ -1,0 +1,51 @@
+-- Check the public target API without a game adapter, including dependency,
+-- authority, complete and deferred submission, restoration and replay.
+local S=require("lua.standard")
+local Session=require("lua.strata")
+local example=require("examples.courier.dispatch")
+local T=S.Targets
+local function open() return Session.open(arg[1],example.build()) end
+local s=open()
+local record=s:record("Targets",example.action.id)
+local before=s:save()
+local name,choices=T.choices(s,1,record,{},{parcel=2})
+assert(name=="to" and #choices==1 and choices[1]==4)
+assert(not T.check(s,2,record,{}).ok)
+assert(not T.submit(s,2,record,{},{parcel=2,to=4}))
+assert(not T.submit(s,1,record,{},{parcel=2,to=3}))
+assert(not T.submit(s,1,record,{},{to=4}))
+assert(not T.submit(s,1,record,{},{parcle=2}))
+assert(T.check(s,1,record,{},{parcle=2}).parameter=="parcle")
+assert(s:save()==before)
+local proposals={{parcel=2,to=4},{parcel=2,to=3}}
+local batch=T.project(s,1,record,{},proposals)
+assert(#batch==2 and batch[1].ok and not batch[2].ok)
+assert(not pcall(T.project,s,1,record,{},{{parcel=2}}))
+local tree=T.candidate(s,1,record,{},{
+    label="Deliver",describe=function(_,id) return {id=id} end,
+})
+local children=tree.expand()
+assert(#children==1 and children[1].data.input=="parcel" and children[1].data.id==2)
+local leaves=children[1].expand()
+assert(#leaves==1 and leaves[1].data.input=="to" and leaves[1].data.id==4)
+local leaf=leaves[1]
+assert(not leaf.expand and s:probe(1,{leaf.probe})[1].ok)
+assert(not s:probe(2,{leaf.probe})[1].ok and s:save()==before)
+local expanded=s:fork()
+assert(expanded:submit(1,leaf.command,leaf.args))
+local direct=s:fork()
+assert(T.submit(direct,1,record,{},{parcel=2,to=4}))
+assert(direct:save()==expanded:save())
+assert(not direct:pending(1) and direct:get(2,"location")==4)
+assert(T.submit(s,1,record,{}))
+local first=s:pending(1)
+assert(first.name=="parcel" and not s:answer(2,first,2))
+assert(s:answer(1,first,2))
+local waiting=open():restore(s:save())
+local second=waiting:pending(1)
+assert(second.name=="to" and not waiting:answer(1,second,3))
+assert(waiting:answer(1,second,4))
+assert(waiting:get(2,"location")==4 and waiting:get(4,"room")==0)
+assert(waiting:save()==waiting:replay():save())
+
+require("tests.support.filter_command")(arg[1])

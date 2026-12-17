@@ -1,0 +1,44 @@
+/* Carry the handbook palette into a local, keyboard-accessible reference. */
+:root{--ink:#132e40;--teal:#007573;--muted:#496578;--fine:#c6d9d9;--paper:#f6f6f0}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font:16px/1.52 "Helvetica Neue",Arial,sans-serif}
+h1,h2,strong,label{font-family:"Avenir Next",sans-serif}
+a,b{color:var(--teal)}
+a:hover,summary:hover strong{text-decoration:underline}
+a:focus-visible,summary:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+header,.filter{padding:1rem max(5%,calc((100% - 1140px)/2));background:var(--paper)}
+.bar,.flow{display:flex;align-items:center;gap:1rem}
+header .bar{justify-content:space-between;font-size:.82rem;color:var(--teal);padding:.4rem 0 1rem;border-bottom:1px solid}
+nav a{margin-right:1rem;text-decoration:none;font-weight:600}
+h1{font-size:clamp(3rem,8vw,5.5rem);letter-spacing:-.05em;line-height:1.1;margin:1.5rem 0 0}
+header p{font-size:1.11rem;max-width:42rem;margin:.5rem 0 1.6rem}
+.flow{gap:0;align-items:stretch;border-top:1px solid var(--fine)}
+.flow div{flex:1;padding:1rem .6rem 1rem 0;font-size:.9rem}
+.flow strong,.flow b{display:block}.flow strong{font-size:1.25rem;margin:.2rem 0}
+.flow b{font-size:.75rem;letter-spacing:.05em}
+.filter{position:sticky;top:0;background:white;z-index:1;border-block:1px solid var(--fine)}
+input,button{padding:.58rem .85rem;border:1px solid #779b9c;border-radius:5px;font:inherit;color:inherit;background:white}
+input{min-width:0;flex:1}button{cursor:pointer;background:#eff5f5}
+output,small,aside p,footer{color:var(--muted);font-size:.87rem}
+.layout{max-width:1140px;width:90%;margin:2rem auto;display:grid;grid-template-columns:235px minmax(0,1fr);gap:5%}
+aside{align-self:start;position:sticky;top:7rem}
+aside nav a{display:block;padding:.44rem 0;color:var(--ink)}
+nav b,h2 b{display:inline-block;width:2.3rem;font-size:.88rem}
+section{scroll-margin-top:6.4rem;margin-bottom:3.5rem}
+h2{font-size:1.8rem;letter-spacing:-.03em;margin:0;border-bottom:2px solid var(--teal);padding-bottom:.5rem}
+h2 b{vertical-align:.25rem}section p{color:var(--muted);margin:1rem 0}
+details{border-top:1px solid var(--fine);overflow-wrap:anywhere}
+summary{cursor:pointer;padding:1rem 0 1rem 1.2rem;position:relative;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:before{position:absolute;left:0;content:"+";color:var(--teal);font-weight:bold}
+details[open] summary:before{content:"−"}
+summary span,summary code{display:block;margin-top:.25rem}
+summary strong{font-size:1.1rem}
+code{font: .89rem/1.65 Menlo,monospace;color:#215268}
+.item summary code{word-spacing:.4rem}
+.inner{background:#eff5f5;padding:.6rem 1.2rem;font-size:.9rem}
+.call:not([hidden]){display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:.4rem 0;text-decoration:none}
+.call small{text-align:right;flex-shrink:0;max-width:44%}.inner>a:not(.call){display:block;margin:.6rem 0}
+footer{border-top:1px solid var(--fine);padding:1rem 0}
+@media(max-width:820px){.layout{display:block}aside{position:static;margin-bottom:2rem}aside nav{display:grid;grid-template-columns:1fr 1fr}header .bar,.flow,.call:not([hidden]){display:block}.flow div{padding:.4rem 0}.filter .bar{gap:.5rem;flex-wrap:wrap}output{width:100%}section{scroll-margin-top:8rem}.call small{display:block;text-align:left;max-width:100%}.filter{padding-block:.6rem}}

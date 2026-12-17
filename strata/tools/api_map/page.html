@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strata · API map</title><style>{{css}}</style></head>
+<body id="top">
+<header><div class="bar"><strong>STRATA &nbsp; / &nbsp; AUTHORING HANDBOOK</strong>
+<nav><a href="handbook/README.md">Handbook ↗</a></nav></div>
+<h1>API map</h1>
+<p>Start with a game rule or look up a call. Expand a task to see signatures, source files and an executable case.</p>
+<div class="flow"><div><b>01 &nbsp; GAME RULEBOOK</b><strong>Define meaning</strong>What counts as a legal Move?</div>
+<div><b>02 &nbsp; STANDARD MECHANICS</b><strong>Compose rules</strong>Who has priority, and who pays?</div>
+<div><b>03 &nbsp; NATIVE KERNEL</b><strong>Execute and record</strong>What changed and what caused it?</div></div>
+</header>
+<div class="filter"><div class="bar"><label for="search">Find</label>
+<input type="search" id="search" placeholder="Try fizzle, priority, s:probe or st_query" autocomplete="off">
+<button id="clear" type="button">Clear</button><output aria-live="polite"></output></div></div>
+<div class="layout"><aside><nav>{{nav}}<a href="#calls">All calls · {{count}}</a><a href="#top">Back to top ↑</a></nav>
+<p>Experimental API. Counts include aliases. Each example illustrates a specific case.</p></aside>
+<main><p id="empty" hidden>No tasks or calls match. Try a shorter term or clear the search.</p>
+{{sections}}
+<section id="calls"><h2>Call directory</h2>
+<p>LuaJIT exports from the modules below and {{capi}} declarations from the C header. Parameter names come from the implementation. Optional arguments, generated game operations, constants and record schemas need the corresponding guide. Source links use this checkout.</p>
+<p><code>s</code> is an open session. <code>S</code> is the standard library. <code>a</code> builds instructions. <code>D</code>, <code>R</code> and <code>C</code> define operations, rules and content. <code>Q</code>, <code>A</code> and <code>Import</code> belong to Quali.</p>
+{{catalog}}</section>
+<footer>Strata · {{tasks}} tasks &nbsp; / &nbsp; <a href="handbook/map.md">Map source</a> &nbsp; / &nbsp; <a href="../engineering/audit/mechanics.md">Engineering evidence</a></footer>
+</main></div><script>{{js}}</script></body></html>

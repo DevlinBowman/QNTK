@@ -1,0 +1,172 @@
+# Symbolic definitions
+
+[Documentation](README.md) · [Rulebook](rulebook.md) · [Targets and selections](targets.md)
+
+Pass self-contained executable declarations directly to `S.compose` on the standard library, as in `S.compose(base, Draw, Discard, Shuffle)`. A builder can return a single native definition or a rulebook fragment. A declaration that needs specific inputs still takes those inputs explicitly, for example `Move:build(policy)`. See the [composition tests](../tests/features/definitions.lua).
+
+When you call `graph:compile(book)`, Strata follows executable references in programs and rules, including references made by their builders. A shared dependency is built once. Simply describing a symbol for inspection does not run its builder. A bare string cannot supply a missing implementation.
+
+If one builder needs match data or supplies several queries, register it once. For example, `graph:provide(Area, function(symbol) return symbol:build(board) end, Contains)` lets either query request the same fragment. A missing promised query or a different declaration with the same identity is a compilation error. See the [working example](../tests/features/declaration_assembly.lua).
+
+Use a declaration when two pieces of game data need to refer to the same thing. Use a binding when a particular action needs to refer to an input more than once.
+
+```lua
+local S = require("lua.standard").Symbols
+local a = require("lua.author")
+local Parcel = S.define("Concept", "Parcel")
+local Depot = S.define("Concept", "Depot")
+local Transfer = S.define("Operation", "TransferCustody")
+local Deliver = S.define("Action", "Deliver")
+local parcel = S.binding("parcel", Parcel)
+local to = S.binding("to", Depot)
+
+local graph = S.catalog()
+local delivery = graph:action(Deliver, {
+    inputs = {parcel, to},
+    requires = {
+        {"authority", a.eq(a.actor(), a.get(parcel, "carrier"))},
+        {"capacity", a.lt(0, a.get(to, "room")), parameter = "to"},
+    },
+    apply = {a.invoke(Transfer, parcel, to)},
+})
+```
+
+The [complete game](../examples/courier/game.lua) supplies the concept predicates, fields, transfer procedure and public commands. It adds a second action with different authority, publishes separate facts and awards credit only for delivery.
+
+## Constants from a declaration
+
+Use `a.constant(scale,"price")` to keep a reference to the declaration that supplied a fixed integer or boolean. Reading `scale.price` directly supplies just its value. Both compile to the same native literal.
+
+```lua
+local scale = S.define("Scale", "Travel", {price=3})
+local price = a.constant(scale, "price")
+local total = a.add(a.arg("distance"), price)
+```
+
+The [symbol tests](../tests/features/symbols.lua) check that a command appears in the reverse index for its scale. This copies the value at authoring time. For a quantity that varies during play, use a field or a query.
+
+## Mapping named inputs
+
+`Content.inputMapper` resolves a named input on each listed Action at setup. The resulting function takes one authored call. A matched call gets a new argument list. Other calls pass through unchanged. The transform receives the property, original input and Action. It builds a Strata expression and never runs during gameplay.
+
+```lua
+local Content = require("lua.standard.content")
+local rate = S.define("Property", "rate", {input="units", actions={Send, Store}})
+local map = Content.inputMapper(book, {rate}, function(field, units)
+    return a.add(units, units)
+end)
+local send = map(a.invoke(Send, 2, a.ref(1)))
+local store = map(a.invoke(Store, a.ref(1), 3))
+```
+
+The [runnable example](../tests/support/input_mapper.lua) resolves `units` at different positions in the two signatures. Missing inputs, foreign Action handles and overlapping mappings are rejected. Each listed Action must be installed in the supplied book. A caller walking a nested expression tree decides which calls are eligible.
+
+## Executable definitions
+
+The [library example](../tests/features/definitions.lua) uses one declaration for each field, rule and collection.
+
+```lua
+local S = require("lua.standard")
+local a = require("lua.author")
+local rules = S.Definitions()
+local volume = rules:field("volume", "bool", false)
+local Branch = rules:participants("Branch", {seats={1,2}})
+local Volume = rules:concept("Volume", {
+    where=function(item) return a.get(item, volume) end,
+})
+local Shelf = rules:zone("shelf", {
+    owner=Branch, accepts=Volume, visibility="self", capacity=1,
+})
+local Mine = rules:viewerList("MyShelf", Shelf)
+```
+
+Compose `rules:library()` once with the game. The generated zone operations check the owner, accepted concept and capacity. The zone name doubles as the storage key. The viewer query reads only the actor's collection. Trusted low-level writes still need their own game checks.
+
+For inspection call `rules:declare(graph)` before compiling the assembled book. Pass a declaration directly to the procedure, query or fact constructor. Each declaration owns the generated checks for its operation. Repeated reads of one symbol by the same instruction in a compiled program produce one dependency. Authored scopes preserve individual read sites.
+
+## Setup
+
+Share one handle for each definition in a catalog. A second declaration with the same kind and name fails when linked. Each action owns its bindings. Another binding named `parcel` cannot stand in for the original. The action builder generates reference parameters and concept guards from the inputs. Strata checks the actual parcel and depot when evaluating a command.
+
+For a custom authoring format, create a scope with `graph:scope(owner)`, introduce each local with `scope:bind(binding)` and link its consumers with `scope:lower(body, path)`. Use `scope:expect(binding, expectedType, path)` for references in your own syntax. This checks identity, declaration order and type, records the read and returns the local name. A declared subtype can satisfy a parent type.
+
+For a standalone book use `local game = graph:compile(book)` after linking. This installs linked selections and publishes the index. If a larger rulebook already installs those selections during setup, merge `graph:records(book)` into its records **after** composing the last lifecycle rule. Calling `graph:records()` alone only publishes the links already collected. The native record API stores the catalog. Execution uses compiled instructions.
+
+Read `session:record("SymbolCatalog","coverage")` on the trusted host. A true `complete` means the indexer ran on the supplied book. The `programs` count includes explicit owners and generated owners for programs that refer to declarations. A vocabulary exported without a book has `complete=false`. A marked application call requires caller and callee entries even in a partial export.
+
+Keep the original Lua book during setup. Composing additional programs, extending permissions, publishing action policy or applying redirects rebuilds a complete index for the result. The input keeps its original users. A detached record copy supports inspection only. The coverage record changes the catalog fingerprint, so restore earlier saves with their original SDK and catalog.
+
+### Preserve a composed use
+
+A definition can appear twice in a single program. Give each application a site local to its owner. Register its parent first. An authoring library does this as it expands a composition, before linking the generated fields.
+
+```lua
+local Fee = S.define("Cost", "Fee", {literals={amount="integer"}})
+local bind = scope:application("shipping", Fee, {values={amount=3}})
+bind("payment", "charge")
+local payment = a.invoke(Debit, a.arg("buyer"), S.argument(Fee, "amount"))
+local linked = scope:lower(payment, "payment")
+```
+
+The returned function assigns an output path and its descendants to this application under a named role. A more specific assignment can own a nested path. A duplicate site, unknown parent, conflicting output assignment or invalid literal fails setup. Nested applications supply `parent` and `role` alongside `values`. Each definition can declare integer, boolean and string literals. A field explicitly permitted in `expressions` can describe an expression by operation instead. Native admission checks the executable expression.
+
+Inspect `S.describe(session, owner).applications[site]` for the definition ID, local site, parent, role and values. Each owned link carries `details.application` and `details.role` in both directions. Follow the pair of owner and site within a compatible catalog. Keep a stable key or migrate when a structural edit changes that pair. See the [independent transfer example](../tests/features/contract_applications.lua).
+
+### Read an argument from the enclosing application
+
+The charge above takes its amount from the `shipping` application. Reuse the payment expression under another application of `Fee` and the new owner supplies its own amount. A reference to a same-named foreign definition fails. Integer and boolean slots support executable reads. The existing `expressions` contract controls whether a slot may contain a calculation. String literals remain descriptive.
+
+Inspect `applications.shipping.reads.amount` on the owner. Each path identifies a place that consumed the argument. A direct call may apply a live adjustment around the bound operand. Replacing that operand with the number 3 loses the binding and fails linking even if the arithmetic would agree. [Two transfers](../tests/features/contract_execution_fidelity.lua) exercise the same action under independent sites. [Nested flags](../tests/features/contract_executable_inputs.lua) show the difference between a missing value and false.
+
+For a definition-wide constant use `a.constant(definition, field)`. Scoped linking preserves the declaration handle. Final lowering reads that field again and rejects a conflicting instruction type or value.
+
+### Check an expansion before linking it
+
+`local record, check = S.expansions(label, project)` gives a producer two setup functions. Keep `record` private. Call it on the result of the builder. The optional projection selects the data owned by that producer. A detached snapshot preserves nominal references. Call `assert(check(result))` before consuming the result. An unknown result returns false. A changed field raises an error with its path.
+
+For a shallow copy with a different title, pass the same shared object as the second argument to both calls, for example `result.applications`. The projected data must still agree. The [reward test](../tests/features/contract_expansions.lua) replaces a recipient and operation with same-named handles. Both changes fail. This check detects drift from a builder's output. The builder remains responsible for its own semantics. The setup snapshots never enter the match journal.
+
+## Inspection
+
+For a completed book, admission checks the catalog against the same isolated graph used to reindex later compositions. Both directions of a reference can agree about the wrong application. The authored graph fixes the original positions, contracts, bindings and applications. A generated program may add uses. A direct instruction that cites a use must still identify the original argument path. See [catalog integrity](../tests/features/contract_catalog_integrity.lua) and [repeated fact applications](../tests/features/contract_fact_applications.lua).
+
+Publication includes the instructions of every definition and listener, their signatures, listener order and dispatch routes. Changing a helper, a branch input or a route can change the outcome while leaving the call and its explanation untouched. Strata checks the published programs before play, including the alternate instructions used by compact history.
+
+Use `D.compose(book, fragment)` to add definitions, rules or routes. To extend a published proposal, replace its definition with the result of `D.admit` or `D.intercept` and compose the book again. Composition checks the insertion against its constructor and the source against the previous publication. [Two charges](../tests/features/contract_execution_fidelity.lua) and [a routed payment](../tests/features/contract_execution_routes.lua) demonstrate both paths.
+
+Keep the finished book together during setup. Copying just its records into a fresh table by value loses their association with the authored graph. A partial vocabulary export has structural checks only. Native save and replay continue to use the admitted catalog.
+
+```lua
+local action = S.describe(session, Deliver)
+local reads = action.bindings.to.reads
+local users = S.usedBy(session, Transfer)
+local page = S.usersPage(session, "Operation.TransferCustody", 1)
+```
+
+Each row in `action.uses` identifies a dependency and its use site. The reverse index lists each site that refers to the requested symbol. For a reverse result `row`, `S.describe(session, row.id).uses[row.index]` returns the exact forward edge. The index is local to this catalog. Use the owner and application site across compatible builds. Page numbers start at one and each page holds up to 256 entries, with `total` and `pages` for navigation. Returned records are detached copies. Assembling another book from the same graph leaves earlier exports intact. Both `check` and `open` validate the two directions and the application hierarchy when a catalog is present. Read sites describe authored references, so a conditional branch can have a read site even if it never ran.
+
+## What actually ran
+
+A command, procedure or rule referencing a declared operation can be found even outside a card scope. For example, `Command.Send` calls `Action.Deliver`, and `Rule.Reward` observes `Fact.Delivered`. The linker matches direct calls, emissions, named work edits and historical reads to executable declarations. A queue rewrite checks both operation handles and can install the declared replacement from its builder. In the use graph, an unscoped rewrite records its replacement under `rewrite.replacement` or `rewrite_at.replacement`. A scoped rewrite keeps the authored member path. It never infers a relationship from a prefix, comment or label. Computed dispatch and undeclared operations can still lack static links.
+
+```lua
+local event = session:events("Delivered")[1]
+local trace = S.explain(session, event)
+assert(trace.calls[1].symbol == "Fact.Delivered")
+assert(trace.calls[2].symbol == Deliver.id)
+assert(trace.calls[2].inputs.to == 4)
+```
+
+Use this on the trusted host. Named arguments may contain hidden information. The result includes the actual work occurrence, the native context and the parent path from the event up to its chain or interrupt boundary. The `SymbolProgram` records associate compiled program names with declaration IDs. A frame without an indexed declaration has no `symbol`. This path describes executed calls only. Use the work and journal APIs for other events, copies or earlier causes.
+
+A linked `emit` or `publish` exposes the application directly on the retained fact. Members of a simultaneous publication keep their individual sites and share their publication parent. See the [identical facts example](../tests/features/contract_fact_applications.lua).
+
+For a direct call linked to an application, the retained opening and completion expose `occurrence.application`. Its `owner` identifies the caller's declaration. Its `site`, `definition`, `parent` and `role` identify the application within that declaration. The `argument` field gives the exact call reference path. Follow `trace.operation.application` from a receipt. This requires the corresponding indexed caller and callee and a retained caller opening. An absent link is unknown. Never assign an occurrence by matching argument values or counting previous calls.
+
+For a single journal event use `local inputs, name, symbol = session:inputsAt(event)`. The optional second argument is an expected definition or exact name. A mismatched name fails before any inputs are returned. For an entry already in hand use `session:inputs(row)`. Reading inputs by name keeps inspectors independent of parameter order. Receipt lines also identify their declared payment operation when one was supplied.
+
+Run the [headless example checks](../tests/features/symbols.lua) with LuaJIT from the Strata root, passing the shared library path as the first argument.
+
+```sh
+luajit tests/features/symbols.lua build/settlement/libstrata.dylib
+```
