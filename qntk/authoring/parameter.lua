@@ -4,13 +4,14 @@ local sequence = require("lua.sequence")
 local Symbols = require("lua.standard.symbols")
 local offsets = require("lua.standard.space.patterns.offsets")
 local args = require("lua.authoring.arguments")
+local snapshot = require("lua.symbol").snapshot
 local kinds = setmetatable({},{__mode="k"})
 local P = {offset=require("qntk.authoring.offset").check}
 
 function P.integer(minimum,maximum)
     assert(type(minimum)=="number" and type(maximum)=="number" and minimum%1==0 and maximum%1==0
         and minimum>=-2147483648 and maximum<=2147483647 and minimum<=maximum,"invalid integer bounds")
-    local range = {minimum=minimum,maximum=maximum}
+    local range = {kind="integer",minimum=minimum,maximum=maximum,literal="integer"}
     local function check(value,path)
         assert(type(value)=="number" and value%1==0 and value>=range.minimum and value<=range.maximum,
             path.." expected an integer from "..minimum.." to "..maximum)
@@ -22,7 +23,14 @@ end
 
 function P.bounds(check)
     local info = kinds[check]
-    if info then return info.minimum,info.maximum end
+    if info and not info.omittable then return info.minimum,info.maximum end
+end
+
+-- Public inspection and executable slot selection read the same checks.
+-- A custom Lua validator stays opaque unless its constructor supplied facts.
+function P.describe(check)
+    assert(type(check)=="function","expected a parameter check")
+    return snapshot(kinds[check] or {kind="custom"})
 end
 
 -- Keep names, order, bounds and expression references together. Strata's
@@ -46,7 +54,7 @@ function P.inputs(fields)
 end
 
 function P.pattern(width,height)
-    return function(value,path)
+    local function check(value,path)
         local points = Symbols.is(value,"Pattern") and value.offsets
         assert(points,path.." expected a set of offsets")
         offsets.validate(points,path)
@@ -55,18 +63,31 @@ function P.pattern(width,height)
         end
         return value
     end
+    kinds[check]={kind="pattern",width=width,height=height}
+    return check
+end
+
+local function scalar(item)
+    if type(item)=="boolean" then return "boolean" end
+    if type(item)=="number" and item%1==0 and item>=-2147483648 and item<=2147483647 then
+        return "integer"
+    end
 end
 
 function P.oneOf(options)
-    local allowed = {}
-    for _,item in ipairs(sequence(options,"alternatives")) do
+    local choices = sequence(options,"alternatives")
+    local allowed,kind = {},scalar(choices[1])
+    for _,item in ipairs(choices) do
         assert(not allowed[item],"duplicate alternative")
         allowed[item] = true
+        if scalar(item)~=kind then kind=nil end
     end
-    return function(value,path)
+    local function check(value,path)
         assert(allowed[value],path.." expected a declared alternative")
         return value
     end
+    kinds[check]={kind="oneOf",choices=snapshot(choices),literal=kind}
+    return check
 end
 
 function P.optional(check,default)
@@ -74,12 +95,14 @@ function P.optional(check,default)
         if value==nil then value = default end
         if value~=nil then return check(value,path) end
     end
-    if default~=nil then kinds[optional] = kinds[check] end
+    local info = P.describe(check)
+    info.optional,info.default,info.omittable = true,snapshot(default),default==nil
+    kinds[optional] = info
     return optional
 end
 
 function P.many(check)
-    return function(items,path)
+    local function many(items,path)
         local values = {}
         for i,item in ipairs(sequence(items,path)) do
             local site = path.."["..i.."]"
@@ -88,6 +111,10 @@ function P.many(check)
         end
         return values
     end
+    kinds[many]={kind="many",item=P.describe(check)}
+    return many
 end
 
-return args.exports("Q.Parameter.",P)
+args.exports("Q.Parameter.",P)
+kinds[P.offset]={kind="offset"}
+return P

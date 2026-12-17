@@ -64,6 +64,7 @@ check_integration() {
     luajit tests/integration/inputs.lua "$library"
     luajit tests/integration/pawn.lua "$library"
     luajit tests/integration/movers.lua "$library"
+    luajit tests/integration/scalars.lua "$library"
     luajit tests/integration/transfer.lua "$library"
     luajit tests/integration/offsets.lua "$library"
     QNTK_STRATA="$library" luajit tools/audits/pawn.lua variant

@@ -20,10 +20,11 @@ return function(id,contract,supplied,recorded)
     local values={}
     for key,kind in pairs(schema) do
         local value=supplied[key]
+        local omitted=value==nil and contract.optionalLiterals and contract.optionalLiterals[key]==true
         local op=allowed[key] and expression(value,recorded)
         if type(op)=="string" and op~="" then
             values[key]={expression=op}
-        else
+        elseif not omitted then
             assert(scalar(kind,value),id.."."..key.." expected "..kind)
             values[key]=value
         end

@@ -38,8 +38,18 @@ local function matches(symbol,base)
     return false
 end
 
-local function concept(symbol,checks)
+local function constructor(symbol,checks)
     local tool = {symbol=symbol}
+    function tool:describe()
+        local inputs = {}
+        for key,check in pairs(checks) do inputs[key] = P.describe(check) end
+        return {symbol=symbol,inputs=inputs}
+    end
+    return tool
+end
+
+local function concept(symbol,checks)
+    local tool = constructor(symbol,checks)
     function tool.check(value,path)
         assert(matches(value,symbol),path.." expected "..symbol.name)
         return value
@@ -77,11 +87,18 @@ end
 -- The parameter checker already owns the scalar type. Strata validates
 -- literal values and links Symbols.argument reads to the actual call site.
 local function declaration(name,checks,parent)
-    local literals = {}
+    local contract = {extends=parent,literals={}}
     for key,check in pairs(checks) do
-        if P.bounds(check) then literals[key] = "integer" end
+        local info = P.describe(check)
+        if info.literal then
+            contract.literals[key] = info.literal
+            if info.omittable then
+                contract.optionalLiterals = contract.optionalLiterals or {}
+                contract.optionalLiterals[key] = true
+            end
+        end
     end
-    return Symbols.define("Action",name,{extends=parent,literals=literals})
+    return Symbols.define("Action",name,contract)
 end
 
 local function application(scope,site,role,use,context)
@@ -95,10 +112,15 @@ end
 -- The enclosing composition can bind a shared consequence before lowering.
 -- This keeps site naming in one place for both the builder and its parent.
 local function expand(builder,use,context,assemble,path,derive)
-    local part = builder(use,context,derive)
+    local function checked(fn,...)
+        local ok,result = pcall(fn,...)
+        if not ok then error(path.." ("..use.definition.name.."): "..tostring(result),0) end
+        return result
+    end
+    local part = checked(builder,use,context,derive)
     assert(part~=nil,path.." missing result from "..use.definition.name)
     if assemble then
-        part = assemble(part,use,derive)
+        part = checked(assemble,part,use,derive)
         assert(part~=nil,path.." missing assembled result")
     end
     verified(use)
@@ -108,7 +130,7 @@ end
 -- A family owns its specializations. Sharing a name with another family
 -- never makes one of its uses a valid input to this builder.
 local function action(symbol,checks,builders,build)
-    local tool = {symbol=symbol}
+    local tool = constructor(symbol,checks)
     builders[symbol] = {build=build}
     function tool:define(child)
         return args.call(child,function(fields)
@@ -124,6 +146,11 @@ local function action(symbol,checks,builders,build)
         assert(verified(use),path.." expected a constructed "..ref.name)
         return use
     end
+    function tool:site(role,index)
+        assert(type(role)=="string" and role~="" and type(index)=="number"
+            and index>=1 and index%1==0,"expected an ordered action use")
+        return role.."."..index
+    end
     function tool:compose(owner,role,context,scope,assemble)
         assert(assemble==nil or type(assemble)=="function","expected an application builder")
         local items = sequence(owner[role],role)
@@ -131,7 +158,7 @@ local function action(symbol,checks,builders,build)
         assert(scope.owner==owner,"expected a scope for "..owner.name)
         local parts = {}
         for i,item in ipairs(items) do
-            local site = role.."."..i
+            local site = tool:site(role,i)
             local path = owner.name.."."..site
             local use = tool.check(item,path)
             local builder = assert(builders[use.definition].build,path.." missing builder for "..use.definition.name)
