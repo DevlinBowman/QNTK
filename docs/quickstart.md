@@ -75,8 +75,12 @@ Keep the same save name and give the new rulebook a new format. In `game.save.mi
 ```lua
 save = {
     name = "chess",
-    format = "chess-v2",
+    format = "chess-v3",
     migrations = {
+        ["chess-v2"] = {
+            rules = function(initial) return require("migrations.v2.game")(initial) end,
+            convert = require("rules.migrate"),
+        },
         ["chess-v1"] = {
             rules = function(initial) return require("migrations.v1.game")(initial) end,
             convert = require("rules.migrate"),
@@ -85,7 +89,7 @@ save = {
 }
 ```
 
-The [chess example](../examples/chess/game.lua) ships the [original rulebook](../examples/chess/migrations/v1/game.lua) because Strata checks the exact setup and compiled rules. Only a matching old save loads it. The reader receives the same `options.initial` as the current rules. Supply a compatible starting position.
+The [chess example](../examples/chess/game.lua) ships the [v1 reader](../examples/chess/migrations/v1/game.lua) and the [v2 reader](../examples/chess/migrations/v2/game.lua) because Strata checks the exact setup and compiled rules. Only a matching old save loads it. The reader receives the same `options.initial` as the current rules. Supply a compatible starting position.
 
 `convert(legacy, fresh)` gets the restored old session and an isolated current session. Return a session compatible with the current rules or `nil, reason`. Chess [resubmits committed moves](../examples/chess/rules/migrate.lua), checks the resulting position and verifies replay. Each game decides what must survive. Provide a direct converter for each supported format. Use ordinary functions to share conversion steps.
 

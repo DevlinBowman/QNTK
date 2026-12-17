@@ -63,15 +63,22 @@ function Binding.open(session,game)
     local surface = game.surface
     if type(surface)=="function" then surface = surface(session) end
     local receiptFields = Receipt.fields(assert(surface,"supply a player surface"))
+    local opening,initialFailure = true,nil
+    local function diagnostic(operation,problem)
+        if opening and operation=="read" then initialFailure=problem end
+        if game.diagnostic then game.diagnostic(operation,problem) end
+    end
     local host = Porta.create {
+        diagnostic=diagnostic,
         game={session=session,surface=surface},
         players=humans(game.players or 1),
     }
     local binding = {session=session,host=host,receiptFields=receiptFields}
     local ok,page = pcall(Binding.read,binding,game)
+    opening=false
     if not ok then
         host:close()
-        error(page,0)
+        error(initialFailure or page,0)
     end
     binding.page = page
     return binding

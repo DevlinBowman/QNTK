@@ -10,7 +10,6 @@ local catalog = require("pieces.catalog")
 local Choice = require("rules.choice")
 local Movers = require("rules.movers")
 local resetClock = require("rules.clock")
-local Castling = require("rules.castling")
 
 local function admit()
     return D.procedure("ValidateMove",Choice.params,{
@@ -45,7 +44,6 @@ local function move()
     }
     local promotion = Choice.promotion(body)
     Movers.apply(body,Choice.input)
-    body[#body+1] = Castling.transfer()
     body[#body+1] = a.invoke("Transfer",source,target)
     body[#body+1] = a.when(a.lt(0,promotion),{set(target,"kind",promotion)})
     body[#body+1] = a.guard(a.negate(a.invoke("InCheck",side)),"king in check")

@@ -28,10 +28,14 @@ end
 
 local moves = Move:history("moves","Moved",function(row,entry,_,session)
     row.piece,row.side,row.unit = entry.inputs.piece,entry.actor,entry.inputs.unit
-    row.promotion = entry.inputs.promotion
+    local application
     if entry.inputs.step~=0 then
-        row.site = session:occurrence(entry.inputs.step).application.site
+        application = session:occurrence(entry.inputs.step).application
+        row.site = application.site
     end
+    Choice.describe(row,row.piece,application)
+    if row.movement then assert(application,"missing movement evidence") end
+    row.promotion = entry.inputs.promotion
 end):withReceipts()
 
 local function sources(session,actor,view)
@@ -41,6 +45,17 @@ end
 
 local function choices(session,_,from,to,view)
     return Choice.options(math.abs(view.board[from]),session:get(to,"rank"))
+end
+
+local function proposals(session)
+    local candidates = Move:candidates(session,{sources=sources,targets="Destinations",choices=choices})
+    return function(view,actor)
+        local rows = candidates(view,actor)
+        for _,row in ipairs(rows) do
+            Choice.describe(row.data,math.abs(view.board[row.data.from]))
+        end
+        return rows
+    end
 end
 
 return function(session)
@@ -55,6 +70,6 @@ return function(session)
             moves,inCheck,danger,
         },
         preview={inCheck,danger},
-        candidates=Move:candidates(session,{sources=sources,targets="Destinations",choices=choices}),
+        candidates=proposals(session),
     }
 end

@@ -36,7 +36,7 @@ function Guide.preview(match,route)
     if not nextView then return end
     local move = route.data
     return {from=move.from,id=move.to,check=nextView.check,
-        attackers=nextView.attacks[move.to],promotion=move.promotion}
+        attackers=nextView.attacks[move.to],promotion=move.promotion,movement=move.movement}
 end
 
 return Guide

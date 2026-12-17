@@ -76,7 +76,7 @@ local function inspector(input)
 end
 
 local function notation(move)
-    local suffix = ({[2]="N",[3]="B",[4]="R",[5]="Q"})[move.promotion] or ""
+    local suffix = move.movement and " "..move.movement or ({[2]="N",[3]="B",[4]="R",[5]="Q"})[move.promotion] or ""
     return B.name(move.from).." – "..B.name(move.to)..suffix
 end
 

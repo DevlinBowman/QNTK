@@ -25,7 +25,10 @@ return function(Chess,configure)
     Chess.Bishop = Piece "Bishop" {appearance=sprites.bishop, attacks=Chess.Diagonals}
     Chess.Rook = Piece "Rook" {appearance=sprites.rook, attacks=Chess.Straights}
     Chess.Queen = Piece "Queen" {appearance=sprites.queen, attacks={Chess.Straights,Chess.Diagonals}}
-    Chess.King = Piece "King" {appearance=sprites.king, attacks=adjacent}
+    Chess.King = Piece "King" {
+        appearance=sprites.king, attacks=adjacent,
+        movement={Move.Travel {},Move.Castle {}},
+    }
 
     Chess.Pawn = Piece "Pawn" {
         appearance = sprites.pawn,

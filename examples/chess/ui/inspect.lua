@@ -14,7 +14,9 @@ end
 local function preview(move)
     local title = "Preview   "..B.name(move.from).." – "..B.name(move.id)
     local detail = move.check and "Gives check" or "Click to play"
-    if move.promotion>0 then
+    if move.movement then
+        detail = move.movement..(move.check and " · check" or "")
+    elseif move.promotion>0 then
         detail = "Promote to "..names[move.promotion]..(move.check and " · check" or "")
     end
     return title,detail,sources(move.attackers),move.attackers

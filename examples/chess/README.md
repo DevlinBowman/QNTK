@@ -32,11 +32,13 @@ Run `luajit tools/audits/pawn.lua variant` from the QNTK root after building Str
 
 The [second mover test](../../tests/integration/movers.lua) gives a rook two ways to reach d4 from d2. Only one grants an en passant reply. See [how to declare overlapping moves](../../docs/authoring.md#two-ways-to-reach-one-square). This variant runs headlessly in its own process with an in-memory save.
 
+The king declares Travel and Castle separately. A second movement may reach the same square without moving a rook. If two automatic alternatives match, inspect the reported sites and narrow their conditions or explicitly offer the player a choice. The [castling regression](../../tests/integration/castling.lua) exercises both cases.
+
 ## Position identity and save compatibility
 
-This example uses **chess-v2**. A unit keeps its starting square number as its match-local ID even when another occupant takes that square. Empty squares use zero. Promotion retains the unit. A move links to the exact PawnStep when applicable, and an en passant capture links back to the step that granted it. An en passant right supplied by an initial FEN has no previous event.
+This example uses **chess-v3**. A unit keeps its starting square number as its match-local ID even when another occupant takes that square. Empty squares use zero. Promotion retains the unit. A move links to the selected movement event when applicable, and an en passant capture links back to the step that granted it. An en passant right supplied by an initial FEN has no previous event.
 
-[Chess](game.lua) registers a migration from chess-v1. On open, QNTK restores the legacy rulebook and calls the [game's converter](rules/migrate.lua). It replays the committed moves on a fork, compares the starting and final boards and checks replay. QNTK and Memoria verify the converted match before replacing the saved generation. Unknown formats and failed conversions leave the original intact.
+[Chess](game.lua) registers direct migrations from chess-v1 and chess-v2. On open, QNTK restores the legacy rulebook and calls the [game's converter](rules/migrate.lua). It replays the committed moves on a fork, compares the starting and final boards and checks replay. QNTK and Memoria verify the converted match before replacing the saved generation. Unknown formats and failed conversions leave the original intact.
 
 ## Follow e2 to e4
 

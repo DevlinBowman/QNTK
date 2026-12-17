@@ -52,6 +52,15 @@ end
 
 local function identity(n) return n end
 
+-- Use the same grid limits, deltas and orientation for a single move as
+-- for an attack pattern. A zero displacement cannot change squares.
+function Grid:offset(pair,orient)
+    local x,y = require("lua.standard.space.patterns.offsets").pair(pair,"offset")
+    assert(x~=0 or y~=0,"offset cannot be stationary")
+    assert(math.abs(x)<self.width and math.abs(y)<self.height,"offset outside the grid")
+    return footprint({pair},self.dx,self.dy,orient or identity,self.width,self.height)
+end
+
 function Grid:match(spec)
     fields(spec,{items=true,selector=true,field=true,halfTurn=true})
     assert(spec.halfTurn==nil or type(spec.halfTurn)=="function","expected a half turn function")

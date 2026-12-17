@@ -1,39 +1,50 @@
--- Compose the displacement with the declared starting condition, path
--- check and grant. Each optional clause supplies its own instruction.
+-- An advance lands on an empty cell. Offsets set the displacement.
+-- Only an explicit path condition inspects intervening lattice points.
 local a = require("lua.author")
 
-local function matches(context,x,distance)
-    assert(x==0 and (distance==1 or distance==2),"Advance requires {0,1} or {0,2}")
-    local rank = context.nextRank
-    if distance==2 then rank = a.add(rank,context.forward) end
-    return a.eq(context.targetRank,rank)
-end
-
-local function displacement(use,context,derive)
+local function displacement(use,ctx,derive)
     if use.offset then
-        assert(not use.direction and not use.distance,"Advance.offset already specifies direction and distance")
-        return matches(context,use.offset[1],use.offset[2]),use.offset[2]
+        assert(not use.direction and not use.distance,"offset already supplies direction and distance")
+        return ctx.grid:offset(use.offset,ctx.orient),use.offset[1],use.offset[2]
     end
-    assert(use.direction,"Advance requires an offset")
+    assert(use.direction,"supply offset or direction")
     local distance = use.distance or 1
+    local unit = use.direction.offset
     local allowed = derive("direction",function(direction)
-        local unit = direction.offset
-        return matches(context,unit[1]*distance,unit[2]*distance)
+        local delta = direction.offset
+        local n = use.distance and derive("distance") or 1
+        return a.both(a.eq(ctx.grid.dx,a.mul(ctx.orient(delta[1]),n)),
+            a.eq(ctx.grid.dy,a.mul(ctx.orient(delta[2]),n)))
     end)
-    return allowed,use.direction.offset[2]*distance
+    return allowed,unit[1]*distance,unit[2]*distance
 end
 
-return function(use,context,derive)
-    local allowed,distance = displacement(use,context,derive)
+local function through(ctx,dx,dy,condition)
+    local n,r = math.abs(dx),math.abs(dy)
+    while r~=0 do n,r = r,n%r end
+    assert(n>1,"through requires an intermediate square")
+    local clear
+    for i=1,n-1 do
+        local square = {
+            file=a.add(ctx.file,ctx.orient(dx*i/n)),
+            rank=a.add(ctx.rank,ctx.orient(dy*i/n)),
+        }
+        local test = condition:build(square)
+        clear = clear and a.and_then(clear,test) or test
+    end
+    return clear
+end
+
+return function(use,ctx,derive)
+    local allowed,dx,dy = displacement(use,ctx,derive)
     if use.requires then allowed = a.both(derive("requires"),allowed) end
     if use.through then
-        assert(distance==2,"Advance.through requires a double step")
-        allowed = a.and_then(allowed,derive("through"))
+        local clear = derive("through",function(condition) return through(ctx,dx,dy,condition) end)
+        allowed = a.and_then(allowed,clear)
     end
-    local clear = a.both(a.eq(context.file,a.get(context.target,"file")),context.emptyTarget)
-    local part = {allowed=a.and_then(clear,allowed)}
+    local part = {allowed=a.and_then(ctx.emptyTarget,allowed)}
     if use.grants then
-        assert(distance==2,"Advance.grants requires a double step")
+        assert(dx==0 and dy==2,"en passant requires a forward double step")
         part.grant = derive("grants")
     end
     return part

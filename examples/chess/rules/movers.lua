@@ -18,7 +18,7 @@ local function register(code,piece)
     authored = union(authored,plan.matches)
     if plan.options then
         M.manual = union(M.manual,plan.matches)
-        options[code] = plan.options
+        options[code] = plan
     end
     plans[#plans+1] = plan
     for _,def in ipairs(plan.definitions) do M.definitions[#M.definitions+1] = def end
@@ -33,7 +33,27 @@ for code,piece in ipairs(catalog.items()) do
 end
 
 function M.options(kind)
-    if options[kind] then return options[kind]:values() end
+    if options[kind] then return options[kind].options:values() end
+end
+
+-- Publish only the choice that this proposal refers to. Identical names
+-- still need distinguishable slots when a piece repeats an action.
+function M.describe(kind,option,application)
+    local plan = options[kind]
+    if not plan then return end
+    local uses = plan.piece.movement
+    local action = uses[option].definition
+    if application then
+        assert(application.owner==plan.piece.id and application.definition==action.id
+            and application.site==require("chess").Move:site("movement",option),
+            "recorded movement does not match the selected use")
+    end
+    for i,use in ipairs(uses) do
+        if i~=option and use.definition.name==action.name then
+            return action.name.." "..option
+        end
+    end
+    return action.name
 end
 
 function M.reachable(fallback)

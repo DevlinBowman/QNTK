@@ -6,6 +6,18 @@ package.path = package.path..";examples/chess/?.lua"
 local Chess = require("chess")
 local B = require("rules.board")
 
+local function contracts()
+    local action = Chess.Move.Advance
+    local fields = action:describe().inputs
+    assert(fields.offset.kind=="offset" and fields.offset.optional)
+    assert(fields.distance.minimum==1 and fields.distance.maximum==2 and fields.distance.omittable)
+    assert(fields.requires.choices[1]==Chess.OnStartingRank)
+    fields.requires.choices[1] = false
+    assert(action:describe().inputs.requires.choices[1]==Chess.OnStartingRank)
+    assert(Chess.Piece:describe().inputs.relative.default==false)
+    assert(Q.Parameter.describe(function() end).kind=="custom")
+end
+
 local function declarations()
     local pairs = {{-2,1},Q.Offset(0,-1)}
     local pattern = Q.Offsets "Test" (pairs)
@@ -21,6 +33,9 @@ local function declarations()
     assert(not pcall(Q.Offsets "Partial",{{0}}))
     assert(not pcall(Q.Offset,1.5,0))
     assert(not pcall(Chess.Move.Advance,{offset={1,2,3}}))
+    assert(not pcall(Chess.grid.offset,Chess.grid,{0,0}))
+    assert(not pcall(Chess.grid.offset,Chess.grid,{8,0}))
+    assert(not pcall(Chess.grid.offset,Chess.grid,{0,-8}))
 end
 
 local function pieces()
@@ -31,6 +46,8 @@ local function pieces()
         appearance=Chess.sprites.pawn,relative=true,attacks=offset,
         movement={
             Move.Advance {direction=Chess.forward,distance=1},
+            Move.Advance {offset={2,2},through=Chess.Empty},
+            Move.Advance {offset={-1,3}},
             Move.Capture {pattern=offset},
         },
     }
@@ -55,8 +72,25 @@ local function check(turn,source,destination,advance)
     match:close()
 end
 
+local function displacement()
+    local game = require("game")
+    local function reachable(fen,from,to,expected)
+        local s = Q.strata.open(arg[1],game.rules(fen))
+        local side = s:get(1,"turn")
+        local input = {B.id(from),B.id(to)}
+        assert((s:query(side,"Reachable",input)==1)==expected)
+        assert((s:submit(side,"Move",{input[1],input[2],0})~=nil)==expected)
+    end
+    reachable("7k/8/8/8/8/8/3P4/K7 w - - 0 1","d2","f4",true)
+    reachable("7k/8/8/8/8/4P3/3P4/K7 w - - 0 1","d2","f4",false)
+    reachable("7k/3p4/8/8/8/8/8/K7 b - - 0 1","d7","b5",true)
+    reachable("7k/3p4/8/8/8/8/8/K7 b - - 0 1","d7","e4",true)
+end
+
+contracts()
 declarations()
 pieces()
+displacement()
 check("w","d3","e4","d4")
 check("b","d5","c4","d4")
 print("Offset validation, shared patterns, board and side-relative moves passed")

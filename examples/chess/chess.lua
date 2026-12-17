@@ -20,7 +20,7 @@ Chess.OnStartingRank = Symbols.executable("Condition","OnStartingRank",{
     build=function(_,ctx) return a.eq(ctx.rank,a.add(ctx.home,ctx.forward)) end,
 })
 Chess.Empty = Symbols.executable("Condition","Empty",{
-    build=function(_,ctx) return step.empty(a.invoke("Square",ctx.file,ctx.nextRank)) end,
+    build=function(_,ctx) return step.empty(a.invoke("Square",ctx.file,ctx.rank)) end,
 })
 Chess.EnPassantVulnerability = Symbols.executable("Grant","EnPassantVulnerability",{
     build=function(_,ctx) return a.invoke("Square",ctx.file,ctx.nextRank) end,
@@ -43,6 +43,9 @@ Move.Advance = Move:define "Advance" {
     through = P.optional(P.oneOf {Chess.Empty}),
     grants = P.optional(P.oneOf {Chess.EnPassantVulnerability}),
     build = require("rules.advance"),
+}
+Move.Castle = Move:define "Castle" {
+    build = require("rules.castling"),
 }
 Move.Travel = Move:define "Travel" {
     build = function(_,context) return {allowed=context.attacks} end,

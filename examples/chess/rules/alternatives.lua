@@ -25,6 +25,7 @@ local function context(piece)
         return a.and_then(test,condition)
     end
     return {
+        grid=Chess.grid,orient=function(n) return step.orient(n,piece.relative) end,
         forward=forward,nextRank=a.add(y,forward),source=from,
         file=x,rank=y,targetRank=ty,target=to,
         home=a.sub(a.mul(a.get(from,"side"),7),6),
@@ -32,11 +33,21 @@ local function context(piece)
     }
 end
 
+local fields = {allowed=true,steps=true,grant=true,victim=true}
 local function perform(event,part)
+    for key in pairs(part) do
+        assert(fields[key],"unknown movement contribution "..tostring(key))
+    end
+    assert(part.grant~=false and part.victim~=false,"expected a square reference for grant or victim")
     local grant = part.grant or board
     local consumed = part.victim and a.get(board,"grant") or a.opening()
     local hit = a.publish(event,from,to,a.get(from,"unit"),grant,consumed)
     local steps = {a.assign("step",hit)}
+    if part.steps~=nil then
+        for _,action in ipairs(require("lua.sequence")(part.steps,"movement steps")) do
+            steps[#steps+1] = action
+        end
+    end
     if part.victim then steps[#steps+1] = a.invoke("Vacate",part.victim) end
     steps[#steps+1] = a.set(board,"ep",grant)
     steps[#steps+1] = a.set(board,"grant",part.grant and a.var("step") or a.opening())
@@ -52,24 +63,38 @@ local function compose(piece,event,scope)
     return Chess.Move:compose(piece,"movement",ctx,scope,assemble)
 end
 
+local function selectSite(plan,i)
+    local steps = {}
+    if not plan.options then
+        local function label(index)
+            return Chess.Move:site("movement",index).." ("..plan.piece.movement[index].definition.name..")"
+        end
+        for j=1,i-1 do
+            local why = plan.piece.name.." conflict between "..label(j).." and "..label(i)
+            steps[#steps+1] = a.guard(a.negate(a.eq(a.var("matched"),j)),
+                why..". Refine the conditions or set chooseMovement=true")
+        end
+    end
+    steps[#steps+1] = a.assign("matched",i)
+    if plan.options then steps[#steps+1] = a.assign("count",a.add(a.var("count"),1)) end
+    return steps
+end
+
 -- An automatic mover must match exactly one site. For a chosen mover
 -- zero asks whether any site fits, and is never an executable choice.
 local function chooser(plan,parts)
-    local choose = {a.let("matched",0),a.let("count",0)}
+    local choose = {a.let("matched",0)}
+    if plan.options then choose[#choose+1] = a.let("count",0) end
     local choice = a.arg("option")
     for i,part in ipairs(parts) do
         local test = part.allowed
         if plan.options then
             test = a.and_then(a.either(a.eq(choice,0),a.eq(choice,i)),test)
         end
-        choose[#choose+1] = a.when(test,{
-            a.assign("matched",i),a.assign("count",a.add(a.var("count"),1)),
-        })
+        choose[#choose+1] = a.when(test,selectSite(plan,i))
     end
     if plan.options then
         choose[#choose+1] = a.when(a.eq(choice,0),{a.assign("matched",a.var("count"))})
-    else
-        choose[#choose+1] = a.when(a.lt(1,a.var("count")),{a.assign("matched",0)})
     end
     choose[#choose+1] = a.finish(a.var("matched"))
     return {kind="query",name=plan.query,params=plan.params,result="int",body=choose}

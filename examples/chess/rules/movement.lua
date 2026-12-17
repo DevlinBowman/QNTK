@@ -3,15 +3,14 @@
 local a = require("lua.author")
 local D = require("lua.standard.definition")
 local B = require("rules.board")
-local eq, get, both, either = a.eq, a.get, a.both, a.either
+local eq, get, both = a.eq, a.get, a.both
 local from, to = a.arg("source"), a.arg("target")
 local side = get(from,"side")
 local Movers = require("rules.movers")
-local Castling = require("rules.castling")
 
 local function reachable()
     local available = both(a.negate(eq(side,get(to,"side"))),a.negate(eq(get(to,"kind"),B.king)))
-    local move = Movers.reachable(either(a.invoke("Attacks",from,to),Castling.allowed()))
+    local move = Movers.reachable(a.invoke("Attacks",from,to))
     return a.and_then(both(get(to,"cell"),available),move)
 end
 

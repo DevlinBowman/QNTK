@@ -1,40 +1,33 @@
--- Castling couples the king's route to a second transfer. Keep its
--- eligibility and companion move together as a chess rule.
+-- The same castling route supplies its eligibility and companion transfer.
+-- Only a selected Castle runs these steps.
 local a = require("lua.author")
 local B = require("rules.board")
-local eq, get, both, either = a.eq, a.get, a.both, a.either
-local from, to = a.arg("source"), a.arg("target")
-local side, kind = get(from,"side"), get(from,"kind")
-local x, y = get(from,"file"), get(from,"rank")
-local tx, ty = get(to,"file"), get(to,"rank")
-local dx = a.abs(a.sub(tx,x))
-local home = a.sub(a.mul(side,7),6)
-local M = {}
-local function empty(square) return eq(get(square,"kind"),0) end
+local empty = require("rules.steps").empty
+local eq,get,both = a.eq,a.get,a.both
 
-local function castle(file, rookFile, crossing)
-    local rook = a.invoke("Square",rookFile,y)
-    local middle = a.invoke("Square",crossing,y)
-    local clear = both(empty(to),empty(middle))
-    if file==3 then clear = both(clear,empty(a.invoke("Square",2,y))) end
+local function route(ctx,file,corner,crossing)
+    local rook = a.invoke("Square",corner,ctx.rank)
+    local middle = a.invoke("Square",crossing,ctx.rank)
+    local clear = both(ctx.emptyTarget,empty(middle))
+    if file==3 then clear = both(clear,empty(a.invoke("Square",2,ctx.rank))) end
+    local side = get(ctx.source,"side")
     local valid = both(get(rook,"virgin"),both(eq(get(rook,"side"),side),eq(get(rook,"kind"),B.rook)))
-    return a.and_then(eq(tx,file),both(both(clear,valid),
-        a.negate(a.invoke("Threatened",side,middle))))
+    local destination = eq(get(ctx.target,"file"),file)
+    local safe = a.negate(a.invoke("Threatened",side,middle))
+    local fits = a.and_then(destination,both(both(clear,valid),safe))
+    return fits,a.when(destination,{a.invoke("Transfer",rook,middle)})
 end
 
-function M.allowed()
-    local origin = both(eq(kind,B.king),both(eq(x,5),eq(y,home)))
-    local route = both(eq(ty,y),both(eq(dx,2),get(from,"virgin")))
-    return a.and_then(both(origin,route),a.and_then(a.negate(a.invoke("InCheck",side)),
-        either(castle(7,8,6),castle(3,1,4))))
+return function(_,ctx)
+    local side = get(ctx.source,"side")
+    local home = both(eq(ctx.file,5),eq(ctx.rank,ctx.home))
+    local king = both(eq(get(ctx.source,"kind"),B.king),get(ctx.source,"virgin"))
+    local start = both(both(king,home),eq(ctx.targetRank,ctx.rank))
+    local right,towardRight = route(ctx,7,8,6)
+    local left,towardLeft = route(ctx,3,1,4)
+    local safe = a.negate(a.invoke("InCheck",side))
+    return {
+        allowed=a.and_then(start,a.and_then(safe,a.either(right,left))),
+        steps={towardRight,towardLeft},
+    }
 end
-
-function M.transfer()
-    local castle = both(eq(kind,B.king),eq(dx,2))
-    return a.when(castle,{
-        a.when(eq(tx,3),{a.invoke("Transfer",a.invoke("Square",1,y),a.invoke("Square",4,y))}),
-        a.when(eq(tx,7),{a.invoke("Transfer",a.invoke("Square",8,y),a.invoke("Square",6,y))}),
-    })
-end
-
-return M

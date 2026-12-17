@@ -19,6 +19,14 @@ function M.options(kind,rank)
     return Movers.options(kind) or Promotion.options(kind,rank)
 end
 
+-- The same owner that selects the argument domain supplies its public
+-- meaning. The numeric key alone cannot tell a move from a replacement.
+function M.describe(row,kind,application)
+    if not Movers.manual then return end
+    row.movement = Movers.describe(kind,row.option,application)
+    row.promotion = row.movement and 0 or row.option
+end
+
 function M.promotion(body)
     if not Movers.manual then return input end
     body[#body+1] = a.let("promotion",0)

@@ -48,6 +48,7 @@ local function choose(match,from,to,option)
     local ok,why,receipt = selection:activate(option)
     assert(ok and not why and #receipt.evidence.moves==1)
     local actual = receipt.evidence.moves[1]
+    assert(actual.movement==Chess.Rook.movement[option].definition.name)
     assert(actual.option==option and actual.promotion==0 and actual.unit==from)
     assert(actual.site=="movement."..option and actual.site==match.view.moves[1].site)
     assert(match.view.quiet==10 and match.session:get(to,"kind")==B.rook)

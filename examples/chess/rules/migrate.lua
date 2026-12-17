@@ -1,4 +1,4 @@
--- Upgrade a trusted v1 session by resubmitting its committed moves to a
+-- Upgrade a trusted earlier session by resubmitting its committed moves to a
 -- fresh rulebook. Keep both supplied sessions unchanged on any failure.
 local B = require("rules.board")
 
