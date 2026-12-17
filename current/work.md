@@ -20,7 +20,23 @@ The ordering reflects the December 17 review. Close a claim only for the paths t
 | 12 | Bound scalar arguments · distinguish a declared value from a transformed result | Reject a hard-coded charge and an unused argument read. Accept a bound adjustment and recover the original and charged amounts. | Verified for integer slots on executable action uses |
 | 13 | Chess authoring · share movement across pieces | Give a rook a slide and an advance to the same square. Only the advance grants a reply. Check both sides, rejected choices, undo, reopen and replay. | [Verified in a headless variant](evidence.md#overlapping-movement-choices) |
 
-## Open work in recommended order
+## Reliability pass
+
+See [the first pass](evidence.md#movement-and-argument-reliability) for verified boundaries. Use the [manual review](reliability.md) for the reproductions and design constraints. Keep consumers on the producer's contract. Preserve authored offsets and explain competing alternatives.
+
+| Order | Guarantee | Acceptance case | State |
+| --- | --- | --- | --- |
+| 14 | Consequences follow the selected use | A two-file king leap leaves the corner untouched. A real castle moves the right rook. Exercise competing uses, both sides, undo, restore and replay. | Verified for Travel and Castle on both sides, including rollback |
+| 15 | Account for supplied values and contributions | Reject an unused optional 7, a discarded choice value and a dropped guard. Accept absence and bound transformations. | Verified for integer and boolean literal obligations and chess movement contributions. Custom and nested values remain open |
+| 16 | Discoverable public contracts | From the declaration, find an input's domain, defaults, roles, compatibility, result and where dynamic legality is checked. | Input descriptions available. Result contracts and cross-field restrictions remain open |
+| 17 | Choice semantics reach the screen | Preview the rook's two choices and a pawn in the same book. Preserve labels, receipts, selection and history. | Verified through the input model, inspector, receipts and restore. Native drawing not reviewed |
+| 18 | Reusable alternatives | Verify the common selection and consequence contract in an unrelated game. | Open |
+| 19 | Register content once | Introduce a Scout. Identify explicit position and endgame policy separately from derived identities and lookups. | Open |
+| 20 | Independent decisions | Combine movement and promotion choices, preserve only legal combinations and resolve each separately. | Open |
+| 21 | Useful conflict diagnostics | Report owner, role, position and offending field or competing uses. Distinguish an unavailable move from ambiguity. | [Verified across composition, publication, native checks and history](evidence.md#application-diagnostics) for repeated actions, competing bindings, field writes and chess assembly. Runtime conflicts outside chess and unbound fragments remain open |
+| 22 | Extract a result-dependent composition | Follow the exact strike through prevention, redirection, death and reward before and after extraction. | Open |
+
+## Other open work
 
 | Next question | First proof to seek |
 | --- | --- |
@@ -28,10 +44,6 @@ The ordering reflects the December 17 review. Close a claim only for the paths t
 | Which branches contain at least one executable completion? | Use the late refusal fixture and a game where the absence of legal replies ends play. Preserve the cost difference between exploring and proving a complete move. |
 
 ## Ongoing checks
-
-- Case 13 uses one public choice per move. A single piece that requires both a player-selected movement and a promotion needs two independent decisions. Preserve the legal combinations, the application and the resulting replacement if that case is taken up.
-
-- Plain Lua configuration, optional integers without a default and arbitrary custom checks may lack literal slots. Establish which of these need a typed operand before extending case 12.
 
 - Extend case 9 to an intervention that changes or prevents one of two identical attempts. A participant should see exactly the permitted causal links. A shared producing revision alone cannot distinguish the attempted and substituted operations.
 

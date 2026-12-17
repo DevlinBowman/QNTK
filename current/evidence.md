@@ -2,6 +2,28 @@
 
 [Current direction](README.md) · [Work](work.md)
 
+## Application diagnostics
+
+**December 17, 2026 · Case 21.** The original builder message named a site, but the structured report omitted it. A native error on a field write had no call edge. Both paths now resolve the registered application. The author supplies no second list of sources.
+
+- [Delivery](../tests/integration/diagnostics.lua) repeats one Carry with equal arguments, swaps the program order and skips the first authored use. Builder, derivation, mutation, discarded input and publication failures identify the responsible use. A bad call signature reports the same site and argument as the corrected execution, restore and replay. A bad field write retains the use without creating a call. Changing its site after publication fails verification.
+- [Binding conflicts](../strata/tests/features/contract_applications.lua) identify the attempted claim and the existing one. A failed claim leaves the original binding intact. Nested expansion keeps the inner failure and the calling sites. [Chess](../tests/integration/castling.lua) checks the owner, movement site and action when a misspelled contribution fails during assembly.
+- With the same native library and current chess declarations, pre-change and updated Lua produced identical checkpoint bytes at the opening (17,371 bytes) and after e2–e4 (27,835 bytes). Both earlier checkpoints restored and saved identically. This compares two generated positions, independent of player storage.
+
+**Boundary.** This covers checks that have an application to identify. A free-standing fragment or an invalid declaration before a use exists can lack a site. A generic assembler can still silently discard a contribution outside Strata's checked arguments. Case 15 remains open. Participant disclosure and live rule refusals have separate contracts.
+
+## Movement and argument reliability
+
+**December 17, 2026 · Cases 14–17 and 21.** The [review](reliability.md) covers the initial failures. This pass used the QNTK working tree based on 948cabf, including the neighboring input and presentation changes.
+
+- [Travel and Castle](../tests/integration/castling.lua) can share a two-file displacement. The king declares both. Only Castle supplies the companion transfer. A bishop on h1 or a8 stays put on Travel. Reversing the alternatives and explicitly selecting either one keeps the correct occupants through undo, reopening and replay. A refusing step rolls back the entire move. A misspelled contribution fails during assembly.
+- Competing automatic uses now fail with their owner, sites and action names. The same Strata predicates drive eligibility and conflict detection. The host receives the original cause at initial binding. A later conflict during handoff goes to the trusted diagnostic callback. The previous state is restored, the old row expires and the failed move is absent on reopen.
+- [Signed offsets](../tests/integration/offsets.lua) exercise a diagonal, an asymmetric leap, half-turn orientation, a blocked intermediate cell and invalid grid bounds. [Rook choices](../tests/integration/movers.lua) reach the working input model and preview inspector alongside ordinary pawn moves. This checks headless controls. No desktop session or player save was used.
+- [Scalar checks](../tests/integration/scalars.lua) reject unconsumed required, defaulted, optional and homogeneous enumerated inputs. Explicit zero and false count. Omission, transformed numeric operands and replay are covered. Constructors expose their checked input descriptions. Opaque validators, structured data, arbitrary builder outputs and cross-field rules still require separate evidence.
+- [Migration](../examples/chess/tests/migration.lua) uses frozen v1 and v2 readers and the existing converter. A separate 91,063-byte v2 checkpoint created before editing included e1–g1. It restored byte-identically with the old reader and reopened as v3 with the rook's original unit on f1 and a Castle event. An independent deterministic comparison checked 939 legal commands across 36 standard positions. Board contents, unit identity, turn, quiet counter and en passant square agreed after each selected command.
+
+The native Strata suite passed all 350 checks. These examples do not establish that any arbitrary pair of rules is conflict-free. The movement guard checks matching alternatives in the positions actually evaluated. It runs before the final king-safety guard.
+
 ## Overlapping movement choices
 
 **December 17, 2026 · Case 13.** The catalog rejected a movement list on a rook. Reachability and execution also named the pawn directly. [Dispatch](../examples/chess/rules/movers.lua) now compiles each declared list using the same [application builder](../examples/chess/rules/alternatives.lua). Each owner retains its own scope. The existing route offers choices and Strata checks the full command.

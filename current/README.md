@@ -13,7 +13,7 @@ Start here when picking up work across libraries. This directory lives in the QN
 
 ## Where to resume
 
-**17 December 2026** · [Case 13](evidence.md#overlapping-movement-choices) verifies that two pieces can share movement definitions and retain the exact application through recovery. The next [open question](work.md) follows a declared value through a named cost, a modifier and a later effect. Build on the existing [named references](evidence.md#named-inputs-in-composed-actions) and [bound scalar inputs](evidence.md#bound-scalar-inputs).
+**17 December 2026** · Read the [reliability review](reliability.md) and [first pass results](evidence.md#movement-and-argument-reliability). Next, follow a structured contribution from its definition through an enclosing composition into the installed Strata program. The [work list](work.md#reliability-pass) distinguishes tested behavior from broader guarantees.
 
 ## How to keep this useful
 

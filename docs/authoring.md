@@ -18,6 +18,8 @@ assert(jumps.offsets[1][1] == -2)
 
 Pass `jumps.offsets` directly to a [Strata pattern catalog](../strata/docs/targets.md). The rule using the offsets chooses its coordinate frame. In chess, `Move.Advance {offset={0,2}}` gives the displacement in one value. The pawn's `relative = true` rotates each pair for Black. The optional `direction=Chess.forward, distance=2` spelling resolves to the same pair. Supply only one form. The [offset test](../tests/integration/offsets.lua) uses one asymmetric pattern in both frames.
 
+A chess `Move.Advance {offset={-1,3}}` lands on an empty square one file left and three ranks forward in its coordinate frame. Either sign is allowed on either axis. A stationary displacement or one outside the board fails during assembly. `through=Chess.Empty` checks every intervening grid point on the segment. For example, `{2,2}` checks `{1,1}`. A displacement without an intermediate square cannot take that condition. Granting en passant still requires the forward double step.
+
 ## Declare a grid once
 
 A [warehouse](../tests/integration/transfer.lua) can use the same machinery as a [chessboard](../examples/chess/chess.lua). The game defines the coordinate fields, the valid span of each axis and what blocks a line.
@@ -92,15 +94,37 @@ A builder runs during setup. The example applies offsets to a fixed origin. [Che
 
 A custom check takes `(value, path)`, returns the accepted value and raises an error for invalid input. Keep checks deterministic. A constructor normalizes a value once. Strata checks the resulting use against its original expansion, including when copied out of a concept. To change a use, construct a fresh one. The optional `assemble(part, use, derive)` step wraps a builder result before lowering so a parent can add consequences at that same application site. An action builder receives `(use, context, derive)` and returns data or expressions for Strata to lower. The [authoring tests](../tests/integration/authoring.lua) demonstrate inspection of two applications.
 
+## Inspect an input before building
+
+Use `Chess.Move.Advance:describe().inputs` in the chess project. Its `distance` entry exposes the integer bounds, optionality and literal type. Its `requires.choices[1]` is the original condition declaration. Changing this returned description cannot edit the constructor. `Chess.Piece:describe().inputs.relative.default` is false. `Q.Parameter.describe(check)` exposes the same information for a single validator. A custom check with no declared metadata reports `kind="custom"`. The description does not predict arbitrary Lua results or live legality.
+
 ## Keep the argument attached to its use
 
-A required `P.integer` or one with a default supplies a Strata integer literal slot on the action. For a builder that returns only setup data, read `use.amount` directly. For executable output use `derive("amount")` or equivalently `Symbols.argument(use.definition, "amount")`. Each declared integer slot must reach an installed instruction through its bound operand. Copying the number into a call loses that link, even if its numeric value is unchanged.
+A `P.integer` or a homogeneous `P.oneOf` of signed 32-bit integers or booleans supplies a Strata literal slot on the action. The slot may be absent for an optional field without a default. A supplied value creates the same read obligation as a required argument, including zero and false. For a builder that returns only setup data, read `use.amount` directly. For executable output use `derive("amount")` or equivalently `Symbols.argument(use.definition, "amount")`. Each declared integer slot must reach an installed instruction through its bound operand. Copying the number into a call loses that link, even if its numeric value is unchanged.
 
 For example, a declared charge of 7 with a reduction of 4 can emit `a.invoke(Charge, a.sub(derive("amount"), 4))`. The declared amount remains 7 and the charged amount is 3. A hard-coded 3 or a bound read left in an unused part fails. This tightens the contract for existing executable builders that passed bare numbers from a use.
 
 Use a shared `graph:scope(owner)`, designate that owner on the enclosing program and finish with `graph:compile(book)`. The [execution test](../tests/integration/applications.lua) skips the first of two identical uses and follows the second through restore and replay.
 
 A custom check may convert data into another unit. It does not establish an integer contract automatically. The owner retains optional values and structured parameters. Plain Lua arithmetic and custom data still require tests for how the builder uses them.
+
+## Find the use that failed
+
+Give Strata a function that builds the complete book. This puts declaration loading, composition and compilation inside the same check. If a Lua module builds rules as it loads, require it inside the function.
+
+```lua
+local valid, issues = Q.strata.check(library, function()
+    return require("game").rules(initial)
+end)
+for _, issue in ipairs(issues) do
+    print(issue.code, issue.message)
+    local use = issue.application
+    if use then print(issue.phase, use.owner, use.site, use.definition) end
+    if issue.conflict then print("Already claimed by", issue.conflict.site) end
+end
+```
+
+For two identical Carry uses, `Concept.Delivery.steps.2.amount (Action.Carry) [lower] unconsumed application argument` points to the second authored use even when its program runs first. Use the structured fields to navigate. The [diagnostic test](../tests/integration/diagnostics.lua) shows how to compare a report with an occurrence after fixing the rule. See [Strata verification](../strata/docs/lua.md#check-a-rulebook-or-ability-package) for the report contract.
 
 ## Bind a named input to an instruction
 
@@ -184,7 +208,7 @@ The chess example assigns each initial occupant a match-local unit number. Castl
 
 ### Two ways to reach one square
 
-A chess piece without a movement list uses its attack pattern and the game's ordinary movement rules. A list supplies its own alternatives. Automatic resolution requires exactly one match. When a player should decide which matching use runs, set `chooseMovement = true` on that piece. The [rook fixture](../tests/integration/movers.lua) adds these fields to its standard declaration before the catalog is built.
+A chess piece without a movement list uses its attack pattern and the game's ordinary movement rules. A list supplies its own alternatives. No match makes the destination unavailable. Two matching automatic alternatives are a conflict. The diagnostic names the owner and both uses. Refine the conditions if the overlap is accidental. When a player should decide which matching use runs, set `chooseMovement = true` on that piece. The [rook fixture](../tests/integration/movers.lua) adds these fields to its standard declaration before the catalog is built.
 
 ```lua
 spec.relative = true
@@ -202,3 +226,7 @@ spec.movement = {
 `Travel` uses the rook's existing attack lines, including blockers. The advance has no `through` condition, so it can jump over a blocker. Only the advance offers the reply. [The move choice](../examples/chess/rules/choice.lua) uses the list position as the option. Strata checks each proposal and records the actual application. Reordering a list can change the meaning of saved inputs. Give rule variants their own save format.
 
 The standard chess command keeps its `promotion` argument. A rulebook with selectable movement uses `option` for its one public choice. The source determines which choices apply. History still records the actual promotion separately. A piece requiring both independent choices is rejected during assembly.
+
+### Attach behavior to the selected move
+
+The chess [Castle builder](../examples/chess/rules/castling.lua) returns an eligibility test and an ordered `steps` list. The selected application alone performs the transfer. A movement result requires `allowed` and may supply `steps`, `grant` and `victim`. Unknown contributions are rejected. The host can supply `game.diagnostic(operation, problem)` to inspect delivery failures, including conflicting rules discovered during handoff. Keep this callback with the trusted game host.
