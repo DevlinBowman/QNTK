@@ -5,6 +5,7 @@ local a=require("lua.author")
 local Symbol=require("lua.symbol")
 local observation=require("lua.symbol.observation")
 local generatedOwner=require("lua.symbol.program")
+local fields=require("lua.standard.symbols.fields")
 local applications=require("lua.standard.symbols.applications")
 
 local function owner(graph,def)
@@ -29,7 +30,7 @@ local function generated(graph,source,use,target)
     graph:use(source,path,target,{application=use.site,role=use.role})
 end
 
-local function index(graph,def,exports,programs,order)
+local function index(graph,def,exports,programs,order,pending)
     local source=def.declaration
     if source then graph:declare(source) end
     local function record(op,value)
@@ -46,7 +47,12 @@ local function index(graph,def,exports,programs,order)
         graph:use(source,op,value)
     end
     if def.on then record(def.phase,observation.resolve(exports,def)) end
-    local function inspect(token)
+    local required
+    local function inspect(token,compact)
+        if pending and token.applicationFields then
+            required=fields.consume(pending,token,required,compact)
+        end
+        if compact then return end
         local target=Symbol.target(exports,token)
         local use=token.sourceUse
         if use and use.index then applications.verify(graph,source,token) end
@@ -58,7 +64,9 @@ local function index(graph,def,exports,programs,order)
         if replacement then record(token.op..".replacement",replacement)
         else record(token.op,token.member) end
     end
-    if programs then executable.record(programs,def,inspect,order)
+    if programs then
+        local alternate=executable.record(programs,def,inspect,order)
+        if alternate and required then fields.finish(required,"compact "..def.name) end
     else a.visit(def.body or {},inspect) end
     if source and def.name and not def.phase then
         graph.operations[def.name]={id=source.id}
@@ -73,8 +81,10 @@ end
 function M.programs(graph,book)
     local exports=Symbol.programs(book.definitions)
     local programs=executable.new(book.routes)
-    for _,def in ipairs(book.definitions) do index(graph,def,exports,programs) end
-    for i,rule in ipairs(book.rules or {}) do index(graph,rule,exports,programs,i) end
+    local pending=fields.pending(graph)
+    for _,def in ipairs(book.definitions) do index(graph,def,exports,programs,nil,pending) end
+    for i,rule in ipairs(book.rules or {}) do index(graph,rule,exports,programs,i,pending) end
+    fields.finish(pending.missing,"book")
     return programs
 end
 

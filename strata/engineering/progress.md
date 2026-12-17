@@ -4,6 +4,10 @@
 
 **16 December 2026** · [Build and run](../README.md#run-it) · [Public API](../docs/api.md) · [Remaining design tests](audit/design-tests.md) · [Shared mechanics and overlay ownership](audit/mechanics.md)
 
+**17 December 2026** · [Named action inputs](audit/ownership.md#can-a-builder-discard-a-named-input) now use the original declaration edges to check assembled and installed instructions. An alternate compact program that drops the predicate fails publication. The game supplies the predicate and tests its meaning.
+
+**17 December 2026** · [Detached authoring uses](audit/ownership.md#does-a-snapshot-change-a-normalized-input) can keep the original expansion check across declaration snapshots. This is opt-in and has no effect on ordinary unmarked expansions or native checkpoint encoding.
+
 The [authoring argument audit](../tests/features/contract_author_arguments.lua) checks 364 fixed signatures for surplus inputs and 89 variable-length exports for a lost final nil. Counts include aliases. The original failure discarded a fallback permission check supplied to [`a.when`](../tests/features/contract_author_inputs.lua). Named and positional requirements now reject conflicting inputs through the same [decision compiler](../lua/standard/rulebook/decision.lua).
 
 [Catalog fingerprinting](../src/session/checkpoint.cpp) now uses the same 64 KiB blocks as replay verification. The complete Quali catalog crossed the 64 MiB single-buffer checkpoint limit during setup. It now opens, restores and replays with the same fingerprint format. The C buffer limits for saves and restores remain in force.

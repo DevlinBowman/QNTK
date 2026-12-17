@@ -4,8 +4,8 @@ local S=require("lua.symbol")
 
 local difference=require("lua.symbol.difference")
 
-return function(label,project)
-    local records=setmetatable({},{__mode="k"})
+return function(label,project,preserveCopies)
+    local records=preserveCopies and S.snapshotRecords() or setmetatable({},{__mode="k"})
     local function view(value)
         if project then return project(value) end
         return value

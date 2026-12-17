@@ -1,7 +1,8 @@
 -- Bind by declaration identity inside one program. Names are assigned to native
 -- arguments only after the owner, order and expected type have been checked.
 local a=require("lua.author")
-local Scope={application=require("lua.standard.symbols.applications").apply}
+local fields=require("lua.standard.symbols.fields")
+local Scope={arguments=fields.arguments,application=require("lua.standard.symbols.applications").apply}
 
 function Scope:bind(binding,reader)
     assert(self.graph.api.bound(binding),"expected a local binding")
@@ -41,7 +42,9 @@ function Scope:read(binding,site,expected)
 end
 
 function Scope:lower(value,site)
-    return self.graph:lower(self.owner,value,site,self)
+    local result=self.graph:lower(self.owner,value,site,self)
+    fields.check(self,site)
+    return result
 end
 
 require("lua.authoring.arguments").exports("scope:",Scope,true)

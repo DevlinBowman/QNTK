@@ -4,6 +4,22 @@ local S={}
 local text=require("lua.native_text")
 local arguments=require("lua.authoring.arguments")
 local declarations=setmetatable({},{__mode="k"})
+-- A normalized expansion may be nested in a nominal declaration. Its
+-- detached copies must verify against the same original producer output.
+local proofs
+function S.snapshotRecords()
+    proofs=proofs or setmetatable({},{__mode="k"})
+    return setmetatable({},{
+        __index=function(owner,value)
+            local proof=proofs[value]
+            if proof and proof.owner==owner then return proof.entry end
+        end,
+        __newindex=function(owner,value,entry)
+            assert(not proofs[value],"already recorded expansion")
+            proofs[value]={owner=owner,entry=entry}
+        end,
+    })
+end
 -- Detach structured data without duplicating nominal references. Preserve
 -- aliases and cycles so the linker can report a cycle at its actual use.
 local function snapshot(value,seen)
@@ -12,6 +28,7 @@ local function snapshot(value,seen)
     if seen[value] then return seen[value] end
     local copy={}
     seen[value]=copy
+    if proofs and proofs[value] then proofs[copy]=proofs[value] end
     for key,item in pairs(value) do copy[key]=snapshot(item,seen) end
     return copy
 end

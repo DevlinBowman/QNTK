@@ -120,9 +120,21 @@ Inspect `applications.shipping.reads.amount` on the owner. Each path identifies 
 
 For a definition-wide constant use `a.constant(definition, field)`. Scoped linking preserves the declaration handle. Final lowering reads that field again and rejects a conflicting instruction type or value.
 
+### Bind named declaration inputs
+
+When a declaration contains a structured action use, bind the application to its matching contract path. Call `local derive = scope:arguments(site, context)` after binding and before `scope:lower(part, site)`. This opts the application into coverage of the named references already linked under that path. The direct `definition` reference is covered by the application itself.
+
+`derive("requires")` calls the declared executable's builder with the context. `derive("requires.1", adapt)` passes that list entry's nominal handle to the adapter. Both return a Strata instruction tied to the owner's existing use index. Assemble the complete part and lower it once. The check rejects missing references and changes to derived instructions. Use an enclosing expression to extend a predicate.
+
+For scalar slots, `derive("amount")` uses the same application binder as `S.argument`. A checked application that emits instructions must link its integer and boolean values. The compiler uses the original operand read paths to check that an installed instruction actually uses each slot. A setup calculation returning plain data can still read a Lua number.
+
+Publication checks the instructions installed in the book. If a program supplies an alternate compact body, both bodies must retain its named inputs. [The compact test](../tests/features/contract_application_fields.lua) exercises both history modes and a missing predicate. The setup checks use the existing declaration edges, expansion verification and ordered program capture. They add no journal entries. Public inspection still uses the retained owner, application site and original declaration references.
+
 ### Check an expansion before linking it
 
 `local record, check = S.expansions(label, project)` gives a producer two setup functions. Keep `record` private. Call it on the result of the builder. The optional projection selects the data owned by that producer. A detached snapshot preserves nominal references. Call `assert(check(result))` before consuming the result. An unknown result returns false. A changed field raises an error with its path.
+
+Use `S.expansions(label, nil, true)` when a checked value will travel through declaration snapshots. The record belongs to its producer. Detached copies share that original verification result, so mutating a nested value cannot establish a new accepted baseline. This opt-in protects setup data only. See the [snapshot contract](../tests/features/contract_expansion_snapshots.lua).
 
 For a shallow copy with a different title, pass the same shared object as the second argument to both calls, for example `result.applications`. The projected data must still agree. The [reward test](../tests/features/contract_expansions.lua) replaces a recipient and operation with same-named handles. Both changes fail. This check detects drift from a builder's output. The builder remains responsible for its own semantics. The setup snapshots never enter the match journal.
 

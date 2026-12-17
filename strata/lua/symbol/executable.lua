@@ -27,13 +27,19 @@ end
 -- them with native names and caller-local ordinals.
 local function origin(index,t)
     local use=t.sourceUse
-    if not (use or t.programOwner or t.applicationInput or t.constant or t.boundaries) then return "\0" end
+    if not (use or t.programOwner or t.applicationInput or t.applicationFields or t.constant or t.boundaries) then return "\0" end
     local result="\1"..operand(index,t.programOwner)..operand(index,t.applicationInput)
         ..operand(index,t.constant)..operand(index,t.property)
     if use then
         result=result.."\1"..operand(index,use.owner)..operand(index,use.index)
             ..operand(index,use.argument)..operand(index,use.site)..operand(index,use.role)
     else result=result.."\0" end
+    if t.applicationFields then
+        for _,ref in ipairs(t.applicationFields) do
+            result=result..operand(index,ref.owner)..operand(index,ref.index)
+        end
+    end
+    result=result.."\0"
     for _,key in ipairs(t.boundaries or {}) do result=result..operand(index,key) end
     return result.."\0"
 end
@@ -43,7 +49,7 @@ local function stream(index,item,compact,inspect)
     if not body then return end
     local parts,alternate,linked={},false,false
     a.instructions(body,compact,function(token)
-        if inspect then inspect(token) end
+        if inspect then inspect(token,compact) end
         if token.reduction then alternate=true end
         if token.sourceUse or token.applicationInput then linked=true end
         parts[#parts+1]=operand(index,token.op)..operand(index,token.name)
@@ -55,7 +61,7 @@ end
 local function executable(index,item,inspect)
     local body,alternate,linked=stream(index,item,false,inspect)
     local compact
-    if alternate or item.reduction then compact=stream(index,item,true) end
+    if alternate or item.reduction then compact=stream(index,item,true,inspect) end
     return {kind=item.kind,owner=item.declaration,params=item.params,result=item.result,
         admission=item.admission,intervention=item.intervention,
         scope=item.scope,exported=item.exported,resolution=S.snapshot(item.resolution),
@@ -73,6 +79,7 @@ function M.record(index,item,inspect,order)
     else
         index.definitions[item.name]={item=item,program=row}
     end
+    return row.compact~=nil
 end
 
 -- Object identity only avoids unnecessary reindexing. Admission always

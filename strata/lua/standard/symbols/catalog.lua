@@ -35,6 +35,7 @@ local programs=require("lua.standard.symbols.programs")
 Catalog.programs,Catalog.index=programs.programs,programs.index
 
 local applications=require("lua.standard.symbols.applications")
+local fields=require("lua.standard.symbols.fields")
 function Catalog:use(owner,site,target,details)
     assert(self.ids[owner.id]==owner,"undeclared owner "..tostring(owner))
     self:declare(target)
@@ -63,7 +64,11 @@ function Catalog:lower(owner,value,site,scope,visiting)
         assert(scope,owner.id.."."..site.." has no binding scope")
         return scope:read(value,site)
     end
-    if scope and value.op=="application_value" then return applications.read(scope,value,site,visiting) end
+    if scope and value.op=="application_value" then
+        local operand=applications.read(scope,value,site,visiting)
+        fields.lower(scope,site,value,operand)
+        return operand
+    end
     if scope and value.op=="call" and self.api.is(value.name) then
         for i,subject in ipairs(value.inputs or {}) do
             local expected=value.name.inputs and value.name.inputs[i]
@@ -90,7 +95,11 @@ function Catalog:lower(owner,value,site,scope,visiting)
     visiting[value]=true
     for _,key in ipairs(ordered(value)) do
         local path=site=="" and tostring(key) or site.."."..key
-        if key=="programOwner" and scope then
+        if key=="applicationFields" and scope and value.op then
+            -- Reuse the original references. Relinking them would create
+            -- new edges for declarations already recorded on the owner.
+            result[key]=self.api.snapshot(value[key])
+        elseif key=="programOwner" and scope then
             -- The helper already has a native key. Its owner is checked
             -- and indexed when the complete book supplies both programs.
             result[key]=value[key]
@@ -112,6 +121,9 @@ function Catalog:lower(owner,value,site,scope,visiting)
         else result[key]=self:lower(owner,value[key],path,scope,visiting) end
     end
     visiting[value]=nil
+    if scope and result.op and (scope.checkedInputs or result.applicationFields) then
+        fields.lower(scope,site,value,result)
+    end
     return result
 end
 

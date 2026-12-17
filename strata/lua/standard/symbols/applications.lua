@@ -54,21 +54,23 @@ end
 
 -- The nearest explicitly owned output supplies the context for its nested
 -- calls. Preserve existing selector, payment and other use-specific details.
-function M.details(graph,owner,path,details)
-    if details and details.application then return details end
+function M.binding(graph,owner,path)
     local bindings=graph.expansions and graph.expansions[owner]
-    if not bindings then return details end
+    if not bindings then return end
     while path do
-        local match=bindings[path]
-        if match then
-            local result={}
-            for key,value in pairs(details or {}) do result[key]=value end
-            result.application,result.role=match.application,match.role
-            return result
-        end
+        if bindings[path] then return bindings[path] end
         path=path:match("^(.*)%.[^.]+$")
     end
-    return details
+end
+
+function M.details(graph,owner,path,details)
+    if details and details.application then return details end
+    local match=M.binding(graph,owner,path)
+    if not match then return details end
+    local result={}
+    for key,value in pairs(details or {}) do result[key]=value end
+    result.application,result.role=match.application,match.role
+    return result
 end
 
 function M.read(scope,token,path,visiting)
