@@ -5,8 +5,9 @@
 Start here when picking up work across libraries. This directory lives in the QNTK checkout. It contains no independent project, runtime state or generated inventory.
 
 1. Read [Goals and values](goals.md) for the outcome and the decisions we protect.
-2. Pick the first unresolved guarantee in [Work and acceptance](work.md). Check neighboring work and use the smallest failing combination you can demonstrate.
-3. Read [Evidence](evidence.md) before repeating a test or claiming a fix. Record the behavior observed, its scope and the next unproven case.
+2. Use [Declarative authoring and project design](declarative-authoring.md) when organizing a game or reviewing what a developer must learn, write and maintain.
+3. Pick the first unresolved guarantee in [Work and acceptance](work.md). Check neighboring work and use the smallest failing combination you can demonstrate.
+4. Read [Evidence](evidence.md) before repeating a test or claiming a fix. Record the behavior observed, its scope and the next unproven case.
 
 [Framework intent](../INTENT.md) and the [Strata implementation guide](../strata/engineering/goal/implementation-guide.md) govern design. [Architecture](../docs/architecture.md), [identity](../docs/identity.md) and [authoring](../docs/authoring.md) describe the public boundaries. Keep detailed implementation evidence with the responsible library. Link to it here. If the implementation and the intent disagree, record the gap.
 
