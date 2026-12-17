@@ -1,0 +1,44 @@
+# Chess with QNTK
+
+Two people share one board. From the QNTK root on macOS or Linux, run the example with LÖVE 11.x and LuaJIT. The launcher builds Strata if needed using CMake and a C++17 compiler.
+
+```sh
+./examples/chess/run.sh
+```
+
+Click **e2** and then **e4**. Black can reply with **e7** and **e5**. Select the knight on **g1** to see its legal destinations. Click again or press Escape to cancel a selection. When a pawn reaches the far rank, choose Q, R, B or N in the side panel.
+
+Close the window and launch again. The last completed move, turn and history return. **Undo** takes back the most recent move made since launch. **New game** asks for a second click before replacing the one local save in LÖVE’s `qntk-chess/matches` directory.
+
+## Read the board
+
+The turn banner changes color with the player. It shows the active side even while you inspect an opposing piece. The count below it includes each legal promotion choice.
+
+- A **mint dot** marks a piece with at least one legal move. A **dash** marks an active piece with none. The waiting side has neither marker.
+- A **coral diamond** marks an attacked piece on either side. Hover over it to outline its attackers and see their squares. The count covers both sides. A pinned piece can still attack a square under chess rules, so an attack marker alone does not guarantee a legal capture.
+- Click either sidebar switch to hide that set of markers. The moves you can play stay the same.
+
+Try **e2–e4**, then **d7–d5**. Both pawns are attacked. Select the pawn on **e4** and hover over **d5**. The preview shows the black queen on **d8** attacking the pawn after the capture. Press Escape to cancel, or click **d5** to play it. Hover over a promotion choice to preview that specific piece.
+
+[The guide](ui/guide.lua) indexes the legal routes for each turn. [The surface](surface.lua) uses Strata’s existing `Attacks` and `InCheck` queries for the current position and Porta's move previews. Hovering runs the move on a temporary branch. Only submitting the move writes a Memoria checkpoint.
+
+## Follow e2 to e4
+
+Start with [main.lua](main.lua) and [game.lua](game.lua). These declare the application and its chess policies. [QNTK](../../docs/quickstart.md) opens and manages the local match. The same game files work in a separate repository using `/path/to/QNTK/bin/qntk run .`.
+
+1. **Strata** opens [the chess rulebook](rules/game.lua). [Movement](rules/movement.lua) supplies possible destinations. The final king safety guard runs after applying each candidate, so a move exposing the king rolls back.
+2. **Porta** binds a human to each side. [The surface](surface.lua) publishes the board and history, and proposes moves for the active side. Strata checks them before the client receives its decision. One route contains `from=15` and `to=31`, the [square IDs](rules/board.lua) for e2 and e4.
+3. **Forma** draws 64 [square buttons](ui/board.lua). The [guide](ui/guide.lua) groups the player’s routes once per turn. The [input handler](ui/input.lua) selects the destinations for e2. Clicking e4 submits the original route. The interface never calculates pawn movement.
+4. **Memoria** saves the accepted Strata session. The match then asks Black's client for its decision. If saving fails, the match switches back to the pre-move fork and reports the failure. On restart the same checkpoint restores the board and move history.
+
+The screen receives scoped controls from QNTK. Its input handler passes the chosen row to `match:preview(route)` on hover and `match:play(route)` on click. Read [the benchmark](../../docs/chess-benchmark.md) to see which responsibilities moved out of the application.
+
+## Check it without a window
+
+```sh
+./examples/chess/run.sh --test
+```
+
+[The tests](tests/run.lua) exercise move counts, castling, en passant, endings, replay, resume and competing writes. [The guide tests](tests/guide.lua) cover pins, threats, previews and undo. [The input test](tests/screen.lua) drives the mounted Forma board, including hover, switches and underpromotion. Tests use an in-memory store by default.
+
+This is local casual play. It recognizes checkmate, stalemate, common insufficient-material draws and an automatic draw after 100 half-moves without a pawn move or capture. Repetition claims, clocks, AI and networking are outside the example.
