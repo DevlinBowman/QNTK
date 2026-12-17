@@ -1,0 +1,38 @@
+#!/bin/sh
+# Run an independent game against this checkout and its matching native
+# engine. All build output stays with the SDK or its selected build tree.
+set -eu
+root=$(CDPATH= cd "$(dirname "$0")/.." && pwd)
+build="${QNTK_BUILD_DIR:-$root/strata/build}"
+case "$build" in /*) ;; *) build="$root/$build" ;; esac
+case "$(uname -s)" in
+    Darwin) library="$build/libstrata.dylib" ;;
+    Linux) library="$build/libstrata.so" ;;
+    *) echo "The QNTK launcher supports macOS and Linux." >&2; exit 2 ;;
+esac
+
+build_engine() {
+    cmake -S "$root/strata" -B "$build"
+    cmake --build "$build" --target strata --parallel 3
+}
+
+usage() {
+    echo "Usage: qntk build | qntk check | qntk run [game-directory] | qntk test [game-directory]" >&2
+    exit 2
+}
+
+case "${1:-}" in
+    build) [ "$#" -eq 1 ] || usage; build_engine; exit ;;
+    check) [ "$#" -eq 1 ] || usage; exec "$root/tools/check.sh" ;;
+    run) entry=main.lua ;;
+    test) entry=tests/run.lua ;;
+    *) usage ;;
+esac
+[ "$#" -le 2 ] || usage
+cd "${2:-.}"
+[ -f "$entry" ] || { echo "Missing $entry in $PWD" >&2; exit 1; }
+[ -f "$library" ] || build_engine
+export QNTK_STRATA="$library"
+export LUA_PATH="$root/?.lua;./?.lua;./?/init.lua;;"
+if [ "$1" = test ]; then exec luajit "$entry"; fi
+exec love "$PWD"

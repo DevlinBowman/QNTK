@@ -1,0 +1,103 @@
+-- Use a second rulebook to check the framework without a board, a turn
+-- field, an application window or any chess-specific conventions.
+local qntk = require("qntk")
+local courier = require("examples.courier.game")
+local library = arg[1]
+local surface = {
+    disclosure="legal",
+    candidates={{command="Dispatch",args={3}}},
+    describe=function(id) return {name="Depot "..id} end,
+    fields={{key="credit",project=function(s) return s:get(1,"credit") end}},
+}
+local game = {
+    rules=courier.build,surface=surface,undo=true,
+    save={name="delivery",format="courier-v1"},
+}
+
+local function resume()
+    local options = {library=library,backend=qntk.memoria.memory()}
+    local match = assert(qntk.match(game,options))
+    local ui = match:controls()
+    assert(not (ui.host or ui.session or ui.saved or ui.close))
+    local first,client = ui.routes[1],match.host:client(1)
+    assert(ui:play(first))
+    assert(ui.request and #ui.answers==2 and ui.canUndo)
+    assert(not ui:play(first))
+    match:close()
+    assert(not client:view() and not ui:play(first) and not ui.view)
+    match = assert(qntk.match(game,options))
+    ui = match:controls()
+    assert(ui.request and not ui.canUndo)
+    local row = ui.answers[1]
+    assert(row.data.name=="Depot 4")
+    local before = match.session:save()
+    assert(ui:preview(row) and match.session:save()==before)
+    assert(ui:play(row) and ui.view.credit==1)
+    assert(ui:undo() and ui.view.credit==0 and ui.request)
+    assert(not ui:play(row) and not ui:undo())
+    assert(ui:play(ui.answers[2]) and ui:restart())
+    assert(not ui.request and ui.view.credit==0 and not ui.canUndo)
+    match:close()
+end
+
+local function conflicts()
+    local options = {library=library,backend=qntk.memoria.memory()}
+    local first = assert(qntk.match(game,options))
+    assert(first:play(first.routes[1]))
+    local second = assert(qntk.match(game,options))
+    assert(second:play(second.answers[1]))
+    local state = first.session:save()
+    assert(not first:undo() and not first:restart())
+    assert(first.canUndo and first.session:save()==state)
+    assert(not first:play(first.answers[1]))
+    assert(first.canUndo and first.session:save()==state and first.request)
+    first:close()
+    second:close()
+    local reopened = assert(qntk.match(game,options))
+    assert(reopened.view.credit==1)
+    reopened:close()
+end
+
+local function unreadable()
+    local backend = qntk.memoria.memory()
+    local store = qntk.memoria.open {backend=backend,format=game.save.format}
+    assert(store:save(game.save.name,"invalid checkpoint"))
+    local match,why = qntk.match(game,{library=library,backend=backend})
+    assert(not match and why and why~="missing")
+    assert(store:load(game.save.name)=="invalid checkpoint")
+end
+
+local function invalidTurn()
+    local bad = {
+        rules=courier.build,surface=surface,
+        seat=function(s) return s:pending(1) and 3 or 1 end,
+    }
+    local match = assert(qntk.match(bad,{library=library}))
+    local before = match.session:save()
+    local ok,issue = match:play(match.routes[1])
+    assert(not ok and issue and match.session:save()==before)
+    assert(match.seat==1 and #match.routes==1)
+    match:close()
+end
+
+local function independent()
+    local bare = {rules=courier.build,surface=surface}
+    local first = assert(qntk.match(bare,{library=library}))
+    local second = assert(qntk.match(bare,{library=library}))
+    assert(not first:play(second.routes[1]))
+    assert(first:play(first.routes[1]) and first.request and not second.request)
+    assert(not first:undo())
+    first:close()
+    second:close()
+end
+
+assert(not package.loaded.forma and not package.loaded.memoria)
+independent()
+invalidTurn()
+assert(not package.loaded.memoria and not package.loaded.forma)
+resume()
+conflicts()
+unreadable()
+assert(qntk.strata==require("lua.strata") and qntk.porta==require("porta"))
+assert(not package.loaded.forma)
+print("QNTK passed: independent matches, scoped controls, pending answers, stale rows, rollback and recovery")
