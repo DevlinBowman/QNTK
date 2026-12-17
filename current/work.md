@@ -18,16 +18,18 @@ The ordering reflects the December 17 review. Close a claim only for the paths t
 | 10 | QNTK and Memoria · upgrade a declared save on open | Restore with the source rules, convert, restore staged bytes with current rules and bind a decision before publication. Reject unknown formats and failed conversions. | Verified for chess v1 and a pending courier choice |
 | 11 | Authoring and compilation · account for named references | Omit a restriction, substitute a sibling or foreign use, mutate a guard and omit it from the compact body. Allow the parent to build a real predicate. | Verified for declaration references on composed action uses |
 | 12 | Bound scalar arguments · distinguish a declared value from a transformed result | Reject a hard-coded charge and an unused argument read. Accept a bound adjustment and recover the original and charged amounts. | Verified for integer slots on executable action uses |
+| 13 | Chess authoring · share movement across pieces | Give a rook a slide and an advance to the same square. Only the advance grants a reply. Check both sides, rejected choices, undo, reopen and replay. | [Verified in a headless variant](evidence.md#overlapping-movement-choices) |
 
 ## Open work in recommended order
 
 | Next question | First proof to seek |
 | --- | --- |
-| Can a second piece use the same movement tools without changing the coordinator? | Add a different mover with two overlapping legal alternatives. Preserve its own constraints and grant policy. Current chess only gives the pawn this movement list. |
 | Can optional, dynamic and nested arguments share the same evidence? | Follow a value through a named cost, a modifier and a later effect. Confirm public quote, trusted debit, copies and retained outcomes agree. |
 | Which branches contain at least one executable completion? | Use the late refusal fixture and a game where the absence of legal replies ends play. Preserve the cost difference between exploring and proving a complete move. |
 
 ## Ongoing checks
+
+- Case 13 uses one public choice per move. A single piece that requires both a player-selected movement and a promotion needs two independent decisions. Preserve the legal combinations, the application and the resulting replacement if that case is taken up.
 
 - Plain Lua configuration, optional integers without a default and arbitrary custom checks may lack literal slots. Establish which of these need a typed operand before extending case 12.
 

@@ -12,7 +12,7 @@ Start here when picking up work across libraries. This directory lives in the QN
 
 ## Where to resume
 
-**17 December 2026** · [Case 11](work.md) now rejects silently dropped named references in composed actions. [Evidence](evidence.md#named-inputs-in-composed-actions) covers both ordinary and compact programs. [Case 12](evidence.md#bound-scalar-inputs) covers declared integer inputs on executable builders. The next exercise is a second mover with overlapping alternatives. Keep the move coordinator independent of piece-specific policy, and use the same application checks on each alternative.
+**17 December 2026** · [Case 13](evidence.md#overlapping-movement-choices) verifies that two pieces can share movement definitions and retain the exact application through recovery. The next [open question](work.md) follows a declared value through a named cost, a modifier and a later effect. Build on the existing [named references](evidence.md#named-inputs-in-composed-actions) and [bound scalar inputs](evidence.md#bound-scalar-inputs).
 
 ## How to keep this useful
 

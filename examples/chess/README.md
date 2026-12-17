@@ -22,6 +22,22 @@ Try **e2–e4**, then **d7–d5**. Both pawns are attacked. Select the pawn on *
 
 [The guide](ui/guide.lua) indexes the legal routes for each turn. [The surface](surface.lua) uses Strata’s existing `Attacks` and `InCheck` queries for the current position and Porta's move previews. Hovering runs the move on a temporary branch. Only submitting the move writes a Memoria checkpoint.
 
+## Define a piece
+
+Start with [all six piece declarations](pieces/standard.lua). [Chess](chess.lua) defines their vocabulary with [QNTK authoring tools](../../docs/authoring.md). The pieces supply the attack patterns and sprite sheets. The pawn also supplies the two advances, captures and promotion options.
+
+Read each offset as `{dx, dy}` in files and ranks. The knight and king use board offsets. The pawn sets `relative = true`, so Black rotates the same offsets by half a turn. The two capture offsets drive attacks, ordinary captures and en passant. Sliding pieces use lines because blockers affect how far they can travel.
+
+Run `luajit tools/audits/pawn.lua variant` from the QNTK root after building Strata. This changes the pawn in memory for one test process. It removes the double step and offers knight before rook as the only promotions. It checks acceptance, preview and resumed history without touching a player's save.
+
+The [second mover test](../../tests/integration/movers.lua) gives a rook two ways to reach d4 from d2. Only one grants an en passant reply. See [how to declare overlapping moves](../../docs/authoring.md#two-ways-to-reach-one-square). This variant runs headlessly in its own process with an in-memory save.
+
+## Position identity and save compatibility
+
+This example uses **chess-v2**. A unit keeps its starting square number as its match-local ID even when another occupant takes that square. Empty squares use zero. Promotion retains the unit. A move links to the exact PawnStep when applicable, and an en passant capture links back to the step that granted it. An en passant right supplied by an initial FEN has no previous event.
+
+[Chess](game.lua) registers a migration from chess-v1. On open, QNTK restores the legacy rulebook and calls the [game's converter](rules/migrate.lua). It replays the committed moves on a fork, compares the starting and final boards and checks replay. QNTK and Memoria verify the converted match before replacing the saved generation. Unknown formats and failed conversions leave the original intact.
+
 ## Follow e2 to e4
 
 Start with [main.lua](main.lua) and [game.lua](game.lua). These declare the application and its chess policies. [QNTK](../../docs/quickstart.md) opens and manages the local match. The same game files work in a separate repository using `/path/to/QNTK/bin/qntk run .`.

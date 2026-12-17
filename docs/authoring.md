@@ -119,7 +119,7 @@ if use.requires then
 end
 ```
 
-`derive("requires")` resolves this use's actual declaration and calls its builder with the composition context. To adapt a declaration to a different role, pass a function that receives the declaration and returns a Strata expression or step. For a list, use `derive("requires."..i, adapt)` for each position. The enclosing assembler gets the same function. Chess [binds the capture pattern](../examples/chess/rules/pawn.lua) when it builds the common attack test.
+`derive("requires")` resolves this use's actual declaration and calls its builder with the composition context. To adapt a declaration to a different role, pass a function that receives the declaration and returns a Strata expression or step. For a list, use `derive("requires."..i, adapt)` for each position. The enclosing assembler gets the same function. Chess [binds the capture pattern](../examples/chess/rules/alternatives.lua) when it builds the common attack test.
 
 Keep the returned instruction in the result. Wrapping it in a larger expression is supported. Reading the field, mutating a derived guard, dropping a returned part or substituting another site's guard can fail during composition or book compilation. A complete check requires publishing the assembled programs with their graph. See [repeated restrictions](../tests/integration/restrictions.lua) and [Strata's contract](../strata/docs/symbols.md#bind-named-declaration-inputs).
 
@@ -180,4 +180,25 @@ Add `Move:history("moves", "Moved")` to `surface.fields` for matching event inpu
 
 ## Current boundary
 
-The chess example uses declarations for each piece's appearance and attack patterns. Standard pieces move along those patterns. Pawn movement and promotion have additional rules. Castling, en passant cleanup, turn order and adjudication remain chess policy. Chess assigns each initial occupant a match-local unit number. The [pawn procedure](../examples/chess/rules/pawn.lua) publishes a scoped PawnStep and the Moved fact retains its event reference. Castling and promotion preserve the original unit. Other games define their own instance lifetimes.
+The chess example assigns each initial occupant a match-local unit number. Castling and promotion preserve it. Each [movement procedure](../examples/chess/rules/alternatives.lua) publishes a scoped step. The `Moved` fact retains that event reference. Other games define their own instance lifetimes.
+
+### Two ways to reach one square
+
+A chess piece without a movement list uses its attack pattern and the game's ordinary movement rules. A list supplies its own alternatives. Automatic resolution requires exactly one match. When a player should decide which matching use runs, set `chooseMovement = true` on that piece. The [rook fixture](../tests/integration/movers.lua) adds these fields to its standard declaration before the catalog is built.
+
+```lua
+spec.relative = true
+spec.chooseMovement = true
+spec.movement = {
+    Chess.Move.Travel {},
+    Chess.Move.Advance {
+        offset = {0,2},
+        requires = Chess.OnStartingRank,
+        grants = Chess.EnPassantVulnerability,
+    },
+}
+```
+
+`Travel` uses the rook's existing attack lines, including blockers. The advance has no `through` condition, so it can jump over a blocker. Only the advance offers the reply. [The move choice](../examples/chess/rules/choice.lua) uses the list position as the option. Strata checks each proposal and records the actual application. Reordering a list can change the meaning of saved inputs. Give rule variants their own save format.
+
+The standard chess command keeps its `promotion` argument. A rulebook with selectable movement uses `option` for its one public choice. The source determines which choices apply. History still records the actual promotion separately. A piece requiring both independent choices is rejected during assembly.

@@ -3,7 +3,7 @@
 local a = require("lua.author")
 
 local function matches(context,x,distance)
-    assert(x==0 and (distance==1 or distance==2),"Pawn.Advance requires {0,1} or {0,2}")
+    assert(x==0 and (distance==1 or distance==2),"Advance requires {0,1} or {0,2}")
     local rank = context.nextRank
     if distance==2 then rank = a.add(rank,context.forward) end
     return a.eq(context.targetRank,rank)
@@ -30,7 +30,8 @@ return function(use,context,derive)
         assert(distance==2,"Advance.through requires a double step")
         allowed = a.and_then(allowed,derive("through"))
     end
-    local part = {advance=allowed,distance=distance}
+    local clear = a.both(a.eq(context.file,a.get(context.target,"file")),context.emptyTarget)
+    local part = {allowed=a.and_then(clear,allowed)}
     if use.grants then
         assert(distance==2,"Advance.grants requires a double step")
         part.grant = derive("grants")

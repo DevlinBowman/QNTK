@@ -2,7 +2,7 @@
 -- checks king safety before Porta offers a destination to the player.
 local Q = require("qntk")
 local Move = require("rules.route")
-local Promotion = require("rules.promotion")
+local Choice = require("rules.choice")
 
 local function pieces(session)
     local squares = {}
@@ -28,6 +28,7 @@ end
 
 local moves = Move:history("moves","Moved",function(row,entry,_,session)
     row.piece,row.side,row.unit = entry.inputs.piece,entry.actor,entry.inputs.unit
+    row.promotion = entry.inputs.promotion
     if entry.inputs.step~=0 then
         row.site = session:occurrence(entry.inputs.step).application.site
     end
@@ -39,7 +40,7 @@ local function sources(session,actor,view)
 end
 
 local function choices(session,_,from,to,view)
-    return Promotion.options(math.abs(view.board[from]),session:get(to,"rank"))
+    return Choice.options(math.abs(view.board[from]),session:get(to,"rank"))
 end
 
 return function(session)

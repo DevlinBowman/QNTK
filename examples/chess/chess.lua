@@ -44,22 +44,18 @@ Move.Advance = Move:define "Advance" {
     grants = P.optional(P.oneOf {Chess.EnPassantVulnerability}),
     build = require("rules.advance"),
 }
+Move.Travel = Move:define "Travel" {
+    build = function(_,context) return {allowed=context.attacks} end,
+}
 Move.Capture = Move:define "Capture" {
     pattern = Chess.grid.offsets,
-    build = function(_,context)
-        return {capture=a.negate(step.empty(context.target))}
+    build = function(_,context,derive)
+        return {allowed=context.capture(derive,a.negate(step.empty(context.target)))}
     end,
 }
 Move.EnPassant = Move:define "EnPassant" {
     pattern = Chess.grid.offsets,
-    build = function(_,context)
-        local victim = a.invoke("Square",a.get(context.target,"file"),context.rank)
-        local opposite = a.eq(a.get(victim,"side"),a.sub(3,a.get(context.source,"side")))
-        local eligible = a.both(a.eq(a.get(victim,"kind"),B.pawn),opposite)
-        local behind = a.eq(context.targetRank,a.add(context.rank,step.rankStep()))
-        local offered = a.both(step.empty(context.target),a.eq(a.get(a.ref(1),"ep"),context.target))
-        return {capture=a.both(offered,a.both(behind,eligible)),victim=victim}
-    end,
+    build = require("rules.pawn").enPassant,
 }
 Chess.Move = Move
 
@@ -76,6 +72,7 @@ Chess.Promote = Q.Action "Promote" {
 Chess.Piece = Q.Concept "Piece" {
     appearance = P.oneOf(appearances),
     movement = P.optional(P.many(Move.check)),
+    chooseMovement = P.optional(P.oneOf {true}),
     attacks = Chess.grid.patterns,
     relative = P.optional(P.oneOf {true,false},false),
     promotion = P.optional(Chess.Promote.check),

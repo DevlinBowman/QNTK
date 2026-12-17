@@ -3,23 +3,21 @@
 local a = require("lua.author")
 local D = require("lua.standard.definition")
 local B = require("rules.board")
-local eq, get, both, set = a.eq, a.get, a.both, a.set
-local source, target, promotion = a.arg("source"), a.arg("target"), a.arg("promotion")
+local eq, get, set = a.eq, a.get, a.set
+local source, target = a.arg("source"), a.arg("target")
 local board, side = a.ref(1), get(a.actor(),"seat")
-local x, y = get(source,"file"), get(source,"rank")
 local catalog = require("pieces.catalog")
-local tx, ty = get(target,"file"), get(target,"rank")
-local pawn = eq(get(source,"kind"),B.pawn)
-local Promotion = require("rules.promotion")
-local Pawn = require("rules.pawn")
-local params = "source:ref target:ref promotion:int"
+local Choice = require("rules.choice")
+local Movers = require("rules.movers")
+local resetClock = require("rules.clock")
+local Castling = require("rules.castling")
 
 local function admit()
-    return D.procedure("ValidateMove",params,{
+    return D.procedure("ValidateMove",Choice.params,{
         a.guard(eq(get(board,"turn"),side),"wrong turn"),
         a.guard(eq(get(source,"side"),side),"not your piece"),
         a.guard(a.invoke("Reachable",source,target),"unreachable square"),
-        a.guard(Promotion.valid(pawn,ty,promotion),"invalid promotion"),
+        a.guard(Choice.valid(),Movers.manual and "invalid move choice" or "invalid promotion"),
     })
 end
 
@@ -37,36 +35,28 @@ local function transfer()
     })
 end
 
-local function rook()
-    local castle = both(eq(get(source,"kind"),B.king),eq(a.abs(a.sub(tx,x)),2))
-    return a.when(castle,{
-        a.when(eq(tx,3),{a.invoke("Transfer",a.invoke("Square",1,y),a.invoke("Square",4,y))}),
-        a.when(eq(tx,7),{a.invoke("Transfer",a.invoke("Square",8,y),a.invoke("Square",6,y))}),
-    })
-end
-
 local function move()
-    return D.command("Move",params,{
-        a.invoke("ValidateMove",source,target,promotion),
+    local body = {
+        a.invoke("ValidateMove",source,target,Choice.input),
         a.let("piece",get(source,"kind")),a.let("unit",get(source,"unit")),
         a.let("step",a.opening()),
         set(board,"quiet",a.add(get(board,"quiet"),1)),
-        a.when(a.either(pawn,a.lt(0,get(target,"kind"))),{set(board,"quiet",0)}),
-        a.when(pawn,{a.assign("step",a.invoke("ApplyPawn",source,target))}),
-        a.when(a.negate(pawn),{set(board,"ep",board),set(board,"grant",a.opening())}),
-        rook(),
-        a.invoke("Transfer",source,target),
-        a.when(a.lt(0,promotion),{set(target,"kind",promotion)}),
-        a.guard(a.negate(a.invoke("InCheck",side)),"king in check"),
-        set(board,"turn",a.sub(3,side)),
-        a.emit("Moved",source,target,promotion,a.var("piece"),a.var("unit"),a.var("step")),
-    })
+        resetClock(board,source,target),
+    }
+    local promotion = Choice.promotion(body)
+    Movers.apply(body,Choice.input)
+    body[#body+1] = Castling.transfer()
+    body[#body+1] = a.invoke("Transfer",source,target)
+    body[#body+1] = a.when(a.lt(0,promotion),{set(target,"kind",promotion)})
+    body[#body+1] = a.guard(a.negate(a.invoke("InCheck",side)),"king in check")
+    body[#body+1] = set(board,"turn",a.sub(3,side))
+    body[#body+1] = Choice.record(promotion)
+    return D.command("Move",Choice.params,body)
 end
 
 return function(fen)
-    local definitions = {admit(),clear(a.arg("square")),transfer(),move(),
-        D.fact("Moved",params.." piece:int unit:int step:event")}
-    for _,def in ipairs(Pawn.definitions) do definitions[#definitions+1] = def end
+    local definitions = {admit(),clear(a.arg("square")),transfer(),move(),Choice.fact()}
+    for _,def in ipairs(Movers.definitions) do definitions[#definitions+1] = def end
     for _,group in ipairs({"geometry","movement"}) do
         for _,definition in ipairs(require("rules."..group)) do
             definitions[#definitions+1] = definition

@@ -11,12 +11,6 @@ local catalog = Chess.Piece:catalog {
     [B.king]=Chess.King,
 }
 
-for code,piece in ipairs(catalog.items()) do
-    if code~=B.pawn then
-        assert(not piece.movement and not piece.promotion,piece.name.." uses its attack pattern for movement")
-    end
-end
-
 -- Publish even unused pieces in the same book as their composed applications.
 catalog.graph = require("lua.standard.symbols").catalog()
 catalog.graph:declareAll(catalog.items())

@@ -1,29 +1,46 @@
--- Require a declared replacement on a final rank. All other moves use
--- the existing zero code for keeping the moving piece.
+-- Compile the declared replacement ranks and choices once for both
+-- move admission and the list of proposals shown to the player.
 local Q = require("qntk")
 local a = require("lua.author")
 local B = require("rules.board")
-local promotion = require("chess").Pawn.promotion
 local catalog = require("pieces.catalog")
-local ranks = Q.Options(promotion and promotion.when.ranks or {})
-local choices = Q.Options(promotion and promotion.choices or {},function(piece)
-    local code = catalog.code(piece)
-    assert(code~=B.pawn and code~=B.king,"Pawn.promotion invalid choice "..piece.name)
-    return code
-end)
-local ordinary = {0}
+local promotions,ordinary = {},{0}
 local M = {}
 
-assert(not promotion or #promotion.choices>0,"Pawn.promotion requires a choice")
+local function compile(code,piece)
+    local promotion = piece.promotion
+    assert(#promotion.choices>0,piece.name..".promotion requires a choice")
+    local choices = Q.Options(promotion.choices,function(replacement)
+        local id = catalog.code(replacement)
+        assert(id~=code and id~=B.king,piece.name..".promotion invalid choice "..replacement.name)
+        return id
+    end)
+    return {ranks=Q.Options(promotion.when.ranks),choices=choices}
+end
 
-function M.valid(pawn,rank,choice)
-    if not promotion then return a.eq(choice,0) end
-    local needed = a.both(pawn,ranks:test(rank))
-    return a.either(a.both(needed,choices:test(choice)),a.both(a.negate(needed),a.eq(choice,0)))
+local pieces = catalog.items()
+for code,piece in ipairs(pieces) do
+    if piece.promotion then promotions[code] = compile(code,piece) end
+end
+
+function M.valid(kind,rank,choice)
+    local needed,valid
+    for code in ipairs(pieces) do
+        local rule = promotions[code]
+        if rule then
+            local applies = a.both(a.eq(kind,code),rule.ranks:test(rank))
+            local allowed = a.both(applies,rule.choices:test(choice))
+            needed = needed and a.either(needed,applies) or applies
+            valid = valid and a.either(valid,allowed) or allowed
+        end
+    end
+    if not needed then return a.eq(choice,0) end
+    return a.either(valid,a.both(a.negate(needed),a.eq(choice,0)))
 end
 
 function M.options(kind,rank)
-    if kind==B.pawn and ranks:contains(rank) then return choices:values() end
+    local rule = promotions[kind]
+    if rule and rule.ranks:contains(rank) then return rule.choices:values() end
     return ordinary
 end
 

@@ -2,6 +2,16 @@
 
 [Current direction](README.md) · [Work](work.md)
 
+## Overlapping movement choices
+
+**December 17, 2026 · Case 13.** The catalog rejected a movement list on a rook. Reachability and execution also named the pawn directly. [Dispatch](../examples/chess/rules/movers.lua) now compiles each declared list using the same [application builder](../examples/chess/rules/alternatives.lua). Each owner retains its own scope. The existing route offers choices and Strata checks the full command.
+
+- The [headless variant](../tests/integration/movers.lua) lets the rook slide or leap from d2 to d4. Both moves retain the rook's unit and advance the quiet clock. Only the leap grants c4–d3. After reopening, the pawn's capture consumes the exact rook event. Black has the corresponding choices from d7. Tests cover preview, receipts, undo, expiry, replay, blockers, wrong ranks, pins, invalid options and a separate pawn promotion.
+- Two additional in-memory probes reversed the list and removed explicit selection. The grant moved with the advance to the first site. In automatic mode the overlapping move disappeared and the unique slide remained legal.
+- The QNTK working tree passed `./tools/check.sh integration`. A standard v2 checkpoint recorded before the change after e2–e4, a7–a6, e4–e5, d7–d5, e5–d6 and b8–c6 matched fresh play, restore and replay byte for byte. A trial extra field on the standard pawn changed the catalog fingerprint. The fifty-move rule remains [chess policy](../examples/chess/rules/clock.lua).
+
+The example uses an isolated in-memory save and QNTK selection. Standard chess keeps its existing UI and move signature. One player choice can select a movement or a promotion. Defining both on the same piece fails at assembly. A custom board UI and simultaneous independent choices remain untested.
+
 ## Bound scalar inputs
 
 **December 17, 2026 · Case 12.** A probe declared `amount=7` but emitted a hard-coded `Charge(3)`. The catalog held 7, the occurrence held 3 and there was no operand read. The [application checks](../tests/integration/applications.lua) now reject the hard-coded call, a copied bare number and a bound read that only reached an unused result. Computing `7 - 4` from the bound amount succeeds. Inspection, restore and replay keep both values.
@@ -14,7 +24,7 @@ The check uses the existing literal schema and scalar read paths for checked app
 
 - [Repeated conditions](../tests/integration/restrictions.lua) exposed three distinct losses. A builder read the reference and ignored it. An assembler dropped the second list item. A caller installed the first application's guards twice. Using an identically named owner from another book also failed after switching from text paths to actual owner handles and reference indices.
 - [Compact program](../strata/tests/features/contract_application_fields.lua) initially admitted actor 2 in replay while inspection refused it. Publication now checks both instruction streams. Both modes reject the actor, accept actor 1 and restore the declared link.
-- [Pawn](../examples/chess/rules/advance.lua) obtains the starting condition, clear-path check and grant from their declarations. [The parent](../examples/chess/rules/pawn.lua) binds the attack pattern to its query. A v2 session saved before the edit after e2–e4 restored and replayed byte-identically. The setup evidence adds no journal data or save format change.
+- [Pawn](../examples/chess/rules/advance.lua) obtains the starting condition, clear-path check and grant from their declarations. [The parent](../examples/chess/rules/alternatives.lua) binds the attack pattern to its query. A v2 session saved before the edit after e2–e4 restored and replayed byte-identically. The setup evidence adds no journal data or save format change.
 
 The isolated `./tools/check.sh all` run passed 350 Strata tests, the ownership inventory, library suites, integration checks and external chess. The guarantee covers presence of linked instructions. Arbitrary Lua arithmetic, plain configuration fields, branch reachability and the intended semantics of custom adapters still require independent evidence. The session retains its original references and occurrence sites. The detailed instruction checks run during setup.
 

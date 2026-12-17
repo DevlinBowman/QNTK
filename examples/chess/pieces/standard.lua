@@ -2,8 +2,14 @@
 -- Rooks, bishops and queens use sliding lines that stop at blockers.
 local Q = require("qntk")
 
-return function(Chess)
-    local Piece,Move,sprites = Chess.Piece,Chess.Move,Chess.sprites
+return function(Chess,configure)
+    local Move,sprites = Chess.Move,Chess.sprites
+    local function Piece(name)
+        return function(spec)
+            if configure then configure(name,spec) end
+            return Chess.Piece(name)(spec)
+        end
+    end
     local captures = Q.Offsets "PawnCaptures" {{-1,1}, {1,1}}
     local jumps = Q.Offsets "KnightJumps" {
         {-2,1}, {-1,2}, {1,2}, {2,1},
