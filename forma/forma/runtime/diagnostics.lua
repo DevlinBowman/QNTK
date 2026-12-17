@@ -1,0 +1,63 @@
+-- Build detached diagnostics on demand. Only enabled trees retain a bounded
+-- history of invalidations, and the records never hold retired visits.
+local Geometry = require("forma.geometry.inspection")
+local Publication = require("forma.geometry.publication")
+local Diagnostics = {}
+
+function Diagnostics.trace(tree, limit)
+    assert(type(limit) == "number" and limit >= 0 and limit % 1 == 0 and limit <= 4096)
+    tree.history = limit > 0 and { limit = limit, cursor = 0 } or nil
+end
+
+function Diagnostics.event(v, phase, cause)
+    local h = v.tree.history
+    if not h then return end
+    h.cursor = h.cursor % h.limit + 1
+    h[h.cursor] = { path = v.path, cause = cause, phase = phase, solve = v.tree.stats.solves }
+end
+
+local function copy(t)
+    local result = {}
+    for k,v in pairs(t) do result[k] = v end
+    return result
+end
+
+local function add(v, output, x, y, surface)
+    local b = Geometry.visible(v)
+    local inside = not x or b and x >= b.x and y >= b.y and x < b.x+b.width and y < b.y+b.height
+    if not inside and v.geometry.clip then return end
+    if v.baked or v.split_surface then surface = v.path end
+    if inside then
+        local names = {}
+        for name in pairs(v.cells) do names[#names+1] = name end
+        table.sort(names)
+        local data = { path = v.path, kind = v.node.kind, key = v.key, bounds = b, properties = names,
+            parent = v.parent and v.parent.path, focused = v.tree.focus == v, layer = surface,
+            measures = v.measures, arrangements = v.arrangements, cause = v.geometry.cause }
+        if v.layer then
+            data.pixels, data.captures = v.layer.canvas and v.layer.pixels or 0, v.layer.captures
+            data.paint_cause, data.dirty = v.layer.cause, v.layer.dirty
+        end
+        output.nodes[#output.nodes + 1] = data
+    end
+    for _, child in ipairs(v.children) do add(child, output, x, y, surface) end
+end
+
+function Diagnostics.inspect(tree, x, y)
+    if not tree then return end
+    assert(not tree.busy, "inspect between frames")
+    Publication.prepare(tree)
+    local out = { name = tree.name, nodes = {}, history = {}, captures = {}, stats = copy(tree.stats), transitions = {} }
+    local h = tree.history
+    if h then
+        for i = 1, #h do out.history[i] = copy(h[(h.cursor-i) % h.limit+1]) end
+    end
+    for stream, claim in pairs(tree.captures) do out.captures[stream] = claim.owner.path end
+    for i, run in ipairs(tree.active) do
+        out.transitions[i] = { path = run.visit.path, field = run.field, elapsed = run.elapsed, duration = run.spec.duration }
+    end
+    add(tree.root, out, x, y)
+    return out
+end
+
+return Diagnostics

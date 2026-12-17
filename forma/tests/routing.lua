@@ -1,0 +1,35 @@
+-- Exercise published rectangles, focus trapping and restoration, capture
+-- retirement, hold, and threshold crossings that first occur on release.
+local F = require("forma")
+return function()
+    love = { graphics = require("tests.fixtures.canvas")() }
+    local ui, Button = F.new(), F.button {}:extend { width = 30, height = 20 }
+    local root = ui:mount(F.row { F.key("a",Button {id="a"}), F.key("b",Button {id="b"}) })
+    ui:draw()
+    local p = F.pointer(ui)
+    local n = F.navigation(p)
+    assert(n:move("right") == "a" and n:move("right") == "b")
+    n:modal(function(b) return b.key == "a" end)
+    assert(not n:pick(35,2) and n:move("right") == "a")
+    n:modal(nil)
+    assert(n:activate() == "b" and ui:focused() == root:item("b"))
+    local drag = F.gesture(p, { hold = 0.5 })
+    drag:press(35,5)
+    root:item("b"):set("disabled",true)
+    assert(not n:activate() and drag:release(35,5) == "cancelled")
+    root:item("b"):set("disabled",false)
+    root:item("b"):set("id","other")
+    assert(not drag:press(35,5))
+    root:item("b"):set("id","b")
+    ui:draw()
+    assert(drag:press(15,10) == "a" and drag.u == 0.5)
+    assert(drag:move(15,10,0.5) == "hold" and drag:release(15,10) == "hold")
+    drag:press(3,4)
+    assert(drag:release(11,4) == "drop")
+    drag:press(3,4)
+    assert(drag:move(35,4) == "drag" and drag:release(3,4) == "drop")
+    drag:press(3,4)
+    root:reconcile { "b" }
+    assert(drag:release(3,4) == "cancelled")
+    ui:unmount()
+end
