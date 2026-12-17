@@ -52,28 +52,15 @@ local function declare(lib, game, spec, ok, number)
     end
 end
 
--- A linked ordinal must still name its original argument. Generated
--- applications instead resolve their named role in the finished book.
-local function callSite(node,use,target)
-    if use.site then
-        if use.index or use.argument then return end
-        for i,edge in ipairs(node.uses) do
-            local details=edge.details
-            if edge.id==target and details and details.application==use.site and details.role==use.role then
-                return i
-            end
-        end
-    else
-        local edge=node.uses[use.index]
-        if edge and edge.id==target and edge.site==use.argument and edge.details and edge.details.application then
-            return use.index
-        end
-    end
-end
+local application=require("lua.symbol.application")
 
 -- A fragment installed on its own may have no surrounding symbol catalog.
+local function operation(token)
+    return token.op=="call" or token.op=="emit" or token.op=="publish"
+end
+
 local function instructionValue(ctx,item,phase,token)
-    if token.op~="call" and token.op~="emit" and token.op~="publish" then return token.value or 0 end
+    if not operation(token) then return token.value or 0 end
     local use=token.sourceUse
     local programs=ctx.records and ctx.records.SymbolProgram
     if not use or not programs then return 0 end
@@ -82,7 +69,7 @@ local function instructionValue(ctx,item,phase,token)
     assert(caller and callee,"missing program owner in "..item.name)
     assert(caller.id==use.owner,"foreign call site in "..item.name)
     local node=ctx.records.Symbol[use.owner]
-    local index=callSite(node,use,callee.id)
+    local index=application.index(node,use,callee.id)
     assert(index,"invalid call site in "..item.name)
     return index
 end
@@ -97,7 +84,7 @@ local function program(ctx,item,phase,target)
         row.op, row.name, row.member = text(token.op), token.name and text(token.name), token.member and text(token.member)
         row.value = ctx.number(instructionValue(ctx,item,phase,token))
     end
-    return ctx.lib.st_program(ctx.game,text(phase),text(item.name),text(target),code,#tokens),tokens
+    return ctx.lib.st_program(ctx.game,text(phase),text(item.name),text(target),code,#tokens),tokens,code
 end
 
 local function checked(lib,status)
@@ -107,13 +94,16 @@ end
 
 local function attach(ctx,item,phase,target)
     local reports,analysis=ctx.reports,ctx.analysis
-    local success,status,tokens=pcall(program,ctx,item,phase,target)
+    local success,status,tokens,code=pcall(program,ctx,item,phase,target)
     if success and status~=0 then
         if analysis then analysis.keep(target,item.name,tokens) end
         return
     end
     local failure=success and diagnostics.latest(ctx.lib) or status
-    local report=errors.from(failure,item,tokens)
+    local index=success and type(failure)=="table" and failure.instruction
+    local token=index and tokens[index]
+    local ordinal=token and operation(token) and tonumber(code[index-1].value)
+    local report=errors.from(failure,item,tokens,ctx.records,ordinal)
     if not reports or report.category~="catalog" then error(report,0) end
     reports[#reports+1]=report
 end

@@ -43,6 +43,25 @@ assert(not node.applications.extra)
 local a=require("lua.author")
 local D=require("lua.standard.definition")
 local Session=require("lua.strata")
+-- A second claimant must identify both sites without replacing the first.
+local function collision(bind)
+    local valid,issues=Session.check(arg[1],bind)
+    assert(not valid and #issues==1)
+    local row=issues[1]
+    assert(row.phase=="bind" and row.application.owner==owner.id)
+    assert(row.application.definition==reroute.id and row.conflict.definition==deliver.id)
+    assert(row.message:find(reroute.id,1,true) and row.message:find(deliver.id,1,true))
+    return row
+end
+local duplicate=collision(function() scope:application("route.1",reroute) end)
+assert(duplicate.application.site=="route.1" and duplicate.conflict.site=="route.1")
+local claim=scope:application("alternate",reroute,{role="alternative",parent="route.2"})
+local overlap=collision(function() claim("route.1.body","perform") end)
+assert(overlap.application.parent=="route.2" and overlap.application.role=="alternative")
+assert(overlap.application.site=="alternate" and overlap.conflict.site=="route.1")
+assert(overlap.conflict.argument=="route.1.body")
+claim("other.body","perform")
+
 local function build()
     local first=a.when(a.arg("first"),{a.invoke(transfer)})
     local second=a.invoke(transfer)

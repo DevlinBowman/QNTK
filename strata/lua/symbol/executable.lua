@@ -27,12 +27,15 @@ end
 -- them with native names and caller-local ordinals.
 local function origin(index,t)
     local use=t.sourceUse
-    if not (use or t.programOwner or t.applicationInput or t.applicationFields or t.constant or t.boundaries) then return "\0" end
+    if not (use or t.applicationSite or t.programOwner or t.applicationInput or t.applicationFields or t.constant or t.boundaries) then return "\0" end
     local result="\1"..operand(index,t.programOwner)..operand(index,t.applicationInput)
         ..operand(index,t.constant)..operand(index,t.property)
     if use then
         result=result.."\1"..operand(index,use.owner)..operand(index,use.index)
             ..operand(index,use.argument)..operand(index,use.site)..operand(index,use.role)
+    else result=result.."\0" end
+    if t.applicationSite then
+        result=result.."\1"..operand(index,t.applicationSite.owner)..operand(index,t.applicationSite.site)
     else result=result.."\0" end
     if t.applicationFields then
         for _,ref in ipairs(t.applicationFields) do

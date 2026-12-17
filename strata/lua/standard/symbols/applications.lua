@@ -1,6 +1,8 @@
 -- Give each use of a definition its own identity inside the declaring scope.
 -- Expansion assigns the resulting fields to that use before ordinary linking.
 local M={}
+local diagnostic=require("lua.authoring.diagnostic")
+local source=require("lua.symbol.application")
 
 local literals=require("lua.symbol.literals")
 local S=require("lua.symbol")
@@ -15,25 +17,27 @@ function M.argument(definition,key)
     return {op="application_value",definition=definition,name=key}
 end
 
-local function own(bindings,site,role,path)
+local function own(node,bindings,site,role,path)
     assert(type(path)=="string" and path~="","expected an expansion path")
     assert(type(role)=="string" and role~="","expected an application role")
-    assert(not bindings[path],"conflicting applications at "..path)
+    local previous=bindings[path]
+    if previous then
+        diagnostic.conflict(source.at(node,site,path),source.at(node,previous.application,path),
+            "conflicting applications at "..path)
+    end
     bindings[path]={application=site,role=role}
 end
 
-function M.apply(scope,site,definition,spec)
+local function register(scope,definition,instance,values)
     local graph,node=scope.graph,scope.node
-    assert(graph.api.is(definition),"expected a declared definition")
-    assert(type(site)=="string" and site~="","expected an application site")
-    spec=spec or {}
+    local site=instance.site
     local apps=node.applications or {}
-    assert(not apps[site],"duplicate application "..site)
-    assert(spec.parent==nil or apps[spec.parent],"unknown parent application "..tostring(spec.parent))
-    local role=spec.role or "part"
-    assert(type(role)=="string" and role~="","expected an application role")
-    local instance={site=site,definition=definition.id,parent=spec.parent,role=role,
-        values=literals(definition.id,definition,spec.values or {})}
+    if apps[site] then
+        diagnostic.conflict(source.describe(node.id,instance),source.at(node,site),"duplicate application "..site)
+    end
+    local parent=instance.parent
+    assert(parent==nil or apps[parent],"unknown parent application "..tostring(parent))
+    instance.values=literals(definition.id,definition,values)
     graph:use(scope.owner,site,definition,{application=site,role="definition"})
     -- Inspection holds the expression's operation. Keep the actual expression
     -- in this scope only until the binder lowers its reads.
@@ -41,15 +45,28 @@ function M.apply(scope,site,definition,spec)
         if type(value)=="table" then
             scope.expressions=scope.expressions or {}
             scope.expressions[site]=scope.expressions[site] or {}
-            scope.expressions[site][key]=S.snapshot(spec.values[key])
+            scope.expressions[site][key]=S.snapshot(values[key])
         end
     end
     apps[site],node.applications=instance,apps
+    scope.checkedInputs=true
     graph.expansions=graph.expansions or {}
     local bindings=graph.expansions[scope.owner] or {}
     graph.expansions[scope.owner]=bindings
-    local function bind(path,member) own(bindings,site,member,path) end
+    local function bind(path,member) own(node,bindings,site,member,path) end
     return require("lua.authoring.arguments").call(site,bind)
+end
+
+function M.apply(scope,site,definition,spec)
+    assert(scope.graph.api.is(definition),"expected a declared definition")
+    assert(type(site)=="string" and site~="","expected an application site")
+    spec=spec or {}
+    local role=spec.role or "part"
+    assert(type(role)=="string" and role~="","expected an application role")
+    assert(spec.parent==nil or type(spec.parent)=="string","expected an application parent site")
+    local instance={site=site,definition=definition.id,parent=spec.parent,role=role}
+    return diagnostic.run("bind",source.describe(scope.owner.id,instance),
+        register,scope,definition,instance,spec.values or {})
 end
 
 -- The nearest explicitly owned output supplies the context for its nested
@@ -125,8 +142,10 @@ function M.verify(graph,owner,call)
         for _,path in ipairs(paths) do
             if path:sub(1,#prefix)==prefix then
                 local slot=tonumber(path:sub(#prefix+1):match("^%d+"))
-                assert(call.inputs and consumes(call.inputs[slot],path,app.values[key]),
-                    "changed application argument "..owner.id.."."..site.."."..key.." at "..path)
+                if not (call.inputs and consumes(call.inputs[slot],path,app.values[key])) then
+                    diagnostic.reject("publish",source.at(node,site,edge.site),
+                        "changed application argument "..owner.id.."."..site.."."..key.." at "..path,key)
+                end
             end
         end
     end

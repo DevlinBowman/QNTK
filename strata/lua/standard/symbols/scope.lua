@@ -2,7 +2,10 @@
 -- arguments only after the owner, order and expected type have been checked.
 local a=require("lua.author")
 local fields=require("lua.standard.symbols.fields")
-local Scope={arguments=fields.arguments,application=require("lua.standard.symbols.applications").apply}
+local applications=require("lua.standard.symbols.applications")
+local source=require("lua.symbol.application")
+local diagnostic=require("lua.authoring.diagnostic")
+local Scope={arguments=fields.arguments,application=applications.apply}
 
 function Scope:bind(binding,reader)
     assert(self.graph.api.bound(binding),"expected a local binding")
@@ -41,10 +44,16 @@ function Scope:read(binding,site,expected)
     return a.arg(name)
 end
 
-function Scope:lower(value,site)
+local function lower(self,value,site)
     local result=self.graph:lower(self.owner,value,site,self)
     fields.check(self,site)
     return result
+end
+
+function Scope:lower(value,site)
+    local binding=applications.binding(self.graph,self.owner,site)
+    local app=binding and source.at(self.node,binding.application)
+    return diagnostic.run("lower",app,lower,self,value,site)
 end
 
 require("lua.authoring.arguments").exports("scope:",Scope,true)

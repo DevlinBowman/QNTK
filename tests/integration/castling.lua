@@ -99,7 +99,12 @@ elseif mode=="guard" then
     assert(not ok and why=="blocked by CautiousTravel",tostring(why))
     assert(before==s:save() and #s:events("KingStep")==0)
 elseif mode=="unsupported" then
-    refuses(both,"King.movement.1","CautiousTravel","stepz")
+    local valid,issues = Q.strata.check(arg[1],function() return require("game").rules(both) end)
+    assert(not valid and #issues==1)
+    local app = assert(issues[1].application,issues[1].message)
+    assert(app.owner=="Concept.King" and app.site=="movement.1" and app.role=="movement")
+    assert(app.definition=="Action.CautiousTravel" and issues[1].phase=="assemble")
+    assert(issues[1].message:find("King.movement.1",1,true) and issues[1].cause:find("stepz",1,true))
 else
     play("4k3/p7/8/8/8/8/8/4K2B w - - 0 1","e1","g1","h1","f1",nil,Chess.Move.Travel)
     play("b3k3/8/8/8/8/8/P7/4K3 b - - 0 1","e8","c8","a8","d8",nil,Chess.Move.Travel)

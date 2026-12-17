@@ -80,9 +80,10 @@ local function expand(book,factory)
     local ok,result=pcall(factory,api)
     if ok then return result end
     if #missing==0 then error(result,0) end
-    error({category="catalog",code="compile.authoring",stage="compile",outcome="rejected",
-        message=tostring(result),unpublished=missing,
-        hint="Names absent from the public API include "..table.concat(missing,", ")..". Check C.describe(book)."},0)
+    local report=require("lua.authoring.diagnostic").authoring(result)
+    report.unpublished=missing
+    report.hint="Names absent from the public API include "..table.concat(missing,", ")..". Check C.describe(book)."
+    error(report,0)
 end
 
 function C.install(book,abilities)

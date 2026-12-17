@@ -285,14 +285,16 @@ local function instruction(token,owners)
         for _,key in ipairs(token.boundaries or {}) do Symbol.resolve(owners,key) end
     end
     if token.constant~=nil then
-        return node(token.op,nil,nil,nil,token.value)
+        local result=node(token.op,nil,nil,nil,token.value)
+        result.applicationSite=token.applicationSite
+        return result
     end
     local member=token.member
     if Symbol.is(member) then member=(Symbol.replacement(token,owners) or member).name end
     if token.programOwner then
         Symbol.target(owners,token)
         local result=node(token.op,token.name,token.inputs,member,token.value)
-        result.sourceUse=token.sourceUse
+        result.sourceUse,result.applicationSite=token.sourceUse,token.applicationSite
         return result
     end
     if not Symbol.is(token.name) and member==token.member then return token end

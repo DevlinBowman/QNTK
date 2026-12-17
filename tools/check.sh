@@ -60,6 +60,7 @@ check_integration() {
     luajit tests/integration/outcomes.lua "$library"
     luajit tests/integration/authoring.lua "$library"
     luajit tests/integration/applications.lua "$library"
+    luajit tests/integration/diagnostics.lua "$library"
     luajit tests/integration/restrictions.lua "$library"
     luajit tests/integration/inputs.lua "$library"
     luajit tests/integration/pawn.lua "$library"

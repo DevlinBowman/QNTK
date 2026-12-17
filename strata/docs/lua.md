@@ -31,6 +31,12 @@ A failure during setup or signature registration stops the check. Once signature
 
 Read `code`, `message` and any `hint`. For a program error, `operation` names the program and `instruction` gives the one-based position in the lowered program when available. `opcode` and `operand` identify the instruction and its name. `constraint` names the unresolved dependency when applicable. Generated action checks also carry `action`, `requirement` and any named `parameter`. See [diagnostic codes](decisions.md#trusted-diagnostics) and the [verification tests](../tests/features/verification.lua).
 
+For a failure tied to a registered use, `application` has the same shape as on an occurrence. It carries the qualified `owner` and `definition`, the authored `site`, its `role` and any `parent`. A linked call can supply the exact `argument` path. The ordered position in a site such as `steps.2` is independent of the native instruction number. Primitive instructions can carry a setup reference to a site without becoming executable calls.
+
+- `phase` locates the failing step within compilation. `cause` keeps the reason before the site was added. A checked input can supply `parameter`.
+- `callers` lists enclosing applications from nearest to outermost when an inner builder fails. A duplicate site or competing output binding supplies the previous claim as `conflict`. See [application checks](../tests/features/contract_applications.lua).
+- A fragment without a linked site can omit `application`. Direct Lua composition errors can be report tables. Use `tostring(problem)` for display or the check callback for structured tooling. Keep these details with the trusted host.
+
 ## Open a session
 
 ```lua

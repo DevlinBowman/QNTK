@@ -1,5 +1,6 @@
 -- Resolve trusted game projections from stable events. Only this adapter needs physical journal positions
 -- or collection handles. Named arguments come from the admitted operation signature.
+local applicationSource=require("lua.symbol.application")
 local symbol=require("lua.symbol")
 local sequence=require("lua.sequence")
 local result=require("lua.query_result")
@@ -124,13 +125,7 @@ local function application(session,row,symbol)
     local owner=session.signatures.symbols[parent.name]
     if not owner then return end
     local node=session:record("Symbol",owner)
-    local edge=node.uses[row.before]
-    if not edge or edge.id~=symbol or not edge.details then return end
-    local app=node.applications and node.applications[edge.details.application]
-    if app then
-        return {owner=owner,site=app.site,definition=app.definition,parent=app.parent,
-            role=app.role,argument=edge.site}
-    end
+    return applicationSource.edge(node,row.before,symbol)
 end
 
 return function(Session)

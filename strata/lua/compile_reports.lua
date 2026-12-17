@@ -1,5 +1,7 @@
 -- Translate catalog evidence back to authored requirements and show the dependency a developer can supply.
 local M={}
+local diagnostic=require("lua.authoring.diagnostic")
+local application=require("lua.symbol.application")
 
 local hints={
     ["history.lifetime_conflict"]="Read the retention report without the limit to see all readers. Keep raw events longer or use a bounded reduction.",
@@ -40,10 +42,23 @@ local function describe(report,item)
     if item.source then requirement(report,item.source) end
 end
 
-function M.from(report,item,tokens)
+-- Use the caller-local ordinal already validated and submitted to Strata.
+local function origin(records,token,ordinal)
+    if not records or not records.Symbol then return end
+    local ref=token.applicationSite
+    if ref and not token.sourceUse then
+        local node=records.Symbol[ref.owner]
+        if node then return application.at(node,ref.site) end
+    end
+    if not ordinal or ordinal==0 or not token.sourceUse then return end
+    local node=records.Symbol[token.sourceUse.owner]
+    local target=records.SymbolProgram[token.name]
+    if node and target then return application.edge(node,ordinal,target.id) end
+end
+
+function M.from(report,item,tokens,records,ordinal)
     if type(report)~="table" or not report.code then
-        report={category="catalog",code="compile.authoring",stage="compile",outcome="rejected",
-            message=tostring(report)}
+        report=diagnostic.authoring(report)
     end
     local original=report.message
     report.hint=hints[report.code] or report.hint
@@ -56,6 +71,7 @@ function M.from(report,item,tokens)
         end
     end
     if original~=report.message then report.detail=original end
+    if token then diagnostic.attach(report,"compile",origin(records,token,ordinal)) end
     return report
 end
 return M

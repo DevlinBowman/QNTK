@@ -4,6 +4,7 @@ local Symbols = require("lua.standard.symbols")
 local args = require("lua.authoring.arguments")
 local P = require("qntk.authoring.parameter")
 local record,verified = Symbols.expansions("action use",nil,true)
+local composition = require("qntk.authoring.composition")
 local sequence = require("lua.sequence")
 local reserved = {name=true,id=true,kind=true,extends=true,definition=true}
 
@@ -101,32 +102,6 @@ local function declaration(name,checks,parent)
     return Symbols.define("Action",name,contract)
 end
 
-local function application(scope,site,role,use,context)
-    local values = {}
-    for key in pairs(use.definition.literals) do values[key] = use[key] end
-    local bind = scope:application(site,use.definition,{role=role,values=values})
-    bind(site,role)
-    return scope:arguments(site,context)
-end
-
--- The enclosing composition can bind a shared consequence before lowering.
--- This keeps site naming in one place for both the builder and its parent.
-local function expand(builder,use,context,assemble,path,derive)
-    local function checked(fn,...)
-        local ok,result = pcall(fn,...)
-        if not ok then error(path.." ("..use.definition.name.."): "..tostring(result),0) end
-        return result
-    end
-    local part = checked(builder,use,context,derive)
-    assert(part~=nil,path.." missing result from "..use.definition.name)
-    if assemble then
-        part = checked(assemble,part,use,derive)
-        assert(part~=nil,path.." missing assembled result")
-    end
-    verified(use)
-    return part
-end
-
 -- A family owns its specializations. Sharing a name with another family
 -- never makes one of its uses a valid input to this builder.
 local function action(symbol,checks,builders,build)
@@ -151,23 +126,7 @@ local function action(symbol,checks,builders,build)
             and index>=1 and index%1==0,"expected an ordered action use")
         return role.."."..index
     end
-    function tool:compose(owner,role,context,scope,assemble)
-        assert(assemble==nil or type(assemble)=="function","expected an application builder")
-        local items = sequence(owner[role],role)
-        scope = scope or Symbols.catalog():scope(owner)
-        assert(scope.owner==owner,"expected a scope for "..owner.name)
-        local parts = {}
-        for i,item in ipairs(items) do
-            local site = tool:site(role,i)
-            local path = owner.name.."."..site
-            local use = tool.check(item,path)
-            local builder = assert(builders[use.definition].build,path.." missing builder for "..use.definition.name)
-            local derive = application(scope,site,role,use,context)
-            local part = expand(builder,use,context,assemble,path,derive)
-            parts[i] = scope:lower(part,site)
-        end
-        return parts
-    end
+    tool.compose = composition(builders,verified)
     local function construct(_,input)
         local use = validate(checks,input,symbol.name)
         use.definition = symbol
