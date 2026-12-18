@@ -28,7 +28,9 @@ The [author walk](../../lua/authoring/instructions.lua) supplies each executable
 
 [Discard](../../tests/features/payment/costs/contract_discard_roles.lua) previously identified the cost only on its payment line. The debit operation and line now share the checked cost opening. Its later use as an effect retains a different result and role. This uses the same operation, action outcome and receipt mechanisms. Standalone fragments without a published catalog have no attributed site.
 
-**Open** · Arbitrary splits across programs without an explicit relationship, viewer-authorized packet traversal and verification in the full Quali composition remain open.
+[Viewer traversal](../../tests/features/history/causes/contract_packet_membership.lua) selects only projected rows with an explicitly authorized packet link. A nested member can appear in a wider traversal without appearing in the direct list. The external Quali composition's `tests/discard_roles.lua` checks two actual cards, a suspended choice, one debit and both retained outcomes.
+
+**Open** · Arbitrary splits across programs without an explicit relationship remain outside this guarantee.
 
 ## What does an action declare and what did an application use?
 

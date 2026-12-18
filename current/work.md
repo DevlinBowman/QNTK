@@ -31,18 +31,17 @@ See [the first pass](evidence.md#movement-and-argument-reliability) for verified
 | 16 | Discoverable public contracts | From the declaration, find an input's domain, defaults, roles, compatibility, result and where dynamic legality is checked. | [Verified for typed action families and named setup checks](evidence.md#declaration-and-composition-checks) |
 | 17 | Choice semantics reach the screen | Preview the rook's two choices and a pawn in the same book. Preserve labels, receipts, selection and history. | Verified through the input model, inspector, receipts and restore. Native drawing not reviewed |
 | 18 | Reusable alternatives | Verify the common selection and consequence contract in an unrelated game. | [Verified in Relay](evidence.md#declaration-and-composition-checks) |
-| 19 | Register content once | Introduce a Scout. Identify explicit position and endgame policy separately from derived identities and lookups. | Open |
+| 19 | Register content once | Introduce a Scout. Identify explicit position and endgame policy separately from derived identities and lookups. | [Verified with Scout](evidence.md#declaration-and-composition-checks) |
 | 20 | Independent decisions | Combine movement and promotion choices, preserve only legal combinations and resolve each separately. | [Verified on both sides](evidence.md#declaration-and-composition-checks) |
 | 21 | Useful conflict diagnostics | Report owner, role, position and offending field or competing uses. Distinguish an unavailable move from ambiguity. | [Verified across composition, publication, native checks and history](evidence.md#application-diagnostics) for repeated actions, competing bindings, field writes and chess assembly. Runtime conflicts outside chess and unbound fragments remain open |
 | 22 | Extract a result-dependent composition | Follow the exact strike through prevention, redirection, death and reward before and after extraction. | [Verified in Strata alone](evidence.md#declaration-and-composition-checks) |
 
 ## Other open work
 
-[Packet identity](vocabulary/packet.md) · [Strata now follows](../libs/strata/engineering/audit/ownership.md#packet-identity) a declared use through targeting and queued resolution, including interruptions, copies and two work items from one use. [Discard in two roles](../libs/strata/tests/features/payment/costs/contract_discard_roles.lua) now proves independent results and exact payment evidence in standalone Strata. Next, verify the full Quali composition and the limits of player-visible traversal.
+[Packet identity](vocabulary/packet.md) · [Strata now follows](../libs/strata/engineering/audit/ownership.md#packet-identity) a declared use through targeting and queued resolution, including interruptions, copies and two work items from one use. [Discard in two roles](../libs/strata/tests/features/payment/costs/contract_discard_roles.lua) now proves independent results and exact payment evidence in standalone Strata. [The Quali and traversal checks](evidence.md#declaration-and-composition-checks) cover the composed ability, restricted player links and trusted Inspector navigation.
 
 | Next question | First proof to seek |
 | --- | --- |
-| Can optional, dynamic and nested arguments share the same evidence? | Follow a value through a named cost, a modifier and a later effect. Confirm public quote, trusted debit, copies and retained outcomes agree. |
 | Which branches contain at least one executable completion? | Use the late refusal fixture and a game where the absence of legal replies ends play. Preserve the cost difference between exploring and proving a complete move. |
 
 ## QNTK Inspector

@@ -4,6 +4,11 @@
 
 ## Declaration and composition checks
 
+- **Quali Discard** · The external Quali composition's `tests/discard_roles.lua` pays with one card and suspends for another. Both go through `Operation.DiscardCard`. Only the first result pays the bill. Resubmitting the spent card fails. Restore and replay preserve both physical identities.
+- **Traversal** · [Two seats](../libs/strata/tests/features/history/causes/contract_packet_membership.lua) see the same fact with different rights to its enclosing packets. [Copied work](../libs/strata/tests/features/timing/execution/contract_deferred_packets.lua) and [undo](../qntk/tests/decisions.lua) exercise independent links and stale handles. [Inspector](../inspector/tests/relay.lua) follows a retained member back to its opening and application.
+- **Compound declarations** · [The fare test](../libs/strata/tests/features/payment/costs/contract_compound.lua) compares the public quote, modifier contribution and debit for a price read from a field. Original and copy resolve in either order after a price change. Both use the paid quantity, including when the optional bonus is absent or zero. Refusal leaves the checkpoint unchanged.
+- **Case 19** · [Scout](../examples/chess/pieces/scout.lua) supplies one registration. [Standalone play](../examples/chess/tests/scout.lua) covers both colors and restored identity. [Headless rendering](../examples/chess/tests/scout_screen.lua) uses the same name and appearance. Position, promotion choices and material policy stay explicit.
+
 - **Packet identity** · [Repeated declarations](../libs/strata/tests/features/timing/execution/contract_repeated_declarations.lua) retain independent requests through reverse-order resolution. [Discard](../libs/strata/tests/features/payment/costs/contract_discard_roles.lua) uses the same operation for a cost and a later effect. [The inspector index](../tests/integration/applications.lua) counts each grouped execution once and includes directly queued uses.
 
 - **Case 16** · [Action roles](../libs/strata/tests/features/authoring/actions/contract_declared_roles.lua) follow optional and explicit zero costs through a conditional reward, refusal, restore and replay. [The inspector](../inspector/tests/relay.lua) also follows the declared setup value, the actual bound rate and its journal entry.

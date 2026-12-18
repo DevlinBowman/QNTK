@@ -1,8 +1,10 @@
 # What works in Strata
 
+**18 December 2026** · [Packet traversal](audit/ownership.md#packet-identity) now covers opt-in player disclosure and a Quali ability with two Discard roles. [Compound declarations](../tests/features/payment/costs/contract_compound.lua) carry the payment plan's declaration through generated checks and let queued work retain the settled price across copies and restore.
+
 **18 December 2026** · [Packet identity](audit/ownership.md#packet-identity) covers two standalone scenarios. Both required kernel support for a missing execution boundary. One exercises inline, delegated and repeated applications. The second checks nested ownership against direct results and a reaction. Both use the same catalog evidence and journal. No card-specific handlers were added.
 
-**18 December 2026** · Two more [packet scenarios](audit/ownership.md#packet-identity) cover deferred execution. Both needed native lineage support. The standard declaration uses the executed packet opening as its request. A checked queue use keeps its original site, including when one use schedules two items. Settlement reuses queue evidence. No new journal row or checkpoint field is needed for deferral. The Quali payment composition remains open.
+**18 December 2026** · Two more [packet scenarios](audit/ownership.md#packet-identity) cover deferred execution. Both needed native lineage support. The standard declaration uses the executed packet opening as its request. A checked queue use keeps its original site, including when one use schedules two items. Settlement reuses queue evidence. No new journal row or checkpoint field is needed for deferral.
 
 **18 December 2026** · [Consolidation review](audit/ownership.md#packet-identity) covered five scenarios. Repeated requests required a kernel change to read the current opening. Inline collection and invalid attribution required authoring changes. Amended work inspection and Discard in two roles required standard mechanics changes. All five passed with no unexplained failures or card-specific handlers. The checkpoint format is unchanged. Changed compiled programs require a compatible book or migration.
 

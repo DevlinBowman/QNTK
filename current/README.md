@@ -17,7 +17,7 @@ Start here when picking up work across libraries. This directory lives in the QN
 
 **[QNTK Inspector](../inspector/README.md)** · Use the running chess rebound to check live motion editing. Games must also run independently of the inspector.
 
-[Declaration and composition checks](evidence.md#declaration-and-composition-checks) cover typed setup and result roles, independent chess choices, result-dependent strikes and the [Relay example](../examples/relay/README.md). The [work list](work.md#reliability-pass) keeps the separate Scout registration question open.
+[Declaration and composition checks](evidence.md#declaration-and-composition-checks) cover typed setup and result roles, independent chess choices, result-dependent strikes and the [Relay example](../examples/relay/README.md). The same checks cover single registration of a chess variant and a queued declaration whose reward uses the settled price.
 
 ## How to keep this useful
 
