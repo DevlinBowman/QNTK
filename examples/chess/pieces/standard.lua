@@ -2,14 +2,22 @@
 -- Rooks, bishops and queens use sliding lines that stop at blockers.
 local S = require("lua.standard")
 
-return function(Chess,configure)
-    local Move,sprites = Chess.Move,Chess.sprites
-    local function Piece(name)
+local function constructor(Chess,configure)
+    return function(name,code,letter,material)
         return function(spec)
-            if configure then configure(name,spec) end
-            return Chess.Piece(name)(spec)
+            if configure then
+                configure(name,spec)
+                Chess[name] = Chess.Piece(name)(spec)
+            else
+                Chess.roster.register(Chess.Piece(name)(spec),code,letter,material)
+            end
         end
     end
+end
+
+return function(Chess,configure)
+    local Move,sprites = Chess.Move,Chess.sprites
+    local Piece = constructor(Chess,configure)
     local captures = S.Space.offsets "PawnCaptures" {{-1,1}, {1,1}}
     local jumps = S.Space.offsets "KnightJumps" {
         {-2,1}, {-1,2}, {1,2}, {2,1},
@@ -21,16 +29,16 @@ return function(Chess,configure)
         {-1,-1}, {0,-1}, {1,-1},
     }
 
-    Chess.Knight = Piece "Knight" {appearance=sprites.knight, attacks=jumps}
-    Chess.Bishop = Piece "Bishop" {appearance=sprites.bishop, attacks=Chess.Diagonals}
-    Chess.Rook = Piece "Rook" {appearance=sprites.rook, attacks=Chess.Straights}
-    Chess.Queen = Piece "Queen" {appearance=sprites.queen, attacks={Chess.Straights,Chess.Diagonals}}
-    Chess.King = Piece "King" {
+    Piece("Knight",2,"N","knight") {appearance=sprites.knight, attacks=jumps}
+    Piece("Bishop",3,"B","bishop") {appearance=sprites.bishop, attacks=Chess.Diagonals}
+    Piece("Rook",4,"R","sufficient") {appearance=sprites.rook, attacks=Chess.Straights}
+    Piece("Queen",5,"Q","sufficient") {appearance=sprites.queen, attacks={Chess.Straights,Chess.Diagonals}}
+    Piece("King",6,"K","king") {
         appearance=sprites.king, attacks=adjacent,
         movement={Move.Travel {},Move.Castle {}},
     }
 
-    Chess.Pawn = Piece "Pawn" {
+    Piece("Pawn",1,"P","sufficient") {
         appearance = sprites.pawn,
         relative = true,
         movement = {

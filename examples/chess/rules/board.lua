@@ -1,11 +1,10 @@
 -- Use stable square identities throughout the rulebook. Players occupy IDs 1
 -- and 2, followed by the 64 squares in algebraic order from a1 to h8.
-local Board = { pawn=1, knight=2, bishop=3, rook=4, queen=5, king=6 }
-local letters = "PNBRQK"
+local roster = require("chess").roster
+local Board = setmetatable({pieceNames=roster.names},{__index=roster.codes})
 Board.playerNames = {"White","Black"}
-Board.pieceNames = {"pawn","knight","bishop","rook","queen","king"}
 
-function Board.letter(kind) return letters:sub(kind,kind) end
+function Board.letter(kind) return roster.letters[kind] or "" end
 
 function Board.square(file, rank) return 2 + (rank - 1) * 8 + file end
 
@@ -18,7 +17,7 @@ function Board.id(name)
 end
 
 local function cell(file, rank, piece, rights)
-    local kind = letters:find(piece:upper(), 1, true) or 0
+    local kind = piece=="." and 0 or assert(roster.symbols[piece:upper()],"unknown FEN piece "..piece)
     local side = kind == 0 and 0 or (piece == piece:upper() and 1 or 2)
     local flag = file == 1 and "Q" or "K"
     if side == 2 then flag = flag:lower() end

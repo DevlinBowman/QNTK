@@ -6,10 +6,9 @@ local a = require("lua.author")
 local step = require("rules.steps")
 local Symbols = S.Symbols
 local define = Symbols.define
-local B = require("rules.board")
 local Chess = {sprites={}}
 local appearances = {}
-for _,name in ipairs(B.pieceNames) do
+for _,name in ipairs({"pawn","knight","bishop","rook","queen","king"}) do
     local sheet = define("Appearance",name,{path="assets/Chess Pieces/"..name..".png"})
     Chess.sprites[name] = sheet
     appearances[#appearances+1] = sheet
@@ -80,5 +79,6 @@ Chess.Piece = S.Concept "Piece" {
     relative = P.optional(P.oneOf {true,false},false),
     promotion = P.optional(Chess.Promote.check),
 }
+Chess.roster = require("pieces.roster")(Chess)
 require("pieces.standard")(Chess)
 return Chess

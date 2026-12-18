@@ -87,6 +87,8 @@ check_integration() {
     (
         cd examples/chess
         LUA_PATH="../../libs/strata/?.lua;../../libs/strata/?/init.lua;./?.lua" luajit tests/standalone.lua "$library"
+        LUA_PATH="../../libs/strata/?.lua;../../libs/strata/?/init.lua;./?.lua" luajit tests/scout.lua "$library"
+        LUA_PATH="$root/qntk/?.lua;$root/?.lua;./?.lua;./?/init.lua;;" luajit tests/scout_screen.lua "$library"
     )
     check_inspector
     (

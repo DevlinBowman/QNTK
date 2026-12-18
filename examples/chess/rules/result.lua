@@ -1,18 +1,18 @@
 -- Adjudicate local play from the legal replies and public position.
-local B = require("rules.board")
+local material = require("chess").roster.material
 local function insufficient(board)
     local bishops, knights = 0, 0
     local color
     for id=3,66 do
-        local kind = math.abs(board[id])
-        if kind==B.bishop then
+        local policy = material[math.abs(board[id])]
+        if policy=="bishop" then
             local square = id-3
             local shade = (square%8 + math.floor(square/8))%2
             if color and shade~=color then return false end
             color, bishops = shade, bishops+1
-        elseif kind==B.knight then
+        elseif policy=="knight" then
             knights = knights+1
-        elseif kind~=0 and kind~=B.king then
+        elseif policy=="sufficient" then
             return false
         end
     end

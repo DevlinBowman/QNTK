@@ -26,7 +26,7 @@ local function context(piece)
         return a.and_then(test,condition)
     end
     return {
-        grid=Chess.grid,orient=function(n) return step.orient(n,piece.relative) end,
+        kinds=Chess.roster.codes,grid=Chess.grid,orient=function(n) return step.orient(n,piece.relative) end,
         forward=forward,nextRank=a.add(y,forward),source=from,
         file=x,rank=y,targetRank=ty,target=to,
         home=a.sub(a.mul(a.get(from,"side"),7),6),

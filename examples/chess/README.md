@@ -21,6 +21,12 @@ From the opening position White starts navigation on **e2**. Black starts on **e
 
 The gold outline tracks keyboard and controller focus. Escape, B or right click cancels. Promotion restricts focus to the four choices. The [device tests](tests/devices.lua) compare the serialized position reached by each path. [Input profiles](../../docs/input.md) map physical controls to intents.
 
+## Add a piece
+
+Load [the Scout variant](pieces/scout.lua) before loading `game`. The [roster](pieces/roster.lua) registers the declaration, stable board code, FEN letter and material policy together. The ordinary catalog supplies movement, inspection and rendering. Artwork is a separate choice. Scout reuses the knight sheet.
+
+Registration leaves the starting position and promotion choices alone. For example, use `7k/8/8/8/3S4/8/8/7K w - - 0 1` to place a white Scout on d4. This example counts it as sufficient mating material. Give a variant its own save format as in the [screen test](tests/scout_screen.lua).
+
 ## Artwork
 
 Board and piece art by [GCHOC / bz.gamedev](https://bzgamedev.itch.io), released under [CC0](assets/ReadMe.txt). [The board](ui/board.lua) uses bordered variant 1. Set `variant` to `3` for the black frame. The [six piece sheets](assets/Chess%20Pieces/) each contain four 16×16 poses across, with White above Black. [The renderer](ui/pieces.lua) uses the same sheets for pieces and move silhouettes. The board and held piece use separate Forma clocks with a 250 ms pose interval.
