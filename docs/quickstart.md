@@ -22,7 +22,7 @@ From the directory containing your game's `main.lua`, choose a command.
 | Command | What it does |
 | --- | --- |
 | `qntk .` | Start the current game in LÖVE. Equivalent to `qntk run .`. |
-| `qntk dev .` | Open the game and [developer tools](../current/developer.md#inspect-a-running-game) on macOS. |
+| `qntk dev .` | Open the game and [QNTK Inspector](../inspector/README.md#open-the-companion-window) on macOS. |
 | `qntk test` | Run the game's `tests/run.lua` with LuaJIT. |
 | `qntk build` | Rebuild Strata after a native source change. Works from any directory. |
 
@@ -147,6 +147,6 @@ The layout’s optional `input` object can implement `:point(id)`, `:activate(id
 
 For looping animation, assign a Forma clip to a named part of the layout, as in the [chess screen](../examples/chess/ui/screen.lua). The optional `animations` table maps each part name to a clip. QNTK starts playback at mount, advances the Forma player on update and retires playback with the mounted part. An optional layout function `animationRate()` returns the rate for Forma’s default motion clock. Return `0` to pause and `1` to resume from the same pose.
 
-For motion triggered by an interaction, the screen passes `layout.playback(root, player, viewport, playMotion)` a function that plays a named attachment. Call `playMotion(owner, name, use, present)` with a mounted Forma visit, the attachment name and the recipe inputs including the visual target. The function resolves the current recipe and returns the Forma run. Keep the optional `present(run)` callback limited to presenting that run. The [chess pickup](../examples/chess/ui/pickup.lua) uses it to draw the travelling piece. The [inspector](../current/developer.md#what-loops) can repeat that presentation independently of the original action.
+For motion triggered by an interaction, the screen passes `layout.playback(root, player, viewport, playMotion)` a function that plays a named attachment. Call `playMotion(owner, name, use, present)` with a mounted Forma visit, the attachment name and the recipe inputs including the visual target. The function resolves the current recipe and returns the Forma run. Keep the optional `present(run)` callback limited to presenting that run. The [chess pickup](../examples/chess/ui/pickup.lua) uses it to draw the travelling piece. The [inspector](../inspector/README.md#what-loops) can repeat that presentation independently of the original action.
 
 For a custom event loop, use `qntk.screen(layout)` and forward `:update(dt)`, `:draw()`, `:point(x,y)`, `:press(x,y)`, `:leave()` and `:cancel()`. Call `:close()` on the screen and match at shutdown. Requiring QNTK alone installs no callbacks. The lazy fields `qntk.strata`, `qntk.porta`, `qntk.forma` and `qntk.memoria` resolve to the underlying libraries.

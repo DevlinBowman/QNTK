@@ -59,18 +59,18 @@ check_qntk() (
     luajit tests/migrations.lua "$library"
 )
 
-check_developer() {
+check_inspector() {
     require_commands lua luajit
-    lua tests/developer/motion.lua
-    luajit tests/developer/motion.lua
-    lua tests/developer/window.lua
-    luajit tests/developer/window.lua
-    luajit tests/developer/connection.lua
+    lua inspector/tests/motion.lua
+    luajit inspector/tests/motion.lua
+    lua inspector/tests/window.lua
+    luajit inspector/tests/window.lua
+    luajit inspector/tests/connection.lua
     (
         cd examples/chess
-        LUA_PATH="$root/developer/launch/?.lua;$root/qntk/?.lua;$root/?.lua;./?.lua;./?/init.lua;;" \
-            QNTK_STRATA="$library" luajit "$root/tests/developer/launch.lua"
-        LUA_PATH="$root/qntk/?.lua;$root/?.lua;./?.lua;./?/init.lua;;" luajit "$root/tests/developer/chess.lua" "$library"
+        LUA_PATH="$root/inspector/launch/?.lua;$root/qntk/?.lua;$root/?.lua;./?.lua;./?/init.lua;;" \
+            QNTK_STRATA="$library" luajit "$root/inspector/tests/launch.lua"
+        LUA_PATH="$root/qntk/?.lua;$root/?.lua;./?.lua;./?/init.lua;;" luajit "$root/inspector/tests/chess.lua" "$library"
     )
 }
 
@@ -79,7 +79,7 @@ check_integration() {
         cd examples/chess
         LUA_PATH="../../libs/strata/?.lua;../../libs/strata/?/init.lua;./?.lua" luajit tests/standalone.lua "$library"
     )
-    check_developer
+    check_inspector
     (
         cd libs/porta
         luajit tests/strata.lua ../strata "$library"
@@ -116,7 +116,7 @@ case "${1:-all}" in
     forma) check_forma ;;
     porta) (check_porta) ;;
     memoria) LUA_PATH="$standalone_path" libs/memoria/tests/run.sh ;;
-    developer) build_strata; check_developer ;;
+    inspector|developer) build_strata; check_inspector ;;
     docs) python3 -B tools/check_docs.py ;;
     integration) build_strata; LUA_PATH="$standalone_path" libs/memoria/tests/run.sh ../strata "$library"; check_integration ;;
     all)
@@ -128,5 +128,5 @@ case "${1:-all}" in
         check_integration
         python3 -B tools/check_docs.py
         ;;
-    *) echo "Usage: $0 [qntk|strata|forma|porta|memoria|developer|integration|docs|all]" >&2; exit 2 ;;
+    *) echo "Usage: $0 [qntk|strata|forma|porta|memoria|inspector|integration|docs|all]" >&2; exit 2 ;;
 esac

@@ -21,7 +21,7 @@ build_engine() {
 usage() {
     cat <<'HELP'
 Usage: qntk <game-directory> | qntk run [game-directory]
-       qntk dev [game-directory]    Run with the inspector on macOS
+       qntk dev [game-directory]    Run with QNTK Inspector on macOS
        qntk test [game-directory]   Run the game's headless tests
        qntk build                   Build the SDK's native engine
        qntk check                   Check the SDK
@@ -40,7 +40,7 @@ case "${1:-}" in
     build) [ "$#" -eq 1 ] || invalid_usage; build_engine; exit ;;
     check) [ "$#" -eq 1 ] || invalid_usage; exec "$root/tools/check.sh" ;;
     dev)
-        [ "$(uname -s)" = Darwin ] || { echo "The developer window currently requires macOS." >&2; exit 2; }
+        [ "$(uname -s)" = Darwin ] || { echo "QNTK Inspector currently requires macOS." >&2; exit 2; }
         ;;
     run) ;;
     test) entry=tests/run.lua ;;
@@ -64,6 +64,6 @@ export LUA_PATH="$root/qntk/?.lua;$root/?.lua;./?.lua;./?/init.lua;;"
 if [ "$1" = test ]; then exec luajit "$entry"; fi
 if [ "$1" = dev ]; then
     export SDL_MOUSE_FOCUS_CLICKTHROUGH=1
-    export LUA_PATH="$root/developer/launch/?.lua;$LUA_PATH"
+    export LUA_PATH="$root/inspector/launch/?.lua;$LUA_PATH"
 fi
 exec love "$PWD"

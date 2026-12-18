@@ -255,7 +255,7 @@ The [game declaration](../examples/chess/game.lua) selects the rulebook, public 
 
 A game defines how to interpret an old save. QNTK opens the old rulebook, invokes the declared conversion and prepares the converted match. Memoria verifies and publishes the new generation. A failed conversion leaves the original available. See [upgrading saved games](../docs/quickstart.md#upgrading-saved-games).
 
-Keep the libraries independently usable. Keep the [developer tools](developer.md) optional too. An author should be able to select a mounted behavior, inspect its parameters and try a change without registering it a second time. A local tuning override belongs to that development session until the author deliberately chooses to keep it. The game must still run when the tools are absent.
+Keep the libraries independently usable. Keep the [QNTK Inspector](../inspector/README.md) optional too. An author should be able to select a mounted behavior, inspect its parameters and try a change without registering it a second time. A local tuning override belongs to that development session until the author deliberately chooses to keep it. The game must still run without the inspector.
 
 ## 8. Follow a play
 

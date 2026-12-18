@@ -13,7 +13,7 @@ Start here when picking up work across libraries. This directory lives in the QN
 
 ## Where to resume
 
-**Developer tools** · [Live inspection and tuning](developer.md) is a separate QNTK workstream. Use the running chess rebound as the first acceptance case. The game must still run with the entire developer domain absent.
+**[QNTK Inspector](../inspector/README.md)** · Use the running chess rebound to check live motion editing. Games must also run independently of the inspector.
 
 **17 December 2026** · Read the [reliability review](reliability.md) and [first pass results](evidence.md#movement-and-argument-reliability). The [output checks](evidence.md#composition-outputs) follow executable contributions through parent assembly and publication. Next, distinguish the roles of setup values from executable results in public contracts. The [work list](work.md#reliability-pass) distinguishes tested behavior from broader guarantees.
 

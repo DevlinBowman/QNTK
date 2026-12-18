@@ -16,6 +16,10 @@ Start at [qntk.lua](qntk.lua) for the public API. QNTK connects the libraries fo
 
 Keep each library's own behavior in its package under [libs/](../libs/). For example, `Q.Action` exposes Strata's declaration directly. `Q.Route` also binds that declaration to the screen, so the binding belongs here.
 
+## Inspect a running game
+
+[QNTK Inspector](../inspector/README.md) connects to the match and screen through its [launch entry point](../inspector/launch/qntk.lua). Use `qntk dev .` on macOS to open it alongside a game. Ordinary game startup leaves the inspector unloaded.
+
 ## Load and check the package
 
 The [launcher](../bin/qntk) puts this directory on Lua's search path. A host can also add `<checkout>/qntk/?.lua` and call `require("qntk")`. The package locates the four libraries relative to itself. The [checkout entry point](../qntk.lua) keeps existing root-based imports working.

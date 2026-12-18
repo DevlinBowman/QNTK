@@ -43,16 +43,16 @@ See [the first pass](evidence.md#movement-and-argument-reliability) for verified
 | Can optional, dynamic and nested arguments share the same evidence? | Follow a value through a named cost, a modifier and a later effect. Confirm public quote, trusted debit, copies and retained outcomes agree. |
 | Which branches contain at least one executable completion? | Use the late refusal fixture and a game where the absence of legal replies ends play. Preserve the cost difference between exploring and proving a complete move. |
 
-## Developer tools
+## QNTK Inspector
 
-Track the independent [developer domain](developer.md) alongside the rule work above.
+Track [QNTK Inspector](../inspector/README.md) alongside the rule work above.
 
 | Next question | First proof to seek |
 | --- | --- |
-| Can we compare a specific pose before and after an edit? | Scrub the [captured loop](developer.md#what-loops) without a second gameplay submission. |
+| Can we compare a specific pose before and after an edit? | Scrub the [captured loop](../inspector/README.md#what-loops) without a second gameplay submission. |
 | Can an author deliberately change scope? | Show the declaration and every affected use before promoting a single mounted edit to a shared motion. Verify the other squares retain their own overrides. |
-| Can the author keep an edit across builds? | Show affected uses and a diff. Apply the approved value to its declared project configuration, reject stale writes and reopen without a developer override. |
-| Can the production artifact omit the whole domain? | Build from production dependencies with developer sources and local presets absent. Verify the game runs without tool modules, callbacks or a companion connection. |
+| Can the author keep an edit across builds? | Show affected uses and a diff. Apply the approved value to its declared project configuration, reject stale writes and reopen without a local inspector override. |
+| Can a game ship without the inspector? | Build from production dependencies with inspector sources and local presets absent. Verify the game runs without inspector modules, callbacks or a companion connection. |
 
 ## Ongoing checks
 

@@ -21,7 +21,7 @@ Run [two-player chess](examples/chess/README.md) from the QNTK root with LÖVE 1
 ./bin/qntk examples/chess
 ```
 
-After [linking the launcher](docs/quickstart.md#use-qntk-from-any-game), run `qntk .` from the game directory or `qntk dev .` for the macOS inspector.
+After [linking the launcher](docs/quickstart.md#use-qntk-from-any-game), run `qntk .` from the game directory or `qntk dev .` to open [QNTK Inspector](inspector/README.md) alongside the game on macOS. Pick a piece to inspect its UI, follow rule execution or tune a motion.
 
 Try e2 to e4. [The game declaration](examples/chess/game.lua) connects chess to the [framework](qntk/qntk.lua). Use `./bin/qntk test examples/chess` to exercise it without a window.
 
