@@ -5,7 +5,7 @@ local a=require("lua.author")
 local Symbol=require("lua.symbol")
 local observation=require("lua.symbol.observation")
 local generatedOwner=require("lua.symbol.program")
-local fields=require("lua.standard.symbols.fields")
+local obligations=require("lua.standard.symbols.obligations")
 local applications=require("lua.standard.symbols.applications")
 
 local function owner(graph,def)
@@ -50,7 +50,7 @@ local function index(graph,def,exports,programs,order,pending)
     local required
     local function inspect(token,compact)
         if pending and token.applicationFields then
-            required=fields.consume(pending,token,required,compact)
+            required=obligations.consume(pending,token,required,compact)
         end
         if compact then return end
         local target=Symbol.target(exports,token)
@@ -66,7 +66,7 @@ local function index(graph,def,exports,programs,order,pending)
     end
     if programs then
         local alternate=executable.record(programs,def,inspect,order)
-        if alternate and required then fields.finish(required,"compact "..def.name) end
+        if alternate and required then obligations.finish(required,"compact "..def.name) end
     else a.visit(def.body or {},inspect) end
     if source and def.name and not def.phase then
         graph.operations[def.name]={id=source.id}
@@ -81,10 +81,10 @@ end
 function M.programs(graph,book)
     local exports=Symbol.programs(book.definitions)
     local programs=executable.new(book.routes)
-    local pending=fields.pending(graph)
+    local pending=obligations.pending(graph)
     for _,def in ipairs(book.definitions) do index(graph,def,exports,programs,nil,pending) end
     for i,rule in ipairs(book.rules or {}) do index(graph,rule,exports,programs,i,pending) end
-    fields.finish(pending.missing,"book")
+    obligations.finish(pending.missing,"book")
     return programs
 end
 

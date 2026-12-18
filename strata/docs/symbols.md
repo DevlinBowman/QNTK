@@ -130,6 +130,22 @@ For scalar slots, `derive("amount")` uses the same application binder as `S.argu
 
 Publication checks the instructions installed in the book. If a program supplies an alternate compact body, both bodies must retain its named inputs. [The compact test](../tests/features/contract_application_fields.lua) exercises both history modes and a missing predicate. The setup checks use the existing declaration edges, expansion verification and ordered program capture. They add no journal entries. Public inspection still uses the retained owner, application site and original declaration references.
 
+### Preserve composed outputs
+
+After `scope:arguments(site, context)`, lowering a result through that site makes its returned Strata instructions obligations of the application. For an intermediate builder result, pass the value returned by `scope:outputs(site, part)` to the parent before lowering. This preserves what the child supplied even if the parent builds a different structure.
+
+```lua
+local child = scope:outputs(site, {allowed = a.eq(a.actor(), a.ref(1))})
+local body = scope:lower({
+    a.guard(child.allowed, "wrong actor"),
+    a.set(a.actor(), "score", 1),
+}, site)
+```
+
+Each instruction at the root of a result or inside a record or list gets a local binding to its producer. Expansion verification protects the instruction's operands and nested steps. The same application field checks that follow named inputs through publication now check those bindings in the full and compact programs. The [standalone test](../tests/features/contract_application_fields.lua) drops the predicate before lowering and the write before publication.
+
+A binding establishes that the specific instruction reached the program. It makes no claim about reachability, execution count or order. Use ordinary Lua data for setup-only metadata. Results that never go through a checked scope do not acquire these obligations.
+
 ### Check an expansion before linking it
 
 `local record, check = S.expansions(label, project)` gives a producer two setup functions. Keep `record` private. Call it on the result of the builder. The optional projection selects the data owned by that producer. A detached snapshot preserves nominal references. Call `assert(check(result))` before consuming the result. An unknown result returns false. A changed field raises an error with its path.

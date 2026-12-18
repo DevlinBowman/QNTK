@@ -1,5 +1,5 @@
--- Bind a named contract reference to the instruction it produces. The
--- existing expansion owns this setup evidence until the book is sealed.
+-- Preserve the inputs and executable outputs of a checked application.
+-- The expansion owns their instruction evidence until publication.
 local S=require("lua.symbol")
 local applications=require("lua.standard.symbols.applications")
 local expansions=require("lua.standard.symbols.expansions")
@@ -9,6 +9,20 @@ local arguments=require("lua.authoring.arguments")
 local diagnostic=require("lua.authoring.diagnostic")
 local source=require("lua.symbol.application")
 local M={}
+
+local function attach(expression,owner,index)
+    if expression.applicationFields then
+        assert(original(expression),"unverified declaration input")
+    end
+    local result={}
+    for key,value in pairs(expression) do result[key]=value end
+    local sources=S.snapshot(expression.applicationFields or {})
+    sources[#sources+1]={owner=owner,index=index}
+    result.applicationFields=sources
+    return authored(result)
+end
+
+M.capture=require("lua.standard.symbols.contributions")(attach)
 
 -- Use declaration edges before lowering adds any executable calls. Equal
 -- handles in different list positions must retain separate obligations.
@@ -37,12 +51,7 @@ local function derive(scope,field,build,context)
         expression=build(declaration)
     end
     assert(type(expression)=="table" and expression.op,field.path.." expected a Strata instruction")
-    local result={}
-    for key,value in pairs(expression) do result[key]=value end
-    local sources=S.snapshot(expression.applicationFields or {})
-    sources[#sources+1]={owner=scope.owner,index=field.index}
-    result.applicationFields=sources
-    return authored(result)
+    return attach(expression,scope.owner,field.index)
 end
 
 function M.arguments(scope,site,context)
@@ -56,7 +65,7 @@ function M.arguments(scope,site,context)
             return applications.argument(scope.graph.ids[app.definition],key)
         end
         for _,field in ipairs(binding.fields) do
-            if field.key==key then return derive(scope,field,build,context) end
+            if not field.output and field.key==key then return derive(scope,field,build,context) end
         end
         error("unknown declaration input "..tostring(key),0)
     end
@@ -76,17 +85,14 @@ function M.lower(scope,site,source,token)
     if binding and not token.sourceUse then
         token.applicationSite={owner=scope.owner.id,site=binding.application}
     end
-    if binding and binding.fields then
-        binding.executable=true
-        if source.op=="application_value" then
-            token.applicationFields={{owner=scope.owner,index=token.applicationInput}}
-            linked(token)
-            return
-        end
+    if binding and binding.fields then binding.executable=true end
+    if source.op=="application_value" and source.applicationFields then
+        token.applicationFields=S.snapshot(source.applicationFields)
     end
-    if not token.applicationFields then return end
-    assert(original(source),"unverified declaration input at "..site)
-    for _,ref in ipairs(token.applicationFields) do
+    if token.applicationFields then
+        assert(original(source),"unverified declaration input at "..site)
+    end
+    for _,ref in ipairs(token.applicationFields or {}) do
         local match
         for _,field in ipairs(binding and binding.fields or {}) do
             if field.index==ref.index and ref.owner==scope.owner then match=field break end
@@ -94,7 +100,12 @@ function M.lower(scope,site,source,token)
         assert(match,"foreign declaration input at "..scope.owner.id.."."..site)
         match.linked=true
     end
-    linked(token)
+    if source.op=="application_value" and binding and binding.fields then
+        local refs=token.applicationFields or {}
+        refs[#refs+1]={owner=scope.owner,index=token.applicationInput}
+        token.applicationFields=refs
+    end
+    if token.applicationFields then linked(token) end
 end
 
 function M.check(scope,site)
@@ -103,7 +114,8 @@ function M.check(scope,site)
     local app=scope.node.applications[binding.application]
     for _,field in ipairs(binding.fields) do
         if not field.linked then
-            diagnostic.reject("lower",source.at(scope.node,app.site),"unconsumed declaration input",field.key)
+            local why=field.output and "discarded executable output" or "unconsumed declaration input"
+            diagnostic.reject(field.output and "assemble" or "lower",source.at(scope.node,app.site),why,field.key)
         end
     end
     if binding.executable then
@@ -120,69 +132,5 @@ function M.check(scope,site)
     end
 end
 
--- Scalar read paths already come from the application binder. Multiple
--- operands may use one slot, including through an adjustment.
-local function operands(pending,wanted,owner,app,origin)
-    for key,reads in pairs(app.reads or {}) do
-        local field={origin=origin,key=key,path=owner.id.."."..app.site.."."..key}
-        for _,path in ipairs(reads) do wanted[path]=field end
-        pending.missing[field]=true
-    end
-end
-
--- A builder may return several parts. Only installed instructions count.
--- Rebuild this check per publication, including after a catalog transform.
-function M.pending(graph)
-    local pending={missing={}}
-    for owner,bindings in pairs(graph.expansions or {}) do
-        local wanted={}
-        local node=graph.nodes[owner.id]
-        for _,binding in pairs(bindings) do
-            local origin=binding.fields and source.at(node,binding.application)
-            if binding.executable then
-                operands(pending,wanted,owner,node.applications[binding.application],origin)
-            end
-            for _,field in ipairs(binding.fields or {}) do
-                local input={origin=origin,key=field.key,path=field.path}
-                wanted[field.index]=input
-                pending.missing[input]=true
-            end
-        end
-        if next(wanted) then pending[owner]=wanted end
-    end
-    return pending
-end
-
--- The compact body must retain the same field uses as its full program.
--- Reusing an unrelated program's instruction cannot satisfy this check.
-function M.consume(pending,token,required,compact)
-    assert(verified(token),"unverified declaration instruction")
-    required=required or {}
-    for _,ref in ipairs(token.applicationFields) do
-        local wanted=pending[ref.owner]
-        local field=wanted and wanted[ref.index]
-        assert(field,"foreign declaration input on "..ref.owner.id)
-        if compact then
-            if required[field]==nil then
-                diagnostic.reject("publish",field.origin,"unexpected compact use of "..field.path,field.key)
-            end
-            required[field]=false
-        else
-            pending.missing[field]=nil
-            required[field]=true
-        end
-    end
-    return required
-end
-
-function M.finish(required,label)
-    local first
-    for field,missing in pairs(required) do
-        if missing and (not first or field.path<first.path) then first=field end
-    end
-    if first then
-        diagnostic.reject("publish",first.origin,"missing executable use of "..first.path.." in "..label,first.key)
-    end
-end
-
+M.verified=verified
 return M

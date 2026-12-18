@@ -112,6 +112,33 @@ local function restricted(position,from,to,expected)
     match:close()
 end
 
+local function previewChoices()
+    local Input,Keys = require("ui.input"),require("ui.keys")
+    local inspect = require("ui.inspect")
+    local function preview(fen,from,to,options)
+        local m = assert(Q.match(game,{library=arg[1],backend=Q.memoria.memory(),initial=fen}))
+        local ui = Input.new(m:controls())
+        local before = m.session:save()
+        ui:activate(Keys.square(id(from)))
+        if options then
+            ui:activate(Keys.square(id(to)))
+            for i,code in ipairs(ui.move.order) do
+                ui:point(Keys.promotion(code))
+                local _,label = inspect(ui)
+                assert(ui.preview.movement==options[i] and label==options[i])
+                assert(ui.preview.promotion==0)
+            end
+        else
+            ui:point(Keys.square(id(to)))
+            assert(ui.preview.promotion==0 and not ui.preview.movement and inspect(ui))
+        end
+        assert(m.session:save()==before)
+        m:close()
+    end
+    preview(nil,"e2","e4")
+    preview("7k/8/8/8/2p5/8/3R4/7K w - - 9 1","d2","d4",{"Travel","Advance"})
+end
+
 local function promotion()
     local options = {library=arg[1],backend=Q.memoria.memory(),initial="7k/P7/8/8/8/8/8/7K w - - 0 1"}
     local match = assert(Q.match(game,options))
@@ -131,4 +158,5 @@ restricted("7k/8/8/8/8/3P4/3R4/7K w - - 0 1",id("d2"),id("d4"),2)
 -- Moving the pinned rook exposes its king after either step has run.
 restricted("7k/8/8/8/8/8/r2R3K/8 w - - 0 1",id("d2"),id("d4"))
 promotion()
+previewChoices()
 print("Two movement owners kept overlapping choices, grants and recovery separate")

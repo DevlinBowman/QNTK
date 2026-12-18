@@ -1,18 +1,7 @@
 -- Resolve authored links once, recording their exact use sites in both directions.
 -- The regular native record API freezes the result alongside the executable game.
 local sequence=require("lua.sequence")
-local function ordered(t)
-    local keys={}
-    for k in pairs(t) do
-        assert(type(k)=="string" or type(k)=="number","expected a named field or index")
-        keys[#keys+1]=k
-    end
-    table.sort(keys,function(a,b)
-        if type(a)==type(b) then return a<b end
-        return type(a)=="number"
-    end)
-    return keys
-end
+local ordered=require("lua.standard.symbols.order")
 
 local direct={call=true,publish=true,emit=true}
 local dependencies=require("lua.standard.symbols.dependencies")

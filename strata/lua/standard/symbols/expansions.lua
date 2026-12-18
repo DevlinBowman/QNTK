@@ -25,13 +25,19 @@ return function(label,project,preserveCopies)
         records[value]={source=source,build=build,args=S.snapshot(args)}
         return value
     end
-    local function check(value,anchor)
+    local function check(value,anchor,onChange)
         local expected=records[value] or records[anchor]
         if not expected then return false end
         local output=expected.output
         if expected.build then output=view(expected.build(expected.source,expected.args)) end
         local path=difference(view(value),output)
-        if path then error("changed "..label..path,0) end
+        if path then
+            local problem="changed "..label..path
+            -- A verifier may explain a mismatch using the producer's
+            -- original reference. Never let it edit or waive the proof.
+            if onChange then onChange(S.snapshot(output),problem) end
+            error(problem,0)
+        end
         return true,expected.source
     end
     return record,check,derive

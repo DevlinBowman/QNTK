@@ -44,7 +44,18 @@ function Scope:read(binding,site,expected)
     return a.arg(name)
 end
 
-local function lower(self,value,site)
+-- Preserve intermediate outputs before an optional parent assembly.
+function Scope:outputs(site,value)
+    local binding=applications.binding(self.graph,self.owner,site)
+    assert(binding and binding.fields and binding.application==site,"expected checked application "..site)
+    local app=source.at(self.node,site)
+    return diagnostic.run("build",app,fields.capture,self,binding,value,"output")
+end
+
+local function lower(self,value,site,binding)
+    if binding and binding.fields then
+        value=fields.capture(self,binding,value,"result")
+    end
     local result=self.graph:lower(self.owner,value,site,self)
     fields.check(self,site)
     return result
@@ -53,7 +64,7 @@ end
 function Scope:lower(value,site)
     local binding=applications.binding(self.graph,self.owner,site)
     local app=binding and source.at(self.node,binding.application)
-    return diagnostic.run("lower",app,lower,self,value,site)
+    return diagnostic.run("lower",app,lower,self,value,site,binding)
 end
 
 require("lua.authoring.arguments").exports("scope:",Scope,true)

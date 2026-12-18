@@ -13,11 +13,16 @@ local function bind(scope,site,role,use,context)
     return scope:arguments(site,context)
 end
 
-local function produce(fn,...)
-    assert(fn,"missing builder")
-    local result = fn(...)
+local function single(...)
+    assert(select("#",...)<=1,"return multiple contributions in one result table")
+    local result = ...
     assert(result~=nil,"missing result")
     return result
+end
+
+local function produce(fn,...)
+    assert(fn,"missing builder")
+    return single(fn(...))
 end
 
 -- The proposed use is all we have until registration succeeds. Afterwards
@@ -31,10 +36,14 @@ local function validated(tool,scope,site,role,item)
 end
 
 return function(builders,verified)
-    local function expand(app,use,context,derive,assemble)
+    local function expand(scope,site,use,context,derive,assemble)
+        local app = source.at(scope.node,site)
         local builder = builders[use.definition].build
         local part = diagnostic.run("build",app,produce,builder,use,context,derive)
-        if assemble then part = diagnostic.run("assemble",app,produce,assemble,part,use,derive) end
+        if assemble then
+            part = scope:outputs(site,part)
+            part = diagnostic.run("assemble",app,produce,assemble,part,use,derive)
+        end
         diagnostic.run("verify",app,verified,use)
         return part
     end
@@ -49,7 +58,7 @@ return function(builders,verified)
             local site = tool:site(role,i)
             local use = validated(tool,scope,site,role,item)
             local derive = bind(scope,site,role,use,context)
-            local part = expand(source.at(scope.node,site),use,context,derive,assemble)
+            local part = expand(scope,site,use,context,derive,assemble)
             parts[i] = scope:lower(part,site)
         end
         return parts
