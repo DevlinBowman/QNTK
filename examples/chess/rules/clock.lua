@@ -1,10 +1,17 @@
--- The fifty-move clock resets on a pawn move or capture. Reusing a
--- pawn's advance on another piece does not transfer this rule.
+-- Count half-moves. Pawn movement and a committed capture each break
+-- the run of quiet moves, including a capture away from the destination.
 local a = require("lua.author")
-local catalog = require("pieces.catalog")
-local pawn = catalog.code(require("chess").Pawn)
+local D = require("lua.standard.definition")
+local Chess = require("chess")
+local pawn = require("pieces.catalog").code(Chess.Pawn)
+local board = a.ref(1)
+local quiet = a.get(board,"quiet")
+local function reset() return a.set(board,"quiet",0) end
 
-return function(board,source,target)
-    local reset = a.either(a.eq(a.get(source,"kind"),pawn),a.lt(0,a.get(target,"kind")))
-    return a.when(reset,{a.set(board,"quiet",0)})
-end
+local Clock = {limit=100}
+Clock.tick = a.set(board,"quiet",a.add(quiet,1))
+Clock.onPawnMove = a.when(a.eq(a.get(a.arg("source"),"kind"),pawn),{reset()})
+Clock.onCapture = D.rule("after","CaptureResetsClock",Chess.Capture.publish,{
+    a.when(a.lt(0,quiet),{reset()}),
+})
+return Clock

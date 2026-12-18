@@ -14,8 +14,12 @@ function M.rankStep()
     return M.orient(1,true)
 end
 
+function M.occupied(cell)
+    return a.lt(0,a.get(cell,"unit"))
+end
+
 function M.empty(cell)
-    return a.eq(a.get(cell,"kind"),0)
+    return a.negate(M.occupied(cell))
 end
 
 return M

@@ -2,6 +2,15 @@
 -- history. A failed move, a transfer and an undo must leave no victim.
 local B = require("rules.board")
 local id = B.id
+local Chess = require("chess")
+
+local function verify(session,victim,square)
+    local fact = assert(session:latest(Chess.Capture.publish.name))
+    local app = session:occurrence(session:packet_of(fact.event)).application
+    assert(app.owner==Chess.Transfer.id and app.definition==Chess.Capture.id)
+    assert(fact.inputs.victim==id(victim) and fact.inputs.square==id(square))
+    assert(session:get(1,"quiet")==0)
+end
 
 local function check(game,from,to,square,attacker,victim,piece,step)
     local s = game.session
@@ -17,7 +26,11 @@ local function check(game,from,to,square,attacker,victim,piece,step)
     local moved = s:latest("Moved")
     assert(moved.revision==hit.revision and moved.inputs.unit==p.attacker and moved.inputs.step==p.step)
     if step then assert(s:occurrence(p.step).name==step) else assert(p.step==0) end
-    assert(s:replay():save()==s:save())
+    verify(s,victim,square)
+    verify(s:restore(s:save()),victim,square)
+    local replay = s:replay()
+    verify(replay,victim,square)
+    assert(replay:save()==s:save())
     assert(game:undo() and #game.view.captures==0 and #game.session:events("Captured")==0)
     game:close()
 end
@@ -29,7 +42,10 @@ return function(open,play)
     assert(#game.view.captures==0)
     play(game,"e4d5")
     check(game,"e4","d5","d5","e2","d7",B.pawn,"PawnStep")
-    game = open("7k/8/8/8/8/2b5/8/1N2K3 w - - 0 1")
+    game = open()
+    for _,move in ipairs({"e2e4","a7a6","e4e5","d7d5","e5d6"}) do play(game,move) end
+    check(game,"e5","d6","d5","e2","d7",B.pawn,"PawnStep")
+    game = open("7k/8/8/8/8/2b5/8/1N2K3 w - - 17 1")
     play(game,"b1c3")
     check(game,"b1","c3","c3","b1","c3",B.bishop)
     game = open("1r5k/P7/8/8/8/8/8/4K3 w - - 0 1")

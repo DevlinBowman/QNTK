@@ -3,6 +3,8 @@
 local S = require("lua.standard")
 local Move = require("rules.route")
 local Choice = require("rules.choice")
+local Geometry = require("rules.geometry")
+local Movement = require("rules.movement")
 
 local function pieces(session)
     local squares = {}
@@ -15,7 +17,7 @@ end
 
 local function attacks(session,actor)
     local white,black = session:find("side",1),session:find("side",2)
-    return S.View.incoming(session,actor,"Attacks",{
+    return S.View.incoming(session,actor,Geometry.Attacks.name,{
         {sources=black,targets=white},
         {sources=white,targets=black},
     })
@@ -23,10 +25,10 @@ end
 
 local function check(session)
     local side = session:get(1,"turn")
-    return session:query(side,"InCheck",{side})==1
+    return session:query(side,Geometry.InCheck.name,{side})==1
 end
 
-local moves = Move:history("moves","Moved",function(row,entry,_,session)
+local moves = Move:history("moves",Choice.Moved.name,function(row,entry,_,session)
     row.piece,row.side,row.unit = entry.inputs.piece,entry.actor,entry.inputs.unit
     local application
     if entry.inputs.step~=0 then
@@ -38,7 +40,7 @@ local moves = Move:history("moves","Moved",function(row,entry,_,session)
     row.promotion = entry.inputs.promotion
 end):withReceipts()
 
-local captures = S.View.facts("captures","Captured",function(entry)
+local captures = S.View.facts("captures",require("chess").Capture.publish.name,function(entry)
     local p = entry.inputs
     return {from=p.source,to=p.target,square=p.square,attacker=p.attacker,victim=p.victim,
         victimKind=p.victimKind,victimSide=p.victimSide}
@@ -50,7 +52,7 @@ local function sources(session,actor,view)
 end
 
 local function proposals(session)
-    local candidates = Move:candidates(session,{sources=sources,targets="Destinations",choices=Choice.selectors})
+    local candidates = Move:candidates(session,{sources=sources,targets=Movement.Destinations.name,choices=Choice.selectors})
     return function(view,actor)
         local rows = candidates(view,actor)
         for _,row in ipairs(rows) do

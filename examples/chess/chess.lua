@@ -7,6 +7,8 @@ local step = require("rules.steps")
 local Symbols = S.Symbols
 local define = Symbols.define
 local Chess = {sprites={}}
+Chess.Transfer = define("Operation","Transfer")
+Chess.Capture = require("rules.capture")(Chess.Transfer)
 local appearances = {}
 for _,name in ipairs({"pawn","knight","bishop","rook","queen","king"}) do
     local sheet = define("Appearance",name,{path="assets/Chess Pieces/"..name..".png"})
@@ -19,10 +21,10 @@ Chess.OnStartingRank = Symbols.executable("Condition","OnStartingRank",{
     build=function(_,ctx) return a.eq(ctx.rank,a.add(ctx.home,ctx.forward)) end,
 })
 Chess.Empty = Symbols.executable("Condition","Empty",{
-    build=function(_,ctx) return step.empty(a.invoke("Square",ctx.file,ctx.rank)) end,
+    build=function(_,ctx) return step.empty(ctx.square(ctx.file,ctx.rank)) end,
 })
 Chess.EnPassantVulnerability = Symbols.executable("Grant","EnPassantVulnerability",{
-    build=function(_,ctx) return a.invoke("Square",ctx.file,ctx.nextRank) end,
+    build=require("rules.pawn").grant,
 })
 Chess.ReachesFinalRank = define("Condition","ReachesFinalRank",{ranks={1,8}})
 
@@ -44,21 +46,14 @@ Move.Advance = Move:define "Advance" {
     build = require("rules.advance"),
 }
 Move.Castle = Move:define "Castle" {
-    build = require("rules.castling"),
+    build = require("rules.castling").build,
 }
 Move.Travel = Move:define "Travel" {
     build = function(_,context) return {allowed=context.attacks} end,
 }
-Move.Capture = Move:define "Capture" {
-    pattern = Chess.grid.offsets,
-    build = function(_,context,derive)
-        return {allowed=context.capture(derive,a.negate(step.empty(context.target)))}
-    end,
-}
-Move.EnPassant = Move:define "EnPassant" {
-    pattern = Chess.grid.offsets,
-    build = require("rules.pawn").enPassant,
-}
+local attack = require("rules.attack_move")(Move,Chess.grid)
+Move.Capture = attack("Capture",step.occupied)
+Move.EnPassant = attack("EnPassant",require("rules.pawn").enPassant)
 Chess.Move = Move
 
 -- Resolve the Piece constructor when promotion choices are supplied,

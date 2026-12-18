@@ -3,7 +3,7 @@
 local a = require("lua.author")
 local catalog = require("pieces.catalog")
 local compile = require("rules.alternatives")
-local from,to = a.arg("source"),a.arg("target")
+local from = a.arg("source")
 local plans,options = {},{}
 local M = {definitions={}}
 local authored
@@ -77,20 +77,22 @@ function M.validChoice(input,otherwise)
     return valid
 end
 
-function M.apply(body,choice)
+function M.apply(choice)
+    local body = {}
     for _,plan in ipairs(plans) do
-        local step
-        if plan.options then step = a.invoke(plan.apply,from,to,choice)
-        else step = a.invoke(plan.apply,from,to) end
-        body[#body+1] = a.when(plan.matches,{a.assign("step",step)})
+        local step = plan.perform(choice)
+        body[#body+1] = a.when(plan.matches,{
+            a.assign("step",step),
+            a.assign("square",a.event_arg(plan.event,a.var("step"),"square")),
+        })
     end
-    local board = a.ref(1)
-    local expire = {a.set(board,"ep",board),a.set(board,"grant",a.opening())}
+    local expire = require("rules.pawn").reply()
     if authored then
         body[#body+1] = a.when(a.negate(authored),expire)
     else
         for _,action in ipairs(expire) do body[#body+1] = action end
     end
+    return body
 end
 
 return M

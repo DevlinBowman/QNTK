@@ -3,6 +3,21 @@
 local a = require("lua.author")
 local step = require("rules.steps")
 local M = {}
+local board = a.ref(1)
+
+-- The grant lasts exactly one reply. Both an unadorned move and a
+-- movement without a grant clear the square and its originating step.
+function M.reply(grant)
+    return {
+        a.set(board,"ep",grant or board),
+        a.set(board,"grant",grant and a.var("step") or a.opening()),
+    }
+end
+
+function M.grant(_,context,dx,dy)
+    assert(dx==0 and dy==2,"en passant requires a forward double step")
+    return context.square(context.file,context.nextRank)
+end
 
 local function grantsReply(piece,grant)
     for _,use in ipairs(piece.movement or {}) do
@@ -19,14 +34,14 @@ function M.vulnerable(pieces,grant)
     return function(kind) return types:test(kind) end
 end
 
-function M.enPassant(_,context,derive)
-    local victim = a.invoke("Square",a.get(context.target,"file"),context.rank)
+function M.enPassant(_,context)
+    local victim = context.square(a.get(context.target,"file"),context.rank)
     local opposite = a.eq(a.get(victim,"side"),a.sub(3,a.get(context.source,"side")))
     local eligible = a.both(context.vulnerable(a.get(victim,"kind")),opposite)
     local behind = a.eq(context.targetRank,a.add(context.rank,context.forward))
-    local offered = a.both(step.empty(context.target),a.eq(a.get(a.ref(1),"ep"),context.target))
+    local offered = a.both(step.empty(context.target),a.eq(a.get(board,"ep"),context.target))
     local capture = a.both(offered,a.both(behind,eligible))
-    return {allowed=context.capture(derive,capture),victim=victim}
+    return capture,victim,a.get(board,"grant")
 end
 
 return M

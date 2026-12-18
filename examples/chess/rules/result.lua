@@ -1,4 +1,5 @@
 -- Adjudicate local play from the legal replies and public position.
+local Clock = require("rules.clock")
 local material = require("chess").roster.material
 local function insufficient(board)
     local bishops, knights = 0, 0
@@ -22,5 +23,5 @@ end
 return function(view,routes)
     if #routes==0 then return view.check and "Checkmate" or "Stalemate" end
     if insufficient(view.board) then return "Draw by material" end
-    if view.quiet>=100 then return "50-move draw" end
+    if view.quiet>=Clock.limit then return "50-move draw" end
 end

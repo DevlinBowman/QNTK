@@ -1,66 +1,18 @@
--- A move is one Strata transaction. The final guard rolls back every change
--- if the resulting board exposes the moving king, including en passant.
-local a = require("lua.author")
+-- Assemble the declared programs and consequences in the piece catalog.
+-- Only the initial position varies between matches of this rulebook.
 local D = require("lua.standard.definition")
-local Capture = require("rules.capture")
-local B = require("rules.board")
-local eq, get, set = a.eq, a.get, a.set
-local source, target = a.arg("source"), a.arg("target")
-local board, side = a.ref(1), get(a.actor(),"seat")
+local Board = require("rules.board")
 local catalog = require("pieces.catalog")
-local Choice = require("rules.choice")
+local Play = require("rules.play")
+local Transfer = require("rules.transfer")
+local Clock = require("rules.clock")
 local Movers = require("rules.movers")
-local resetClock = require("rules.clock")
-
-local function admit()
-    return D.procedure("ValidateMove",Choice.params,{
-        a.guard(eq(get(board,"turn"),side),"wrong turn"),
-        a.guard(eq(get(source,"side"),side),"not your piece"),
-        a.guard(a.invoke("Reachable",source,target),"unreachable square"),
-        a.guard(Choice.valid(),Movers.manual and "invalid move choice" or "invalid promotion"),
-    })
-end
-
-local function clear(square)
-    return D.procedure("Vacate","square:ref",{
-        set(square,"unit",0),set(square,"side",0), set(square,"kind",0), set(square,"virgin",false),
-    })
-end
-
-local function transfer()
-    return D.procedure("Transfer","source:ref target:ref",{
-        set(target,"unit",get(source,"unit")),
-        set(target,"side",side),set(target,"kind",get(source,"kind")),set(target,"virgin",false),
-        a.invoke("Vacate",source),
-    })
-end
-
-local function move()
-    local body = {
-        Choice.validate(),
-        a.let("piece",get(source,"kind")),a.let("unit",get(source,"unit")),
-        a.let("step",a.opening()),
-        set(board,"quiet",a.add(get(board,"quiet"),1)),
-        resetClock(board,source,target),
-    }
-    local promotion = Choice.promotion
-    Movers.apply(body,Choice.movement)
-    body[#body+1] = a.when(a.lt(0,get(target,"unit")),{Capture.record(source,target,target,a.var("step"))})
-    body[#body+1] = a.invoke("Transfer",source,target)
-    body[#body+1] = a.when(a.lt(0,promotion),{set(target,"kind",promotion)})
-    body[#body+1] = a.guard(a.negate(a.invoke("InCheck",side)),"king in check")
-    body[#body+1] = set(board,"turn",a.sub(3,side))
-    body[#body+1] = Choice.record()
-    return D.command("Move",Choice.params,body)
-end
+local Geometry = require("rules.geometry")
+local Movement = require("rules.movement")
 
 return function(fen,graph)
-    local definitions = {admit(),clear(a.arg("square")),transfer(),move(),Choice.fact(),Capture.fact()}
-    for _,def in ipairs(Movers.definitions) do definitions[#definitions+1] = def end
-    for _,group in ipairs({"geometry","movement"}) do
-        for _,definition in ipairs(require("rules."..group)) do
-            definitions[#definitions+1] = definition
-        end
-    end
-    return (graph or catalog.graph):compile { fields=B.fields, entities=B.position(fen), definitions=definitions }
+    local setup = {fields=Board.fields,entities=Board.position(fen),definitions={Play.ValidateMove}}
+    local play = {definitions={Play.Move,Play.Moved},rules={Clock.onCapture}}
+    local game = D.compose(setup,Transfer,play,Movers,Geometry,Movement)
+    return (graph or catalog.graph):compile(game)
 end

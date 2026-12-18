@@ -1,16 +1,19 @@
--- Record the displaced unit before its square changes. The taking move
--- owns the fact, including when the victim is away from the destination.
+-- A transfer captures the occupant it displaces. Normally the occupied
+-- square is the destination. En passant supplies a different square.
+local S = require("lua.standard")
 local a = require("lua.author")
-local D = require("lua.standard.definition")
-local Capture = {}
+local occupied = require("rules.steps").occupied
+local source, target, square = a.arg("source"), a.arg("target"), a.arg("square")
 
-function Capture.fact()
-    return D.fact("Captured","source:ref target:ref square:ref attacker:int victim:int victimKind:int victimSide:int step:event")
+return function(transfer)
+    return S.Rule "Capture" {
+        on = transfer,
+        when = occupied(square),
+        publish = "Captured",
+        fields = {
+            source = source, target = target, square = square, step = a.arg("step"),
+            attacker = a.get(source,"unit"), victim = a.get(square,"unit"),
+            victimKind = a.get(square,"kind"), victimSide = a.get(square,"side"),
+        },
+    }
 end
-
-function Capture.record(source,target,square,step)
-    return a.emit("Captured",source,target,square,a.get(source,"unit"),a.get(square,"unit"),
-        a.get(square,"kind"),a.get(square,"side"),step)
-end
-
-return Capture

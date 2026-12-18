@@ -8,11 +8,31 @@ Try rule edits with a fresh test match. Strata checks the compiled rulebook when
 
 ## Use Strata on its own
 
-Load `local S = require("lua.standard")` with Strata on the Lua path. The QNTK names below refer directly to `S.Action`, `S.Concept`, `S.Parameter`, `S.Options`, `S.Space.matchGrid`, `S.Space.offset` and `S.Space.offsets`. The [chess rules](../examples/chess/chess.lua) and [Damage and Shield example](../libs/strata/tests/features/intervention/proposals/contract_damage_shield.lua) use Strata directly.
+Load `local S = require("lua.standard")` with Strata on the Lua path. The QNTK names below refer directly to `S.Action`, `S.Rule`, `S.Concept`, `S.Parameter`, `S.Options`, `S.Space.matchGrid`, `S.Space.offset` and `S.Space.offsets`. The [chess rules](../examples/chess/chess.lua) and [Damage and Shield example](../libs/strata/tests/features/intervention/proposals/contract_damage_shield.lua) use Strata directly.
 
 A failed `:compose` undoes the whole ordered group in its catalog, including earlier uses in that call. Correct the cause and retry with the same scope. Builders own any changes they make to external tables or other application state.
 
 Read `S.Symbols.describe(session, action.symbol).contract.literalConstraints` for the integer ranges and scalar alternatives used by the binder. These records participate in checkpoint identity. Games with previously saved typed actions should version their rulebooks. [Chess](../examples/chess/game.lua) upgrades older positions through the existing move replay.
+
+## Declare what a move causes
+
+A pawn's `Move.Capture` describes which destination it can choose. [Chess.Capture](../examples/chess/rules/capture.lua) describes what happens when **any** piece displaces an occupant. The transfer takes the destination as its displaced square unless the selected step supplies another square, as en passant does.
+
+Here is a smaller version for a game that records just the occupant and square. It assumes the game has declared a Transfer operation with a `square` argument and a board field called `unit`.
+
+```lua
+local a = require("lua.author")
+local square = a.arg("square")
+local occupant = a.get(square,"unit")
+local Capture = Q.Rule "Capture" {
+    on = Transfer,
+    when = a.lt(0,occupant),
+    publish = "Captured",
+    fields = {square=square, victim=occupant},
+}
+```
+
+Include `Capture` in the catalog's `rules` list. Strata derives the two field types and reads the occupant before Transfer changes it. Other rules can observe `Capture.publish` directly, as the [clock](../examples/chess/rules/clock.lua) does. Use `session:events(Capture.publish.name)` to find committed captures. A rejected move leaves no capture. See the [supported inputs and timing](../libs/strata/docs/symbols.md#conditional-facts).
 
 ## Use offsets directly
 
@@ -172,7 +192,7 @@ if use.requires then
 end
 ```
 
-`derive("requires")` resolves this use's actual declaration and calls its builder with the composition context. To adapt a declaration to a different role, pass a function that receives the declaration and returns a Strata expression or step. For a list, use `derive("requires."..i, adapt)` for each position. The enclosing assembler gets the same function. Chess [binds the capture pattern](../examples/chess/rules/alternatives.lua) when it builds the common attack test.
+`derive("requires")` resolves this use's actual declaration and calls its builder with the composition context. To adapt a declaration to a different role, pass a function that receives the declaration and returns a Strata expression or step. For a list, use `derive("requires."..i, adapt)` for each position. The enclosing assembler gets the same function. Chess [binds the capture pattern](../examples/chess/rules/attack_move.lua) when it builds the common attack test.
 
 Keep the returned instruction in the result. Wrapping it in a larger expression is supported. Reading the field, mutating a derived guard, dropping a returned part or substituting another site's guard can fail during composition or book compilation. A complete check requires publishing the assembled programs with their graph. See [repeated restrictions](../tests/integration/restrictions.lua) and [Strata's contract](../libs/strata/docs/symbols.md#bind-named-declaration-inputs).
 

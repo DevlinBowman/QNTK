@@ -26,6 +26,7 @@ local function through(ctx,dx,dy,condition)
     local clear
     for i=1,n-1 do
         local square = {
+            square=ctx.square,
             file=a.add(ctx.file,ctx.orient(dx*i/n)),
             rank=a.add(ctx.rank,ctx.orient(dy*i/n)),
         }
@@ -44,8 +45,7 @@ return function(use,ctx,derive)
     end
     local part = {allowed=a.and_then(ctx.emptyTarget,allowed)}
     if use.grants then
-        assert(dx==0 and dy==2,"en passant requires a forward double step")
-        part.grant = derive("grants")
+        part.grant = derive("grants",function(grant) return grant:build(ctx,dx,dy) end)
     end
     return part
 end

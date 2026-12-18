@@ -1,32 +1,53 @@
--- The same castling route supplies its eligibility and companion transfer.
--- Only a selected Castle runs these steps.
+-- A lane supplies the FEN right, the king's path and the companion
+-- rook transfer. Only the selected Castle can run that transfer.
 local a = require("lua.author")
 local empty = require("rules.steps").empty
 local eq,get,both = a.eq,a.get,a.both
+local Castle = {}
+local lanes = {
+    {right="K",rook=8,crossing=6,landing=7},
+    {right="Q",rook=1,crossing=4,landing=3,clear={2}},
+}
 
-local function route(ctx,file,corner,crossing)
-    local rook = a.invoke("Square",corner,ctx.rank)
-    local middle = a.invoke("Square",crossing,ctx.rank)
-    local clear = both(ctx.emptyTarget,empty(middle))
-    if file==3 then clear = both(clear,empty(a.invoke("Square",2,ctx.rank))) end
-    local side = get(ctx.source,"side")
-    local valid = both(get(rook,"virgin"),both(eq(get(rook,"side"),side),eq(get(rook,"kind"),ctx.kinds.rook)))
-    local destination = eq(get(ctx.target,"file"),file)
-    local safe = a.negate(a.invoke("Threatened",side,middle))
-    local fits = a.and_then(destination,both(both(clear,valid),safe))
-    return fits,a.when(destination,{a.invoke("Transfer",rook,middle)})
+function Castle.right(file,side,rights)
+    -- Keep v6's initial virgin bit for extra rooks. Only a lane's
+    -- designated corner can actually supply its companion.
+    local flag = lanes[1].right
+    for _,lane in ipairs(lanes) do
+        if lane.rook==file then flag = lane.right end
+    end
+    if side==2 then flag = flag:lower() end
+    return rights:find(flag,1,true)~=nil
 end
 
-return function(_,ctx)
+local function route(ctx,lane)
+    local rook = ctx.square(lane.rook,ctx.rank)
+    local middle = ctx.square(lane.crossing,ctx.rank)
+    local clear = both(ctx.emptyTarget,empty(middle))
+    for _,file in ipairs(lane.clear or {}) do
+        clear = both(clear,empty(ctx.square(file,ctx.rank)))
+    end
+    local side = get(ctx.source,"side")
+    local valid = both(get(rook,"virgin"),both(eq(get(rook,"side"),side),eq(get(rook,"kind"),ctx.kinds.rook)))
+    local destination = eq(get(ctx.target,"file"),lane.landing)
+    local safe = a.negate(ctx.threatened(side,middle))
+    local fits = a.and_then(destination,both(both(clear,valid),safe))
+    return fits,a.when(destination,{ctx.relocate(rook,middle,middle,a.var("step"))})
+end
+
+function Castle.build(_,ctx)
     local side = get(ctx.source,"side")
     local home = both(eq(ctx.file,5),eq(ctx.rank,ctx.home))
     local king = both(eq(get(ctx.source,"kind"),ctx.kinds.king),get(ctx.source,"virgin"))
     local start = both(both(king,home),eq(ctx.targetRank,ctx.rank))
-    local right,towardRight = route(ctx,7,8,6)
-    local left,towardLeft = route(ctx,3,1,4)
-    local safe = a.negate(a.invoke("InCheck",side))
-    return {
-        allowed=a.and_then(start,a.and_then(safe,a.either(right,left))),
-        steps={towardRight,towardLeft},
-    }
+    local allowed,steps = nil,{}
+    for i,lane in ipairs(lanes) do
+        local fits,move = route(ctx,lane)
+        allowed = allowed and a.either(allowed,fits) or fits
+        steps[i] = move
+    end
+    local safe = a.negate(ctx.inCheck(side))
+    return {allowed=a.and_then(start,a.and_then(safe,allowed)),steps=steps}
 end
+
+return Castle

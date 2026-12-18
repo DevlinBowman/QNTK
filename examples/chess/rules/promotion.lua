@@ -44,4 +44,8 @@ function M.options(kind,rank)
     return ordinary
 end
 
+function M.apply(target,choice)
+    return a.when(a.lt(0,choice),{a.set(target,"kind",choice)})
+end
+
 return M

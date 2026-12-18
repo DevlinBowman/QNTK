@@ -2,60 +2,48 @@
 -- Choice, execution and the step fact share the same application ordinals.
 local a = require("lua.author")
 local D = require("lua.standard.definition")
-local Capture = require("rules.capture")
 local Symbols = require("lua.standard.symbols")
 local Chess = require("chess")
 local step = require("rules.steps")
 local from,to = a.arg("source"),a.arg("target")
 local x,y = a.get(from,"file"),a.get(from,"rank")
 local ty = a.get(to,"rank")
-local board = a.ref(1)
-local params = "source:ref target:ref"
+local Pawn = require("rules.pawn")
+local Geometry = require("rules.geometry")
+local params = Geometry.Attacks.params
+local square = D.invoker(Geometry.Square)
+local transfer = D.invoker(require("rules.transfer").Transfer)
 
-local vulnerable = require("rules.pawn").vulnerable(require("pieces.catalog").items(),Chess.EnPassantVulnerability)
+local vulnerable = Pawn.vulnerable(require("pieces.catalog").items(),Chess.EnPassantVulnerability)
 
 local function context(piece)
     local forward = piece.relative and step.rankStep() or 1
-    local attacks = a.invoke("Attacks",from,to)
-    local function capture(derive,condition)
-        local test = derive("pattern",function(pattern)
-            local patterns = piece.attacks
-            assert(#patterns==1 and pattern==patterns[1],piece.name.." capture requires its attack pattern")
-            return attacks
-        end)
-        return a.and_then(test,condition)
-    end
+    local attacks = D.invoker(Geometry.Attacks)(from,to)
     return {
-        kinds=Chess.roster.codes,grid=Chess.grid,orient=function(n) return step.orient(n,piece.relative) end,
+        piece=piece,transfer=Chess.Transfer,kinds=Chess.roster.codes,grid=Chess.grid,
+        square=square,relocate=transfer,threatened=D.invoker(Geometry.Threatened),inCheck=D.invoker(Geometry.InCheck),
+        orient=function(n) return step.orient(n,piece.relative) end,
         forward=forward,nextRank=a.add(y,forward),source=from,
         file=x,rank=y,targetRank=ty,target=to,
         home=a.sub(a.mul(a.get(from,"side"),7),6),
-        attacks=attacks,emptyTarget=step.empty(to),capture=capture,vulnerable=vulnerable,
+        attacks=attacks,emptyTarget=step.empty(to),vulnerable=vulnerable,
     }
 end
 
-local fields = {allowed=true,steps=true,grant=true,victim=true}
+local fields = {allowed=true,steps=true,grant=true,victim=true,consumed=true}
 local function perform(event,part)
     for key in pairs(part) do
         assert(fields[key],"unknown movement contribution "..tostring(key))
     end
     assert(part.grant~=false and part.victim~=false,"expected a square reference for grant or victim")
-    local grant = part.grant or board
-    local consumed = part.victim and a.get(board,"grant") or a.opening()
-    local hit = a.publish(event,from,to,a.get(from,"unit"),grant,consumed)
-    local steps = {a.assign("step",hit)}
-    if part.steps~=nil then
-        for _,action in ipairs(require("lua.sequence")(part.steps,"movement steps")) do
-            steps[#steps+1] = action
-        end
-    end
-    if part.victim then
-        steps[#steps+1] = Capture.record(from,to,part.victim,a.var("step"))
-        steps[#steps+1] = a.invoke("Vacate",part.victim)
-    end
-    steps[#steps+1] = a.set(board,"ep",grant)
-    steps[#steps+1] = a.set(board,"grant",part.grant and a.var("step") or a.opening())
-    return steps
+    assert(part.consumed~=false,"expected a consumed movement event")
+    local hit = D.publish(event,{
+        source=from,target=to,unit=a.get(from,"unit"),square=part.victim or to,
+        grant=part.grant or a.ref(1),consumed=part.consumed or a.opening(),
+    })
+    local extra = part.steps
+    if extra==nil then extra = {} end
+    return D.steps(a.assign("step",hit),require("lua.sequence")(extra,"movement steps"),Pawn.reply(part.grant))
 end
 
 local function compose(piece,event,scope)
@@ -120,7 +108,8 @@ end
 
 return function(piece,scope)
     local plan = {piece=piece,query=piece.name.."Choice",apply="Apply"..piece.name,params=params}
-    local event = Symbols.define("Fact",piece.name.."Step")
+    plan.event = Symbols.define("Fact",piece.name.."Step")
+    local event = D.fact(plan.event,params.." unit:int grant:ref consumed:event square:ref")
     local parts = compose(piece,event,scope)
     assert(#parts>0,piece.name.." requires a movement use")
     if piece.chooseMovement then
@@ -129,12 +118,17 @@ return function(piece,scope)
         plan.options = require("lua.standard").Options(ids)
         plan.params = params.." option:int"
     end
-    function plan.resolve(option)
-        if plan.options then return a.invoke(plan.query,from,to,option) end
-        return a.invoke(plan.query,from,to)
+    local query = chooser(plan,parts)
+    local function bind(definition)
+        local invoke = D.invoker(definition)
+        return function(option)
+            if plan.options then return invoke(from,to,option) end
+            return invoke(from,to)
+        end
     end
-    plan.definitions = {
-        chooser(plan,parts),procedure(plan,parts),D.fact(event,params.." unit:int grant:ref consumed:event"),
-    }
+    plan.resolve = bind(query)
+    local apply = procedure(plan,parts)
+    plan.perform = bind(apply)
+    plan.definitions = {query,apply,event}
     return plan
 end

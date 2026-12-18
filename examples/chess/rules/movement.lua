@@ -1,21 +1,21 @@
--- Apply board-wide destination restrictions to the mover's own rules.
--- The full command still tests the resulting position for king safety.
+-- The candidate list and final admission use the same destination rule.
+-- King safety still depends on the resulting position.
 local a = require("lua.author")
 local D = require("lua.standard.definition")
 local B = require("rules.board")
-local eq, get, both = a.eq, a.get, a.both
-local from, to = a.arg("source"), a.arg("target")
-local side = get(from,"side")
+local Geometry = require("rules.geometry")
 local Movers = require("rules.movers")
+local from,to = a.arg("source"),a.arg("target")
+local opponentOrEmpty = a.negate(a.eq(a.get(from,"side"),a.get(to,"side")))
+local notKing = a.negate(a.eq(a.get(to,"kind"),B.king))
+local available = a.both(a.get(to,"cell"),a.both(opponentOrEmpty,notKing))
+local movement = Movers.reachable(D.invoker(Geometry.Attacks)(from,to))
 
-local function reachable()
-    local available = both(a.negate(eq(side,get(to,"side"))),a.negate(eq(get(to,"kind"),B.king)))
-    local move = Movers.reachable(a.invoke("Attacks",from,to))
-    return a.and_then(both(get(to,"cell"),available),move)
-end
+local Reachable = D.query("Reachable",Geometry.Attacks.params,"bool",a.and_then(available,movement))
+local Destinations = D.query("Destinations","source:ref","list",
+    a.filter(a.lookup("cell",true),"square",D.invoker(Reachable)(from,a.var("square"))))
 
 return {
-    D.query("Reachable","source:ref target:ref","bool",reachable()),
-    D.query("Destinations","source:ref","list",a.filter(a.lookup("cell",true),"square",
-        a.invoke("Reachable",from,a.var("square")))),
+    Reachable=Reachable, Destinations=Destinations,
+    definitions={Reachable,Destinations},
 }
