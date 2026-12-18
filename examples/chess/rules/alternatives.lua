@@ -2,6 +2,7 @@
 -- Choice, execution and the step fact share the same application ordinals.
 local a = require("lua.author")
 local D = require("lua.standard.definition")
+local Capture = require("rules.capture")
 local Symbols = require("lua.standard.symbols")
 local Chess = require("chess")
 local step = require("rules.steps")
@@ -48,7 +49,10 @@ local function perform(event,part)
             steps[#steps+1] = action
         end
     end
-    if part.victim then steps[#steps+1] = a.invoke("Vacate",part.victim) end
+    if part.victim then
+        steps[#steps+1] = Capture.record(from,to,part.victim,a.var("step"))
+        steps[#steps+1] = a.invoke("Vacate",part.victim)
+    end
     steps[#steps+1] = a.set(board,"ep",grant)
     steps[#steps+1] = a.set(board,"grant",part.grant and a.var("step") or a.opening())
     return steps

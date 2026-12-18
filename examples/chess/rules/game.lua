@@ -2,6 +2,7 @@
 -- if the resulting board exposes the moving king, including en passant.
 local a = require("lua.author")
 local D = require("lua.standard.definition")
+local Capture = require("rules.capture")
 local B = require("rules.board")
 local eq, get, set = a.eq, a.get, a.set
 local source, target = a.arg("source"), a.arg("target")
@@ -44,6 +45,7 @@ local function move()
     }
     local promotion = Choice.promotion(body)
     Movers.apply(body,Choice.input)
+    body[#body+1] = a.when(a.lt(0,get(target,"unit")),{Capture.record(source,target,target,a.var("step"))})
     body[#body+1] = a.invoke("Transfer",source,target)
     body[#body+1] = a.when(a.lt(0,promotion),{set(target,"kind",promotion)})
     body[#body+1] = a.guard(a.negate(a.invoke("InCheck",side)),"king in check")
@@ -53,7 +55,7 @@ local function move()
 end
 
 return function(fen)
-    local definitions = {admit(),clear(a.arg("square")),transfer(),move(),Choice.fact()}
+    local definitions = {admit(),clear(a.arg("square")),transfer(),move(),Choice.fact(),Capture.fact()}
     for _,def in ipairs(Movers.definitions) do definitions[#definitions+1] = def end
     for _,group in ipairs({"geometry","movement"}) do
         for _,definition in ipairs(require("rules."..group)) do

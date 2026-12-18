@@ -2,6 +2,7 @@
 -- and 2, followed by the 64 squares in algebraic order from a1 to h8.
 local Board = { pawn=1, knight=2, bishop=3, rook=4, queen=5, king=6 }
 local letters = "PNBRQK"
+Board.playerNames = {"White","Black"}
 Board.pieceNames = {"pawn","knight","bishop","rook","queen","king"}
 
 function Board.letter(kind) return letters:sub(kind,kind) end

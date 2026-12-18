@@ -38,6 +38,12 @@ local moves = Move:history("moves","Moved",function(row,entry,_,session)
     row.promotion = entry.inputs.promotion
 end):withReceipts()
 
+local captures = Q.View.facts("captures","Captured",function(entry)
+    local p = entry.inputs
+    return {from=p.source,to=p.target,square=p.square,attacker=p.attacker,victim=p.victim,
+        victimKind=p.victimKind,victimSide=p.victimSide}
+end):withReceipts()
+
 local function sources(session,actor,view)
     if actor~=view.turn then return {} end
     return session:find("side",actor)
@@ -67,7 +73,7 @@ return function(session)
             {key="turn",project=function(s) return s:get(1,"turn") end},
             {key="quiet",project=function(s) return s:get(1,"quiet") end},
             {key="board",project=pieces},
-            moves,inCheck,danger,
+            moves,captures,inCheck,danger,
         },
         preview={inCheck,danger},
         candidates=proposals(session),

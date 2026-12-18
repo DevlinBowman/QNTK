@@ -16,6 +16,7 @@ local function verify(Q,chess,library,version)
     assert(match.seat==2 and #match.view.moves==#line and #match.routes>0)
     assert(match.session:get(B.id("d6"),"unit")==B.id("e2"))
     assert(match.session:get(B.id("d5"),"unit")==0)
+    assert(#match.view.captures==1 and match.view.captures[1].square==B.id("d5"))
     assert(match.view.moves[5].site=="movement.4")
     assert(match.session:get(B.id("f1"),"unit")==B.id("h1"))
     local king = match.session:occurrence(match.session:events("KingStep")[1])
@@ -32,4 +33,5 @@ end
 return function(Q,chess,library)
     verify(Q,chess,library,"v1")
     verify(Q,chess,library,"v2")
+    verify(Q,chess,library,"v3")
 end
