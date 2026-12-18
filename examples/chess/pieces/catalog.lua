@@ -4,6 +4,6 @@ local Chess = require("chess")
 local catalog = Chess.roster.catalog()
 
 -- Publish even unused pieces in the same book as their composed applications.
-catalog.graph = require("lua.standard.symbols").catalog()
+catalog.graph = require("lua.standard").Catalog()
 catalog.graph:declareAll(catalog.items())
 return catalog

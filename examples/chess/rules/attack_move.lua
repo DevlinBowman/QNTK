@@ -1,6 +1,6 @@
 -- A movement using the piece's attack pattern can restrict its destination
 -- and optionally designate a displaced square. The transfer owns the result.
-local a = require("lua.author")
+local a = require("lua.standard").Author
 
 local function qualify(test)
     return function(_,context,derive)

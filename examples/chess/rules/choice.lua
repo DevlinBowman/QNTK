@@ -1,54 +1,62 @@
--- Declare each player choice once. The route, validation call and Moved
--- payload follow the declared inputs, including optional movement selection.
-local a = require("lua.author")
-local D = require("lua.standard.definition")
+-- Use the command signature for admission, route inputs and the Moved fact.
+-- Only games with a selectable movement add the extra option.
+local Std = require("lua.standard")
+local a = Std.Author
+local P = require("rules.position")
 local Movers = require("rules.movers")
 local Promotion = require("rules.promotion")
-local source,target = a.arg("source"),a.arg("target")
 local coords = require("rules.movement").Reachable.params
+local source,target = P.grid.source,P.grid.target
+local kind,rank = a.get(source,P.kind),a.get(target,P.rank)
 local unpackValues = table.unpack or rawget(_G,"unpack")
-local M = {fields={},selectors={},params=coords}
+local Choice = {fields={},selectors={},params=coords}
 
 local function choice(name,selector)
-    M.fields[#M.fields+1] = name
-    M.selectors[name] = selector
-    M.params = M.params.." "..name..":int"
+    Choice.fields[#Choice.fields+1] = name
+    Choice.selectors[name] = selector
+    Choice.params = Choice.params.." "..name..":int"
     return a.arg(name)
 end
 
 if Movers.manual then
-    M.movement = choice("option",function(_,_,from,_,view)
-        return Movers.options(math.abs(view.board[from])) or {0}
+    Choice.movement = choice("option",function(session,_,from)
+        return Movers.options(session:get(from,P.kind)) or {0}
     end)
 end
-M.promotion = choice("promotion",function(session,_,from,to,view)
-    return Promotion.options(math.abs(view.board[from]),session:get(to,"rank"))
+Choice.promotion = choice("promotion",function(session,_,from,to)
+    return Promotion.options(session:get(from,P.kind),session:get(to,P.rank))
 end)
-M.rejection = M.movement and "invalid move choice" or "invalid promotion"
 
-function M.valid()
-    local valid = Promotion.valid(a.get(source,"kind"),a.get(target,"rank"),M.promotion)
-    if not M.movement then return valid end
-    return a.both(Movers.validChoice(M.movement,a.eq(M.movement,0)),valid)
+Choice.performMovement = Movers.apply(Choice.movement)
+Choice.applyPromotion = Promotion.apply(target,Choice.promotion)
+
+local valid = Promotion.valid(kind,rank,Choice.promotion)
+if Choice.movement then
+    local option = Choice.movement
+    valid = a.both(Movers.validChoice(option,a.eq(option,0)),valid)
+end
+Choice.requireValid = a.guard(valid,Choice.movement and "invalid move choice" or "invalid promotion")
+
+function Choice.describe(row,piece,application)
+    if Choice.movement then row.movement = Movers.describe(piece,row.option,application) end
 end
 
-function M.validate(definition)
-    local args = {}
-    for i,key in ipairs(D.parameters(definition.params)) do args[i] = a.arg(key) end
-    return D.invoker(definition)(unpackValues(args))
-end
-
-function M.describe(row,kind,application)
-    if M.movement then row.movement = Movers.describe(kind,row.option,application) end
-end
-
--- Preserve the public v6 fact order even when a variant adds a choice.
+-- Remember the original occupant before transfer or promotion changes it.
+Choice.remember = Std.Steps(
+    a.let("piece",kind), a.let("unit",a.get(source,P.unit)),
+    a.let("step",a.opening()), a.let("square",target)
+)
 local result = coords.." promotion:int piece:int unit:int step:event"
-M.Moved = D.fact("Moved",M.movement and result.." option:int" or result)
-function M.record()
-    local fields = {piece=a.var("piece"),unit=a.var("unit"),step=a.var("step")}
-    for _,key in ipairs(D.parameters(M.params)) do fields[key] = a.arg(key) end
-    return D.emit(M.Moved,fields)
+Choice.Moved = Std.Fact("Moved",Choice.movement and result.." option:int" or result)
+local args = {}
+local fields = {piece=a.var("piece"),unit=a.var("unit"),step=a.var("step")}
+for i,key in ipairs(Std.Parameters(Choice.params)) do
+    args[i] = a.arg(key)
+    fields[key] = args[i]
+end
+Choice.record = Std.Emit(Choice.Moved,fields)
+function Choice.validate(definition)
+    return Std.Invoker(definition)(unpackValues(args))
 end
 
-return M
+return Choice

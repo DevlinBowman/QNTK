@@ -1,6 +1,6 @@
 -- Follow the exact movement application and occupant across play,
 -- interruption, expiry, undo, recovery and replay.
-local S = require("lua.standard.symbols")
+local Std = require("lua.standard")
 local Chess = require("chess")
 local B = require("rules.board")
 local id = B.id
@@ -11,7 +11,7 @@ local function inspect(s)
     local function step(index,site)
         local hit = s:occurrence(steps[index])
         assert(hit.application.owner==Chess.Pawn.id and hit.application.site==site)
-        local owner = S.describe(s,hit.application.owner)
+        local owner = Std.DescribeSymbol(s,hit.application.owner)
         assert(owner.applications[site].definition==hit.application.definition)
         local move = s:occurrence(moved[index])
         assert(move.inputs.step==hit.event and move.inputs.unit==hit.inputs.unit)

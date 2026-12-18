@@ -1,11 +1,13 @@
 -- Build reachability and dispatch from the same ordered set of movement
 -- declarations. A piece without a list keeps the game's default movement.
-local a = require("lua.author")
+local P = require("rules.position")
+local Std = require("lua.standard")
+local a = Std.Author
 local catalog = require("pieces.catalog")
 local compile = require("rules.alternatives")
-local from = a.arg("source")
+local from = P.grid.source
 local plans,options = {},{}
-local M = {definitions={}}
+local M = {}
 local authored
 
 local function union(previous,test)
@@ -14,14 +16,13 @@ end
 
 local function register(code,piece)
     local plan = compile(piece,catalog.graph:scope(piece))
-    plan.matches = a.eq(a.get(from,"kind"),code)
+    plan.matches = a.eq(a.get(from,P.kind),code)
     authored = union(authored,plan.matches)
     if plan.options then
         M.manual = union(M.manual,plan.matches)
         options[code] = plan
     end
     plans[#plans+1] = plan
-    for _,def in ipairs(plan.definitions) do M.definitions[#M.definitions+1] = def end
 end
 
 for code,piece in ipairs(catalog.items()) do
@@ -95,4 +96,6 @@ function M.apply(choice)
     return body
 end
 
+local unpackValues = table.unpack or rawget(_G,"unpack")
+M.library = Std.Compose({},unpackValues(plans))
 return M

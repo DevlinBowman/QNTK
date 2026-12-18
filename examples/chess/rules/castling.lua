@@ -1,6 +1,7 @@
 -- A lane supplies the FEN right, the king's path and the companion
 -- rook transfer. Only the selected Castle can run that transfer.
-local a = require("lua.author")
+local P = require("rules.position")
+local a = require("lua.standard").Author
 local empty = require("rules.steps").empty
 local eq,get,both = a.eq,a.get,a.both
 local Castle = {}
@@ -27,18 +28,20 @@ local function route(ctx,lane)
     for _,file in ipairs(lane.clear or {}) do
         clear = both(clear,empty(ctx.square(file,ctx.rank)))
     end
-    local side = get(ctx.source,"side")
-    local valid = both(get(rook,"virgin"),both(eq(get(rook,"side"),side),eq(get(rook,"kind"),ctx.kinds.rook)))
-    local destination = eq(get(ctx.target,"file"),lane.landing)
+    local side = get(ctx.source,P.side)
+    local friendly = eq(get(rook,P.side),side)
+    local isRook = eq(get(rook,P.kind),ctx.kinds.rook)
+    local valid = both(get(rook,P.virgin),both(friendly,isRook))
+    local destination = eq(get(ctx.target,P.file),lane.landing)
     local safe = a.negate(ctx.threatened(side,middle))
     local fits = a.and_then(destination,both(both(clear,valid),safe))
     return fits,a.when(destination,{ctx.relocate(rook,middle,middle,a.var("step"))})
 end
 
 function Castle.build(_,ctx)
-    local side = get(ctx.source,"side")
+    local side = get(ctx.source,P.side)
     local home = both(eq(ctx.file,5),eq(ctx.rank,ctx.home))
-    local king = both(eq(get(ctx.source,"kind"),ctx.kinds.king),get(ctx.source,"virgin"))
+    local king = both(eq(get(ctx.source,P.kind),ctx.kinds.king),get(ctx.source,P.virgin))
     local start = both(both(king,home),eq(ctx.targetRank,ctx.rank))
     local allowed,steps = nil,{}
     for i,lane in ipairs(lanes) do

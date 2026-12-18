@@ -68,10 +68,10 @@ return function(input)
     -- The source starts with a dark upper left tile. Keep a8 light and h1 light.
     local frame = {x=-10,y=-10,w=660,h=660}
     plane:add(frame,F.pixel_sprite {source=board,fit="stretch",width=frame.w,height=frame.h,flip_x=true})
-    for rank=8,1,-1 do
-        for file=1,8 do
+    for rank=B.height,1,-1 do
+        for file=1,B.width do
             local id = B.square(file,rank)
-            local box = {x=(file-1)*80,y=(8-rank)*80,w=80,h=80}
+            local box = {x=(file-1)*80,y=(B.height-rank)*80,w=80,h=80}
             local cell = Cell {id=Keys.square(id),entity=id,label="Square "..B.name(id),width=box.w,height=box.h,frame=F.props.frame}
             plane:add(box,cell)
         end

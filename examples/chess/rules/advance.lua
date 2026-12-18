@@ -1,6 +1,6 @@
 -- An advance lands on an empty cell. Offsets set the displacement.
 -- Only an explicit path condition inspects intervening lattice points.
-local a = require("lua.author")
+local a = require("lua.standard").Author
 
 local function displacement(use,ctx,derive)
     if use.offset then

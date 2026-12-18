@@ -1,6 +1,7 @@
 -- Arrange the chess board and panel in one logical space. QNTK mounts
 -- the Forma layout and translates window input into the same coordinates.
 local F = require("forma")
+local Board = require("rules.board")
 local Input = require("ui.input")
 local board = require("ui.board")
 local panel = require("ui.panel")
@@ -46,9 +47,11 @@ return function(match)
         animationRate=function() return input.animations and 1 or 0 end,
         underlay=function()
             text("Art by GCHOC / bz.gamedev",10,678,655,muted,240)
-            for i=0,7 do
-                text(string.char(97+i),16,32+i*80,652,muted)
-                text(tostring(8-i),16,-30,32+i*80,muted)
+            for file=1,Board.width do
+                text(string.char(96+file),16,32+(file-1)*80,652,muted)
+            end
+            for rank=Board.height,1,-1 do
+                text(tostring(rank),16,-30,32+(Board.height-rank)*80,muted)
             end
         end,
     }

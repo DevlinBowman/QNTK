@@ -1,11 +1,12 @@
 -- Combine published attack information with the number of selectable
 -- moves to describe the current position for the board and panel.
+local Board = require("rules.board")
 local Guide = {}
 
 function Guide.index(match,selection)
     local guide = {pieces={},mobile=0,blocked=0,attacked=0}
     local view = match.view
-    for id=3,66 do
+    for id=Board.first,Board.last do
         local value = view.board[id]
         if value~=0 then
             local own = (value>0)==(view.turn==1)

@@ -1,31 +1,31 @@
 -- Compile one piece's ordered movement uses against an unchanged board.
 -- Choice, execution and the step fact share the same application ordinals.
-local a = require("lua.author")
-local D = require("lua.standard.definition")
-local Symbols = require("lua.standard.symbols")
+local P = require("rules.position")
+local Std = require("lua.standard")
+local a = Std.Author
 local Chess = require("chess")
 local step = require("rules.steps")
-local from,to = a.arg("source"),a.arg("target")
-local x,y = a.get(from,"file"),a.get(from,"rank")
-local ty = a.get(to,"rank")
+local from,to = Chess.grid.source,Chess.grid.target
+local x,y = a.get(from,P.file),a.get(from,P.rank)
+local ty = a.get(to,P.rank)
 local Pawn = require("rules.pawn")
 local Geometry = require("rules.geometry")
 local params = Geometry.Attacks.params
-local square = D.invoker(Geometry.Square)
-local transfer = D.invoker(require("rules.transfer").Transfer)
+local square = Geometry.square
+local transfer = require("rules.transfer").relocate
 
 local vulnerable = Pawn.vulnerable(require("pieces.catalog").items(),Chess.EnPassantVulnerability)
 
 local function context(piece)
     local forward = piece.relative and step.rankStep() or 1
-    local attacks = D.invoker(Geometry.Attacks)(from,to)
+    local attacks = Geometry.attacks(from,to)
     return {
         piece=piece,transfer=Chess.Transfer,kinds=Chess.roster.codes,grid=Chess.grid,
-        square=square,relocate=transfer,threatened=D.invoker(Geometry.Threatened),inCheck=D.invoker(Geometry.InCheck),
+        square=square,relocate=transfer,threatened=Geometry.threatened,inCheck=Geometry.inCheck,
         orient=function(n) return step.orient(n,piece.relative) end,
         forward=forward,nextRank=a.add(y,forward),source=from,
         file=x,rank=y,targetRank=ty,target=to,
-        home=a.sub(a.mul(a.get(from,"side"),7),6),
+        home=a.sub(a.mul(a.get(from,P.side),Chess.grid.height-1),Chess.grid.height-2),
         attacks=attacks,emptyTarget=step.empty(to),vulnerable=vulnerable,
     }
 end
@@ -37,13 +37,13 @@ local function perform(event,part)
     end
     assert(part.grant~=false and part.victim~=false,"expected a square reference for grant or victim")
     assert(part.consumed~=false,"expected a consumed movement event")
-    local hit = D.publish(event,{
-        source=from,target=to,unit=a.get(from,"unit"),square=part.victim or to,
-        grant=part.grant or a.ref(1),consumed=part.consumed or a.opening(),
+    local hit = Std.Publish(event,{
+        source=from,target=to,unit=a.get(from,P.unit),square=part.victim or to,
+        grant=part.grant or P.board,consumed=part.consumed or a.opening(),
     })
     local extra = part.steps
     if extra==nil then extra = {} end
-    return D.steps(a.assign("step",hit),require("lua.sequence")(extra,"movement steps"),Pawn.reply(part.grant))
+    return Std.Steps(a.assign("step",hit),extra,Pawn.reply(part.grant))
 end
 
 local function compose(piece,event,scope)
@@ -55,72 +55,84 @@ local function compose(piece,event,scope)
     return Chess.Move:compose(piece,"movement",ctx,scope,assemble)
 end
 
-local function selectSite(plan,i)
-    local steps = {}
-    if not plan.options then
-        local function label(index)
-            return Chess.Move:site("movement",index).." ("..plan.piece.movement[index].definition.name..")"
-        end
-        for j=1,i-1 do
-            local why = plan.piece.name.." conflict between "..label(j).." and "..label(i)
-            steps[#steps+1] = a.guard(a.negate(a.eq(a.var("matched"),j)),
-                why..". Refine the conditions or set chooseMovement=true")
-        end
-    end
-    steps[#steps+1] = a.assign("matched",i)
-    if plan.options then steps[#steps+1] = a.assign("count",a.add(a.var("count"),1)) end
-    return steps
+local option = a.arg("option")
+local matched = a.var("matched")
+local count = a.var("count")
+
+local function label(piece,index)
+    local action = piece.movement[index].definition.name
+    return Chess.Move:site("movement",index).." ("..action..")"
 end
 
--- An automatic mover must match exactly one site. For a chosen mover
--- zero asks whether any site fits, and is never an executable choice.
-local function chooser(plan,parts)
-    local choose = {a.let("matched",0)}
-    if plan.options then choose[#choose+1] = a.let("count",0) end
-    local choice = a.arg("option")
+-- An automatic movement must have exactly one interpretation. Report the
+-- two conflicting applications, even if both use the same action.
+local function automatic(piece,parts)
+    local tests = {a.let("matched",0)}
     for i,part in ipairs(parts) do
-        local test = part.allowed
-        if plan.options then
-            test = a.and_then(a.either(a.eq(choice,0),a.eq(choice,i)),test)
+        local accept = {}
+        for earlier=1,i-1 do
+            local conflict = piece.name.." conflict between "..label(piece,earlier).." and "..label(piece,i)
+            accept[earlier] = a.guard(a.negate(a.eq(matched,earlier)),
+                conflict..". Refine the conditions or set chooseMovement=true")
         end
-        choose[#choose+1] = a.when(test,selectSite(plan,i))
+        accept[i] = a.assign("matched",i)
+        tests[#tests+1] = a.when(part.allowed,accept)
     end
-    if plan.options then
-        choose[#choose+1] = a.when(a.eq(choice,0),{a.assign("matched",a.var("count"))})
+    return tests
+end
+
+-- With player choice, zero asks how many movements are available.
+-- Execution always requires a specific, legal option.
+local function selected(parts)
+    local tests = {a.let("matched",0),a.let("count",0)}
+    local surveying = a.eq(option,0)
+    for i,part in ipairs(parts) do
+        local requested = a.either(surveying,a.eq(option,i))
+        tests[#tests+1] = a.when(a.and_then(requested,part.allowed),{
+            a.assign("matched",i),
+            a.assign("count",a.add(count,1)),
+        })
     end
-    choose[#choose+1] = a.finish(a.var("matched"))
-    return {kind="query",name=plan.query,params=plan.params,result="int",body=choose}
+    tests[#tests+1] = a.when(surveying,{a.assign("matched",count)})
+    return tests
+end
+
+local function chooser(plan,parts)
+    local tests = plan.options and selected(parts) or automatic(plan.piece,parts)
+    local result = Std.Query(plan.query,plan.params,"int",matched)
+    return Std.Admit(result,tests)
 end
 
 local function procedure(plan,parts)
-    local apply = {a.let("choice",plan.resolve(a.arg("option"))),a.let("step",a.opening())}
+    local chosen = a.var("choice")
+    local apply = {a.let("choice",plan.resolve(option)),a.let("step",a.opening())}
     if plan.options then
-        apply[#apply+1] = a.guard(plan.options:test(a.arg("option")),"unknown movement option")
+        apply[#apply+1] = a.guard(plan.options:test(option),"unknown movement option")
     end
     for i,part in ipairs(parts) do
-        apply[#apply+1] = a.when(a.eq(a.var("choice"),i),part.steps)
+        apply[#apply+1] = a.when(a.eq(chosen,i),part.steps)
     end
-    apply[#apply+1] = a.guard(a.lt(0,a.var("choice")),"unresolved "..plan.piece.name:lower().." movement")
-    local action = D.procedure(plan.apply,plan.params,apply,"event",a.var("step"))
+    apply[#apply+1] = a.guard(a.lt(0,chosen),"unresolved "..plan.piece.name:lower().." movement")
+    local action = Std.Procedure(plan.apply,plan.params,apply,"event",a.var("step"))
     action.declaration = plan.piece
     return action
 end
 
 return function(piece,scope)
     local plan = {piece=piece,query=piece.name.."Choice",apply="Apply"..piece.name,params=params}
-    plan.event = Symbols.define("Fact",piece.name.."Step")
-    local event = D.fact(plan.event,params.." unit:int grant:ref consumed:event square:ref")
+    plan.event = Std.Symbol("Fact",piece.name.."Step")
+    local event = Std.Fact(plan.event,params.." unit:int grant:ref consumed:event square:ref")
     local parts = compose(piece,event,scope)
     assert(#parts>0,piece.name.." requires a movement use")
     if piece.chooseMovement then
         local ids = {}
         for i in ipairs(parts) do ids[i] = i end
-        plan.options = require("lua.standard").Options(ids)
+        plan.options = Std.Options(ids)
         plan.params = params.." option:int"
     end
     local query = chooser(plan,parts)
     local function bind(definition)
-        local invoke = D.invoker(definition)
+        local invoke = Std.Invoker(definition)
         return function(option)
             if plan.options then return invoke(from,to,option) end
             return invoke(from,to)

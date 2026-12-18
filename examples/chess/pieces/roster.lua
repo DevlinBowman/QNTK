@@ -23,6 +23,29 @@ return function(Chess)
         return piece
     end
 
+    -- Notation and material belong to the roster. Pass every other field
+    -- to the declared Piece constructor so it can reject unknown inputs.
+    local function declare(name,entry,configure)
+        local spec = {}
+        for key,value in pairs(entry) do
+            if key~="code" and key~="letter" and key~="material" then spec[key] = value end
+        end
+        if configure then configure(name,spec) end
+        local piece = Chess.Piece(name)(spec)
+        if not configure then return roster.register(piece,entry.code,entry.letter,entry.material) end
+        local code = entry.code
+        assert(names[code]==name and roster.letters[code]==entry.letter and roster.material[code]==entry.material,
+            "variant must preserve the registered identity of "..name)
+        Chess[name] = piece
+        return piece
+    end
+
+    function roster.declarations(configure)
+        return function(name)
+            return function(entry) return declare(name,entry,configure) end
+        end
+    end
+
     function roster.catalog()
         if catalog then return catalog end
         local items = {}

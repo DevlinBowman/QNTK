@@ -1,7 +1,8 @@
 -- Rotate a local displacement by half a turn for Black. Board-relative
 -- patterns use their offsets directly and never need a side.
-local a = require("lua.author")
-local side = a.get(a.arg("source"),"side")
+local P = require("rules.position")
+local a = require("lua.standard").Author
+local side = a.get(P.grid.source,P.side)
 local M = {}
 
 function M.orient(amount,relative)
@@ -15,7 +16,7 @@ function M.rankStep()
 end
 
 function M.occupied(cell)
-    return a.lt(0,a.get(cell,"unit"))
+    return a.lt(0,a.get(cell,P.unit))
 end
 
 function M.empty(cell)

@@ -1,8 +1,10 @@
 -- Declare the public chess coordinates and move choice once.
 -- Square numbers are public board labels shared by both players.
-local S = require("lua.standard")
-return S.Route(require("chess").Move.symbol.name) {
-    source = {input="source",as="from"},
-    target = {input="target",as="to"},
-    choices = require("rules.choice").fields,
+local Std = require("lua.standard")
+local Choice = require("rules.choice")
+local coords = Std.Parameters(Choice.params)
+return Std.Inspection.Route(require("chess").Move.symbol.name) {
+    source = {input=coords[1],as="from"},
+    target = {input=coords[2],as="to"},
+    choices = Choice.fields,
 }

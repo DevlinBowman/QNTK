@@ -2,7 +2,7 @@
 -- with Strata alone, including both sides and saved application identity.
 local Chess = require("chess")
 local B = require("rules.board")
-local engine = require("lua.strata")
+local engine = require("strata")
 local register = Chess.roster.register
 local probe = Chess.Piece "Probe" {appearance=Chess.sprites.pawn,attacks=Chess.Diagonals}
 local white = "7k/8/8/8/3S4/8/8/7K w - - 0 1"
