@@ -34,8 +34,7 @@ end
 local function map(call,plan,transform)
     assert(type(call.name)=="string" or call.name==plan.action,"foreign Action "..plan.action.name)
     assert(#call.inputs==plan.count,"invalid arguments for "..plan.action.name)
-    local result={}
-    for k,v in pairs(call) do result[k]=v end
+    local result=Symbol.snapshot(call)
     result.inputs={}
     for i=1,plan.count do
         local field,base=plan.fields[i],call.inputs[i]
