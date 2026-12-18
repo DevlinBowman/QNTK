@@ -1,5 +1,6 @@
 -- Translate host events once for all controls, including capture outside a
 -- slider and exclusive editing. Modal filters share Forma's focus stack.
+local same = require("forma.standard.pointer").same
 local gamepadKey = require("forma.standard.input.gamepad")
 local Router={}
 Router.__index=Router
@@ -75,9 +76,9 @@ function Router:release(x,y)
     local b=self.source
     self.claim:release()
     self.claim,self.source=nil,nil
-    local key,owner=self.nav:pick(x,y)
+    local _,owner,target=self.nav:pick(x,y)
     local widget=self.owners[b.owner]
-    if owner==b.owner and key==b.key and widget and widget.activate then return widget:activate() end
+    if same(target,b) and widget and widget.activate then return widget:activate() end
     return true
 end
 

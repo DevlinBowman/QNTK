@@ -9,6 +9,7 @@ require("tests.scopes")()
 require("tests.buttons")()
 require("tests.routing")()
 require("tests.standard.drag")()
+require("tests.standard.actions")()
 require("tests.pixels.motion")()
 
 local function run(name, meter)

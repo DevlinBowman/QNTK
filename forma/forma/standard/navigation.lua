@@ -1,5 +1,6 @@
 -- Navigate published hit rectangles in spatial order. A modal filter can
 -- temporarily narrow the same channel and restore its previous focus.
+local same = require("forma.standard.pointer").same
 local Navigation = {}
 Navigation.__index = Navigation
 local directions = { up = {0,-1}, down = {0,1}, left = {-1,0}, right = {1,0} }
@@ -39,7 +40,7 @@ function Navigation:resolve()
     local old = self.current
     if not old then return end
     for _, b in ipairs(self.pointer.items) do
-        if b.owner == old.owner and b.key == old.key and b.occurrence == old.occurrence and valid(self,b) then
+        if same(b,old) and valid(self,b) then
             return b
         end
     end

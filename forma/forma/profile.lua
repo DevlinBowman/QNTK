@@ -4,8 +4,8 @@ local Definition = require("forma.authoring.definition")
 local Properties = require("forma.authoring.properties")
 local UI = require("forma.runtime.ui")
 
-local function base()
-    local F = {
+local function constructors()
+    return {
         package = require("forma.authoring.packages").new,
         scope = require("forma.runtime.scopes").new,
         with_resources = Definition.with_resources,
@@ -28,7 +28,10 @@ local function base()
         props = Properties.props,
         new = UI.new,
     }
+end
 
+local function base()
+    local F = constructors()
     F.reflow = require("forma.standard.reflow")
     F.gamepadKey = require("forma.standard.input.gamepad")
     F.navigation = require("forma.standard.navigation").new
@@ -72,7 +75,14 @@ return function(profile)
     function F.controls(options)
         return require("forma.standard.controls.kit")(F,options or {})
     end
+    F.actionRouter = require("forma.standard.input.actions.router").new
+    F.selection = require("forma.standard.input.selection.model").new
+    F.selectionInput = require("forma.standard.input.selection.controls").new
+    F.bindEvents = require("forma.standard.input.love_events")
     if profile=="full" then
+        function F.screen(layout,bindings,publication)
+            return require("forma.standard.screen")(F,layout,bindings,publication)
+        end
         require("forma.standard.playback.player")(F)
         require("forma.standard.playback.library")(F)
     end

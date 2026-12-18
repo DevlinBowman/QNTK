@@ -4,6 +4,10 @@ local Polygon = require("forma.geometry.polygon")
 local Pointer = {}
 Pointer.__index = Pointer
 
+function Pointer.same(a,b)
+    return a and b and a.owner==b.owner and a.key==b.key and a.occurrence==b.occurrence
+end
+
 function Pointer.new(ui, channel)
     return setmetatable({ ui = ui, channel = channel or "action", items = {} }, Pointer)
 end

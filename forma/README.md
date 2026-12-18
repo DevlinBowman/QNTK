@@ -5,6 +5,18 @@ Use the same public API to define a visual, a component or a layout.
 Forma retains geometry between edits. You can opt a stable subtree into
 pixel reuse and keep animation and hover independent.
 
+The [standalone picker](tests/standard/actions.lua) binds ordinary items to
+`F.selection` with `items`, `locate`, `publication`, `activate` and optional
+`preview` callbacks. `locate(item)` returns source, target and an optional
+choice key. For arbitrary depth return a dense ordered array of keys instead.
+A one-key path activates immediately. Each longer path advances one step
+per activation. Duplicate paths and terminal prefixes are ambiguous.
+Update the publication identity when replacing the list.
+`F.selectionInput` adds focus, key mapping and optional commands.
+`F.actionRouter` routes devices to mounted action regions. The full profile
+offers `F.screen(layout, profile, publication)` for a scaled viewport and
+`F.bindEvents(love, currentScreen)` for physical events and updates.
+
 Use [whole-button targets](engineering/goal/interaction.md#whole-button-targets)
 to give a label, icon or group the full row as its hit area. A picker can
 request selection on entry while ordinary choices wait for a press.

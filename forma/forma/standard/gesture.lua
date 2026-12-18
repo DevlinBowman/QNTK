@@ -1,5 +1,6 @@
 -- Keep an exclusive press bound to its original visit across movement.
 -- Recognition is independent of the application's permission to accept a drop.
+local same = require("forma.standard.pointer").same
 local Drag = require("forma.standard.drag.recipe")
 local Gesture = {}
 Gesture.__index = Gesture
@@ -80,9 +81,9 @@ function Gesture:release(x,y)
     local pose = self:pose()
     if self.claim then self.claim:release() end
     finish(self)
-    local key, owner, target = self.pointer:pick(x,y)
+    local _, _, target = self.pointer:pick(x,y)
     if phase == "drag" then return "drop", source, target, pose end
-    if owner ~= source.owner or key ~= source.key or target.occurrence ~= source.occurrence then
+    if not same(source,target) then
         return "cancelled", source
     end
     return phase == "hold" and "hold" or "click", source, target
