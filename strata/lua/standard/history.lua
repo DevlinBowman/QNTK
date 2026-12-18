@@ -1,7 +1,7 @@
 -- Build typed queries and actions from journal evidence. Selector functions run only during catalog compilation.
 local sequence=require("lua.sequence")
 local a = require("lua.author")
-local reduce=require("lua.standard.reduction")
+local reduce=require("lua.standard.collections.reduction")
 local measure=require("lua.standard.history.measure")
 local H = {}
 

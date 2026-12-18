@@ -2,7 +2,7 @@
 local sequence=require("lua.sequence")
 local a = require("lua.author")
 local D = require("lua.standard.definition")
-local expiration=require("lua.standard.time.expiration")
+local expiration=require("lua.standard.time.scheduling.expiration")
 local W = {}
 local id = a.var("binding")
 local function field(key) return a.get(id,key) end

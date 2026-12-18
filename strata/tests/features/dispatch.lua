@@ -3,7 +3,7 @@
 local S=require("lua.strata")
 local a=require("lua.author")
 local D=require("lua.standard.definition")
-local reactions=require("lua.standard.reactions")
+local reactions=require("lua.standard.timing.reactions.dispatch")
 local function effect(name,n)
     local owner=a.controller()
     return D.procedure(name,"subject:ref member:id cause:event",{

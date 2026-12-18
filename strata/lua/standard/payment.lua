@@ -4,9 +4,9 @@ local a=require("lua.author")
 local D=require("lua.standard.definition")
 local Symbol=require("lua.symbol")
 local sequence=require("lua.sequence")
-local receipts=require("lua.standard.payment.receipts")
-local P={inspect=receipts.inspect,reversal=require("lua.standard.payment.reversal")}
-P.Obligation=require("lua.standard.obligation").declare
+local receipts=require("lua.standard.payment.settlement.receipts")
+local P={inspect=receipts.inspect,reversal=require("lua.standard.payment.settlement.reversal")}
+P.Obligation=require("lua.standard.obligation.commitment").declare
 P.inspectObligation=require("lua.standard.obligation.evidence").inspect
 
 local function instrument(kind,spec,condition)
@@ -21,13 +21,13 @@ local function instrument(kind,spec,condition)
     }
 end
 
-local reservations=require("lua.standard.payment.reservations")
-local products=require("lua.standard.payment.products")
-P.link=require("lua.standard.payment.bindings").link
+local reservations=require("lua.standard.payment.selection.reservations")
+local products=require("lua.standard.payment.selection.products")
+P.link=require("lua.standard.payment.costs.bindings").link
 P.product,P.present=products.requireProduct,products.present
 P.products=products.inspect
 
-local resource=require("lua.standard.payment.resource")
+local resource=require("lua.standard.payment.costs.account")
 
 -- All instruments use the same adjusted quantity and evidence contract.
 local function priced(kind,spec,base,allowed)
@@ -184,16 +184,16 @@ function P.All(spec)
         for _,step in ipairs(sequence(spec.committed(receipt),"payment completion")) do commit[#commit+1]=step end
     end
     local result=plan(checks,steps,commit,receipt,not spec.skipEmpty or required)
-    result.periods=require("lua.standard.payment.periods").terms(spec.terms)
+    result.periods=require("lua.standard.payment.consent.periods").terms(spec.terms)
     result.payer,result.source=spec.payer,spec.source
     products.stage(result,choices)
     return result
 end
-local alternatives=require("lua.standard.payment.alternatives")
+local alternatives=require("lua.standard.payment.consent.alternatives")
 function P.Any(name,spec)
     return alternatives(name,spec,P.All)
 end
-local resolution=require("lua.standard.payment.resolution")
+local resolution=require("lua.standard.payment.consent.resolution")
 P.Resolution=resolution.declare
 P.inspectResolution=resolution.inspect
 P.inspectStep=resolution.inspectStep
@@ -201,11 +201,11 @@ P.library=require("lua.standard.payment.library").build
 P.events=receipts.events
 
 function P.pricing(name,spec)
-    return require("lua.standard.payment.pricing")(P,name,spec)
+    return require("lua.standard.payment.pricing.bill")(P,name,spec)
 end
 
 function P.Cost(label,spec)
-    return require("lua.standard.payment.cost").define(P,label,spec)
+    return require("lua.standard.payment.costs.declaration").define(P,label,spec)
 end
-P.offers=require("lua.standard.payment.offers")
+P.offers=require("lua.standard.payment.offers.declaration")
 return require("lua.authoring.arguments").exports("S.Payment.",P)

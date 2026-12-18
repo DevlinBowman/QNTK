@@ -105,7 +105,7 @@ function D.fact(name, params)
 end
 
 function D.context(fact,fields)
-    return require("lua.standard.context").declare(fact,fields)
+    return require("lua.standard.authoring.vocabulary.fact_context").declare(fact,fields)
 end
 
 function D.route(family,key,definition)

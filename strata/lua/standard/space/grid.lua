@@ -1,7 +1,7 @@
 -- Describe a one-based rectangular space with stable cell numbers and no entity allocation per cell.
 local a=require("lua.author")
 local D=require("lua.standard.definition")
-local spatial=require("lua.standard.spatial")
+local spatial=require("lua.standard.space.coordinates")
 
 local function within(value,limit)
     return a.both(a.lt(0,value),a.negate(a.lt(limit,value)))

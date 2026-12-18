@@ -7,9 +7,9 @@ local P=S.Payment
 local defs=S.Definitions()
 local coins=defs:field("coins","int",3)
 local price=P.Cost("Coins",{balance=coins})
-local bindings=require("lua.standard.payment.bindings")
+local bindings=require("lua.standard.payment.costs.bindings")
 C.equal("named cost",bindings.resolve({resource=price.name},{[price.name]=price}),price)
-local offerBook=require("lua.standard.payment.offer_book")
+local offerBook=require("lua.standard.payment.offers.registration")
 local empty=offerBook.compile({},{})
 C.equal("empty method index",next(empty.records.PaymentMethod),nil)
 local setup={definitions={},records={}}

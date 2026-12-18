@@ -7,7 +7,7 @@ local M={}
 local selection=require("lua.standard.selection.pending")
 M.domain,M.controller=selection.domain,selection.controller
 
-M.interventions=require("lua.standard.pending_actions")
+M.interventions=require("lua.standard.pending.interventions")
 
 -- A trusted reader may inspect a retired occurrence. A historical cutoff
 -- must not expose a binding that had not yet been published.

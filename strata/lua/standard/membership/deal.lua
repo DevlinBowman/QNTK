@@ -4,7 +4,7 @@ local a=require("lua.author")
 local Symbol=require("lua.symbol")
 local D=require("lua.standard.definition")
 local operations=require("lua.standard.membership.operations")
-local distribution=require("lua.standard.distribution")
+local distribution=require("lua.standard.collections.distribution")
 
 return function(reference,spec)
     local name=Symbol.name(reference,"Action")

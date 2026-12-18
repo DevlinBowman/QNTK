@@ -4,8 +4,8 @@ local sequence=require("lua.sequence")
 local D=require("lua.standard.definition")
 local Symbols=require("lua.standard.symbols")
 local a=require("lua.author")
-local permissions=require("lua.standard.permission")
-local semantics=require("lua.standard.semantics")
+local permissions=require("lua.standard.rulebook.permission")
+local semantics=require("lua.standard.authoring.vocabulary.requirements")
 local M={}
 
 -- Named checks and the original tuple notation share one representation throughout compilation.

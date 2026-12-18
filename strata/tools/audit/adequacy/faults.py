@@ -12,8 +12,8 @@ class Fault(NamedTuple):
     contract: str = ""
 
 
-schedule = "time.schedule"
-payment = "payment.resolution"
+schedule = "time.scheduling.schedule"
+payment = "payment.consent.resolution"
 movement = "membership.operations"
 
 FAULTS = {
@@ -25,11 +25,11 @@ FAULTS = {
         "valid=true", (), "complete prefixes", "target_joint"),
     "lost-callback-error": Fault("lua.checkpoints", "if failed then error(failure,3) end",
         "if failure then error(failure,3) end", (), "callback error retained", "checkpoint_callbacks"),
-    "stopped-as-lapsed": Fault("timing.capture", "claim(receipt,a.opening(),true)",
+    "stopped-as-lapsed": Fault("timing.reactions.capture", "claim(receipt,a.opening(),true)",
         "claim(receipt,a.opening(),false)", (), "stopped siblings", "drain_cutoff"),
     "premature-settlement": Fault("obligation.evidence", 'or "settling"',
         'or "settled"', (), "payment stage", "settling_debit"),
-    "bind-disabled-method": Fault("payment.periods", "if item.available==nil then return true end",
+    "bind-disabled-method": Fault("payment.consent.periods", "if item.available==nil then return true end",
         "if not item.available then return true end", (), "command preview Free", "allowance_consent"),
     "duplicate-grant": Fault("modifiers", "a.negate(a.contains(current,value))", "true",
         (), "direct result", "modifier_lists"),
@@ -39,19 +39,19 @@ FAULTS = {
         (), "partial reversal", "compound_inverse"),
     "leaked-grant": Fault("prevention", "a.eq(scope,work)", "true",
         (), "unscoped reduction", "scoped_prevention"),
-    "lost-source": Fault("timing.resolution", "reject(spec.source,status.source)",
+    "lost-source": Fault("timing.execution.resolution", "reject(spec.source,status.source)",
         "reject(spec.source,status.invalid)", (), "resolution gate", "declaration_gates"),
-    "reaction-owner": Fault("reactions", 'a.nth(a.var("owners"),index)',
+    "reaction-owner": Fault("timing.reactions.dispatch", 'a.nth(a.var("owners"),index)',
         'a.nth(a.var("owners"),1)', ("dispatch",), "captured controller", "grouped"),
-    "reaction-order": Fault("reactions", 'a.append(a.var("members"),selected)',
+    "reaction-order": Fault("timing.reactions.dispatch", 'a.append(a.var("members"),selected)',
         'a.append(a.var("members"),a.nth(pool,1))', ("dispatch",), "chosen order", "grouped"),
     "maintained-active": Fault("timing", 'spec.active,contributors,a.empty()',
         'true,contributors,a.empty()', ("ability_timing",), "active sources", "grouped"),
     "modifier-claims": Fault("modifiers", 'return value,contributors,claims',
         'return value,contributors,contributors', ("distinct_modifiers",), "claims", "grouped"),
-    "signed-offset": Fault("spatial", 'axis("y",dy)', 'axis("y",dx)',
+    "signed-offset": Fault("space.coordinates", 'axis("y",dy)', 'axis("y",dx)',
         ("grants",), "signed offset", "exchange"),
-    "radius-edge": Fault("spatial", 'a.negate(a.lt(radius,grid.distance(origin,a.var(key))))',
+    "radius-edge": Fault("space.coordinates", 'a.negate(a.lt(radius,grid.distance(origin,a.var(key))))',
         'a.lt(grid.distance(origin,a.var(key)),radius)', ("grants",), "inclusive radius", "exchange"),
     "factory-vocabulary": Fault("content", 'unpublished=missing',
         'unpublished={missing[1]}', ("verification",), "missing public names", "authoring"),
@@ -104,22 +104,22 @@ deals = ("distribution", "sampled_distribution")
 payments = ("payment_capacity", "payment", "payment_choices", "obligation_accounts", "quantities")
 completion = "a.emit(record.completed,origin,roster,supply,quota)"
 FAULTS.update({
-    "completion-roster": Fault("distribution", completion,
+    "completion-roster": Fault("collections.distribution", completion,
         "a.emit(record.completed,origin,supply,supply,quota)", deals, "completion roster", "distribution"),
-    "completion-quota": Fault("distribution", completion,
+    "completion-quota": Fault("collections.distribution", completion,
         "a.emit(record.completed,origin,roster,supply,a.count(roster))", deals, "quota", "distribution"),
-    "assignment-index": Fault("distribution", "spec.canAssign(recipient,item,index)",
+    "assignment-index": Fault("collections.distribution", "spec.canAssign(recipient,item,index)",
         "spec.canAssign(recipient,item,1)", deals, "assignment preview", "distribution"),
-    "field-holder": Fault("payment.reservations", "field and balance.inputs[1] or term.supplier",
+    "field-holder": Fault("payment.selection.reservations", "field and balance.inputs[1] or term.supplier",
         "term.supplier", payments, "field capacity", "accounts"),
-    "explicit-account": Fault("payment.reservations", "spec.account or account",
+    "explicit-account": Fault("payment.selection.reservations", "spec.account or account",
         "account", payments, "computed capacity", "accounts"),
     # Challenge the private prompt independently of the admission query.
-    "forget-preselection": Fault("payment.reservations", "fixed(self.slots,true)", "a.empty()",
+    "forget-preselection": Fault("payment.selection.reservations", "fixed(self.slots,true)", "a.empty()",
         (), "viable choices", "checkout"),
-    "forget-earlier-picks": Fault("payment.reservations", "a.append(reserved,pick)",
+    "forget-earlier-picks": Fault("payment.selection.reservations", "a.append(reserved,pick)",
         "a.append(a.empty(),pick)", (), "viable choices", "checkout"),
-    "spending-obligation": Fault("allocation", 'name..".source"),obligation)',
+    "spending-obligation": Fault("state.allocation", 'name..".source"),obligation)',
         'name..".source"),a.opening())', ("obligation_accounts", "payment_reversal"),
         "spending obligation", "obligations"),
 })
@@ -131,11 +131,11 @@ FAULTS.update({
         "r.decided,outcome,1,players", results, "winning checkpoint", "termination"),
     "result-event": Fault("match.result", "a.emit(r.event,outcome)",
         "a.emit(r.event,index)", results, "public outcome", "termination"),
-    "terminal-disposition": Fault("settlement", "a.terminate_pending()", "a.cancel()",
+    "terminal-disposition": Fault("settlement.waves", "a.terminate_pending()", "a.cancel()",
         results, "terminal disposition", "termination"),
     "decision-preview": Fault("match.result", 'return checks[1].name',
         'return checks[#checks].name', results, "default preview", "termination"),
-    "observation-time": Fault("condition", "a.emit(signal,item,before,after,since)",
+    "observation-time": Fault("state.condition", "a.emit(signal,item,before,after,since)",
         "a.emit(signal,item,before,after,a.opening())", waves, "observation boundary", "waves"),
     "settlement-boundary": Fault("settlement.loop", 'a.var("settlement.last"),a.var("settlement.boundary")',
         'a.var("settlement.last"),a.opening()', waves, "wave boundary", "waves"),
@@ -146,21 +146,21 @@ FAULTS.update({
 spatial = ("pattern", "pattern_catalog", "spatial_membership")
 rounds = ("priority", "priority_visits", "handbook_loop")
 FAULTS.update({
-    "inline-active": Fault("space.pattern", 'guarded("pattern.origin",spec.active,result)',
+    "inline-active": Fault("space.patterns.projection", 'guarded("pattern.origin",spec.active,result)',
         'result', (), "Local inline", "pattern_forms"),
-    "inline-grid": Fault("space.pattern", "a.and_then(valid,inside)", "valid",
+    "inline-grid": Fault("space.patterns.projection", "a.and_then(valid,inside)", "valid",
         (), "Clipped inline", "pattern_forms"),
     "stale-capture": Fault("selection.retarget", 'capture.name,capture.value)',
         'capture.name,read(capture.name))', (), "capture renewal", "retarget_captures"),
     "set-order": Fault("selection.work", 'spec.order or "newest")', 'spec.order or "oldest")',
         (), "job offer", "work_sets"),
-    "side-rotation": Fault("space.pattern", "a.add(a.mul(u,forward),a.mul(v,right))",
+    "side-rotation": Fault("space.patterns.projection", "a.add(a.mul(u,forward),a.mul(v,right))",
         "a.add(a.mul(u,forward),right)", spatial, "footprint order", "space"),
-    "identity-order": Fault("space.pattern", 'spec.order=="identity" and a.merge_ids or a.union',
+    "identity-order": Fault("space.patterns.projection", 'spec.order=="identity" and a.merge_ids or a.union',
         'a.union', spatial, "identity order", "space"),
-    "cell-clipping": Fault("space.pattern", 'a.when(inside,apply(x,y))', 'a.when(true,apply(x,y))',
+    "cell-clipping": Fault("space.patterns.projection", 'a.when(inside,apply(x,y))', 'a.when(true,apply(x,y))',
         spatial, "footprint order", "space"),
-    "coordinate-overflow": Fault("space.pattern", "a.when(valid,{a.when(inside,apply(x,y))})",
+    "coordinate-overflow": Fault("space.patterns.projection", "a.when(valid,{a.when(inside,apply(x,y))})",
         "a.when(inside,apply(x,y))", (), "extreme clipping", "space"),
     "traversal-budget": Fault("space.traversal", "a.times(budget,", "a.times(a.add(budget,1),",
         ("spatial_membership",), "reachable cells", "space"),
@@ -174,11 +174,11 @@ FAULTS.update({
 
 grants = ("container_permission", "passage", "relationships")
 FAULTS.update({
-    "grant-provider": Fault("permission", 'row.provider=session:at(selection,item,"source")',
+    "grant-provider": Fault("rulebook.permission", 'row.provider=session:at(selection,item,"source")',
         'row.provider=session:at(selection,item,"holder")', grants, "grant provider", "grants"),
-    "grant-limit": Fault("permission", "a.lt(a.count(used),uses)",
+    "grant-limit": Fault("rulebook.permission", "a.lt(a.count(used),uses)",
         "a.eq(a.count(used),0)", grants, "multi-use admission", "grants"),
-    "grant-order": Fault("permission", 'return a.when(a.eq(a.var("choice"),a.opening()),steps)',
+    "grant-order": Fault("rulebook.permission", 'return a.when(a.eq(a.var("choice"),a.opening()),steps)',
         'return a.when(true,steps)', grants, "grant priority", "grants"),
     "release-cutoff": Fault("membership.attachment.lifetime", 'dated and a.arg("at") or a.anchor()',
         'a.anchor()', ("relationships", "attachment"), "new binding", "grants"),
@@ -196,17 +196,17 @@ FAULTS.update({
 
 # Independent challenges tried after the scenario checks were green.
 FAULTS.update({
-    "reported-class": Fault("settlement", 'treatment=spec.treatments[treatment.index]',
+    "reported-class": Fault("settlement.waves", 'treatment=spec.treatments[treatment.index]',
         'treatment=spec.treatments[1]', (), "inspected class", "waves"),
     "pass-revision": Fault("priority.cycle", 'a.var("top"),a.var("frame"),a.var("revision"),a.var("passBoundary")',
         'a.var("top"),a.var("frame"),a.opening(),a.var("passBoundary")', (), "queue revision", "roster"),
-    "grant-history": Fault("permission", 'row[key]=session:at(selection,item,key)',
+    "grant-history": Fault("rulebook.permission", 'row[key]=session:at(selection,item,key)',
         'row[key]=key=="uses" and 0 or session:at(selection,item,key)', (), "historical uses", "grants"),
     "qualification-roster": Fault("match.result", 'a.emit(r.decided,outcome,index,players,qualified)',
         'a.emit(r.decided,outcome,index,players,players)', (), "qualifiers", "termination"),
     "delegated-listener": Fault("watch", 'a.let("holder",field("holder"))',
         'a.let("holder",field("source"))', (), "listener holder", "reactions"),
-    "ignored-filter": Fault("space.pattern", 'if spec.where then visit=a.when(spec.where(target),{visit}) end',
+    "ignored-filter": Fault("space.patterns.projection", 'if spec.where then visit=a.when(spec.where(target),{visit}) end',
         'if false then visit=a.when(spec.where(target),{visit}) end', (), "footprint membership", "space"),
 })
 
@@ -232,7 +232,7 @@ FAULTS.update({
         "function row:work() return position end", (), "work attribution", "lineage"),
     "roster-viewpoint": Fault("selection.filter", "spec.relativeTo and a.get(origin,spec.relativeTo) or origin",
         "origin", (), "owner viewpoint", "filters"),
-    "target-price": Fault("payment.cost", 'return a.get(assert(context.target,"payment requires a target"),term.targetField)',
+    "target-price": Fault("payment.costs.declaration", 'return a.get(assert(context.target,"payment requires a target"),term.targetField)',
         "return a.get(context.payer,term.targetField)", (), "target quote", "quotes"),
     "integer-range": Fault("lua.prose.grammar", "tonumber(word)<=2147483647",
         "tonumber(word)<=2147483648", (), "no executable reading", "language"),

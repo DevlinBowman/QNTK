@@ -1,6 +1,6 @@
 -- Derive relationships and ordered transfers from native identity collections. One field owns membership.
 local a = require("lua.author")
-local reduce=require("lua.standard.reduction")
+local reduce=require("lua.standard.collections.reduction")
 local Symbol=require("lua.symbol")
 local C = {}
 

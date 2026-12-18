@@ -3,7 +3,7 @@
 local a=require("lua.author")
 local D=require("lua.standard.definition")
 local C=require("tests.contracts.check")
-local R=require("lua.standard.reactions")
+local R=require("lua.standard.timing.reactions.dispatch")
 local left,right=a.ref(1),a.ref(2)
 local function source(member) return a.get(member,"source") end
 local function controller() return right end

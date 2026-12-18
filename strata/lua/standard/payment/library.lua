@@ -2,7 +2,7 @@
 -- An explicit library can coexist with additional inferred cost types.
 local D=require("lua.standard.definition")
 local S=require("lua.standard.symbols")
-local receipts=require("lua.standard.payment.receipts")
+local receipts=require("lua.standard.payment.settlement.receipts")
 local sequence=require("lua.sequence")
 local M={}
 
@@ -39,7 +39,7 @@ function M.install(book,graph)
         -- never append them to the caller's original roster.
         game.entities={}
         for i,row in ipairs(book.entities or {}) do game.entities[i]=row end
-        local offers=require("lua.standard.payment.offer_book").compile(graph,game.entities)
+        local offers=require("lua.standard.payment.offers.registration").compile(graph,game.entities)
         game=D.compose(game,offers)
     end
     return game

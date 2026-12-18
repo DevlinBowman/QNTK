@@ -1,7 +1,7 @@
 -- Keep an authored action and its alternative prices on a single contract.
 -- Each method gets its own admission checks but forwards the same work layout.
 local sequence=require("lua.sequence")
-local payment=require("lua.standard.payment.bindings")
+local payment=require("lua.standard.payment.costs.bindings")
 local M={}
 
 local function alternatives(spec)

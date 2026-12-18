@@ -80,7 +80,7 @@ end
 -- missing subject. Reading a product must never substitute the payer.
 function P:read(expression)
     if self.payment and self.payment.bindings[expression.name] then
-        return require("lua.standard.payment.products").requireProduct(expression)
+        return require("lua.standard.payment.selection.products").requireProduct(expression)
     end
     return expression
 end

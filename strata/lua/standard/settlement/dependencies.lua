@@ -4,7 +4,7 @@ local a=require("lua.author")
 local D=require("lua.standard.definition")
 local S=require("lua.symbol")
 local linking=require("lua.standard.composition.linking")
-local quantity=require("lua.standard.quantity")
+local quantity=require("lua.standard.state.quantity")
 local sequence=require("lua.sequence")
 local M={}
 -- The referenced query may be supplied by an outer composition. Missing

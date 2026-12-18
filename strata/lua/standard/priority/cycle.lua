@@ -3,7 +3,7 @@
 local a=require("lua.author")
 local D=require("lua.standard.definition")
 local actor,roster=a.actor(),a.var("roster")
-local successor=require("lua.standard.successor")
+local successor=require("lua.standard.participants.successor")
 
 -- A reaction to the final pass can itself reopen priority. The previous
 -- agreement never authorizes different work or a different window.

@@ -72,8 +72,8 @@ local function require_all(body,key,conditions)
     end
 end
 
-local resolution=require("lua.standard.timing.resolution")
-T.operation=require("lua.standard.timing.operation")
+local resolution=require("lua.standard.timing.execution.resolution")
+T.operation=require("lua.standard.timing.execution.operation")
 T.inspectAdmission=resolution.inspectAdmission
 T.resolve,T.resolver,T.admission=resolution.resolve,resolution.resolver,resolution.admission
 
@@ -99,7 +99,7 @@ local replacements=require("lua.standard.timing.replacements")
 function T.replacements(name,policy) return replacements.new(T,name,policy) end
 T.remaining=replacements.remaining
 
-local arbitrate=require("lua.standard.replacement")
+local arbitrate=require("lua.standard.intervention.replacement")
 function T.transform(name,profile,spec)
     validate(profile)
     assert(profile.execution==T.Transform,"expected proposal timing")
@@ -115,9 +115,9 @@ local function predicate(name,spec)
     return {kind="query",name=name,params=spec.params or "",result="bool",body=body}
 end
 
-local capture=require("lua.standard.timing.capture")
+local capture=require("lua.standard.timing.reactions.capture")
 T.lapse,T.capture,T.inspectCapture=capture.lapse,capture.source,capture.inspect
-local evidence=require("lua.standard.timing.evidence")
+local evidence=require("lua.standard.timing.reactions.evidence")
 T.source=evidence.source
 T.activation,T.earning,T.inspect=evidence.activation,evidence.earning,evidence.inspect
 
@@ -143,11 +143,11 @@ function T.library(profiles)
     return {definitions=defs,records={Timing=records}}
 end
 
-local copies=require("lua.standard.timing.copies")
+local copies=require("lua.standard.timing.pending.copies")
 function T.copies(name,policy) return copies.new(T,name,policy) end
 
-T.transfer=require("lua.standard.timing.transfer")
-local admit=require("lua.standard.timing.admission")
+T.transfer=require("lua.standard.timing.pending.transfer")
+local admit=require("lua.standard.timing.execution.admission")
 function T.admit(profile,spec)
     validate(profile)
     assert(work[profile.execution],"timing does not admit pending work")
@@ -166,8 +166,8 @@ function T.request(name,profiles,key,work)
         T.admit(profile,work),
     })
 end
-T.channel=require("lua.standard.timing.channel")
-local events=require("lua.standard.timing.events")
+T.channel=require("lua.standard.timing.reactions.channel")
+local events=require("lua.standard.timing.reactions.events")
 function T.events(name,book,spec)
     local ordered,seen,later={},{},{}
     for _,channel in ipairs(sequence(spec.channels,"timing channels")) do
@@ -192,7 +192,7 @@ function T.events(name,book,spec)
     assert(#ordered>0,"missing timing channels")
     return events(name,book,spec,ordered)
 end
-local scheduler=require("lua.standard.timing.scheduler")
+local scheduler=require("lua.standard.timing.reactions.scheduler")
 function T.scheduler(name,spec) return scheduler(T,name,spec) end
 
 function T.resolving(session)

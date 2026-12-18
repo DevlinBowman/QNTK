@@ -110,7 +110,7 @@ function Catalog:lower(owner,value,site,scope,visiting)
         elseif key=="name" and scope and direct[value.op] and self.api.is(value.name) then
             result.name=dependencies.link(self,owner,path,value.name,scope,result)
         elseif key=="payment" and scope and value.op=="call" then
-            result[key]=require("lua.standard.payment.offer_book").register(self,value,owner,path)
+            result[key]=require("lua.standard.payment.offers.registration").register(self,value,owner,path)
         elseif key=="selection" and selection then result[key]=selection
         else result[key]=self:lower(owner,value[key],path,scope,visiting) end
     end

@@ -33,7 +33,7 @@ return function(graph,action,spec)
     local scope=graph:scope(action,{origin=a.controller()})
     assert(not (spec.payment and spec.costs),"choose costs or a payment plan")
     local payment=spec.payment
-    if spec.costs then payment=require("lua.standard.payment.bindings").command(scope,spec.costs) end
+    if spec.costs then payment=require("lua.standard.payment.costs.bindings").command(scope,spec.costs) end
     for _,target in ipairs(sequence(spec.targets or {},"targets")) do Targets.link(scope,target) end
     local plan=Targets.define{targets=spec.targets,payment=payment,items=spec.items,
         accepts=spec.accepts,defer=spec.defer}

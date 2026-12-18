@@ -3,7 +3,7 @@
 local C=require("tests.contracts.check")
 local a=require("lua.author")
 local inputs=require("lua.viewer_input")
-local semantics=require("lua.standard.semantics")
+local semantics=require("lua.standard.authoring.vocabulary.requirements")
 local policy={Play={Test={hidden="refused"}}}
 local decision={operation="Test",reason="hidden",status="blocked"}
 local candidate={command="Play"}

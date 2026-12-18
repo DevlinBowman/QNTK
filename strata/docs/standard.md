@@ -862,7 +862,7 @@ A selection reserves distinct objects, one receipt line per object. The lower-le
 
 ### Deferred Watch responses
 
-[WatchSnapshot](../lua/standard/watch_snapshot.lua) gives a proposal a stable list of matching bindings. Supply a Watch kind, a subject expression, an optional second subject and an optional predicate. The two subject indexes merge in registration order and remove duplicates.
+[WatchSnapshot](../lua/standard/watch/snapshot.lua) gives a proposal a stable list of matching bindings. Supply a Watch kind, a subject expression, an optional second subject and an optional predicate. The two subject indexes merge in registration order and remove duplicates.
 
 ```lua
 local offers = S.WatchSnapshot("Offers", {
@@ -936,7 +936,7 @@ Quali payment policy selects ownership, Energy reduction and debit order. Lethal
 
 ## Deferred reactions and resource attribution
 
-[Reactions.on](../lua/standard/reactions.lua) builds one listener for an authored fact. Supply its subject, membership query, controller, route family, key and argument expressions. The engine filters the selected members against the family. Stable order uses the supplied list order. Controller order asks which to enqueue next, with the last choice at the top of the stack. The game chooses whether pending work is linked to source lifetime. The [dispatch test](../tests/features/dispatch.lua) saves mid-choice, changes ownership and retires a binding after earning.
+[Reactions.on](../lua/standard/timing/reactions/dispatch.lua) builds one listener for an authored fact. Supply its subject, membership query, controller, route family, key and argument expressions. The engine filters the selected members against the family. Stable order uses the supplied list order. Controller order asks which to enqueue next, with the last choice at the top of the stack. The game chooses whether pending work is linked to source lifetime. The [dispatch test](../tests/features/dispatch.lua) saves mid-choice, changes ownership and retires a binding after earning.
 
 For [owner ordering](../tests/features/owner_order.lua), choose `T.OwnerOrder` on an Event profile or `order="owner"` on a direct listener. Supply one `subject`, its combined `members(subject)`, an ordered participant list `owners`, and selectors `owner(member,source)` and `controller(subject,member,source)`. Each owner orders its eligible bindings privately. A singleton skips the prompt. A missing owner rejects the input. Strata freezes source, controller and owner before the first choice. After all choices the channel receives `arguments(member,source,controller,cause,owner)`. Other fields read by that builder remain live. [Priority tests](../tests/features/priority_policy.lua) also cover a child window that hands off priority and finishes before the parent returns.
 
@@ -1138,7 +1138,7 @@ Watched changes from the initial commit count toward the second wave, even for s
 
 Use `a.stabilize(limit, steps, again)` inside a trusted mutable program. Each pass runs the steps and then evaluates a boolean continuation. An expression can reference locals declared during that pass. False completes immediately. True on the final pass raises `stabilization budget exhausted`. The positive limit is evaluated once and can be at most 65,536. The independent native execution budget still applies. A failed input rolls back to its starting checkpoint, including a previously suspended decision. Exhaustion alone does not establish a cycle. See the [resumption and rollback tests](../tests/features/stabilize.lua).
 
-[Reactions.on](../lua/standard/reactions.lua) accepts an optional `eligible(member,source,controller)` predicate after route matching. Supply `capture(member,source,controller,cause)` to issue capture steps in place of direct enqueuing. `Reactions.siblings(book,signals)` finds potential siblings of a set of signal names in the assembled book's publications. Collect siblings after assembling the publishers. A game can wait for the final member of a group, then process only new capture records in each indexed journal window.
+[Reactions.on](../lua/standard/timing/reactions/dispatch.lua) accepts an optional `eligible(member,source,controller)` predicate after route matching. Supply `capture(member,source,controller,cause)` to issue capture steps in place of direct enqueuing. `Reactions.siblings(book,signals)` finds potential siblings of a set of signal names in the assembled book's publications. Collect siblings after assembling the publishers. A game can wait for the final member of a group, then process only new capture records in each indexed journal window.
 
 Use `require("lua.standard").replacement(name,spec)` to build a typed procedure. Supply `params`, `result`, `initial`, a list of candidate `bindings`, a `chooser`, a pure `applies(binding,current)` expression and a `decide(binding,current)` expression returning the next proposal. After each decision the procedure reads live bindings again, excluding every identity already considered even on a decline. Both `bindings` and `chooser` accept expressions or builders taking the current proposal. Decisions are protected during input. The optional `limit` bounds the number of decisions. See the [destination and authority change test](../tests/features/replacement_live.lua). The game supplies optional decisions, consumption and evidence. See an overlay implementation.
 
@@ -1415,7 +1415,7 @@ local book = R.publish(D.compose(setup, shipment), {
 })
 ```
 
-Here the setup supplies the `Docked` predicate and cargo field. Each listed input must be a distinct reference parameter. Presence applies to the operation and any generated decision. A decision answers whether the proposal is admissible. A legal proposal can still encounter an intervention. A policy can return `veto.intervene(kind,subjects)` to use the existing [veto](../lua/standard/veto.lua) mechanism.
+Here the setup supplies the `Docked` predicate and cargo field. Each listed input must be a distinct reference parameter. Presence applies to the operation and any generated decision. A decision answers whether the proposal is admissible. A legal proposal can still encounter an intervention. A policy can return `veto.intervene(kind,subjects)` to use the existing [veto](../lua/standard/intervention/veto.lua) mechanism.
 
 Public Actions default to Action scope. Existing scopes survive, generated checks remain private and no new player command is created. Visibility here controls calls from restricted content. Trusted rules can use isolated private operations without installing match policies.
 

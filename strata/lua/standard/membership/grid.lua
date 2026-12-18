@@ -5,7 +5,7 @@ local D=require("lua.standard.definition")
 local S=require("lua.standard.symbols")
 local grid=require("lua.standard.space.grid")
 local location=require("lua.standard.space.location")
-local pattern=require("lua.standard.space.pattern")
+local pattern=require("lua.standard.space.patterns.projection")
 local M={}
 
 local dimensions=require("lua.standard.space.dimensions")

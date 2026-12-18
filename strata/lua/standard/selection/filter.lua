@@ -5,7 +5,7 @@ local arguments=require("lua.authoring.arguments")
 local S=require("lua.standard.symbols")
 local D=require("lua.standard.definition")
 local History=require("lua.standard.history")
-local Range=require("lua.standard.space.offset_range")
+local Range=require("lua.standard.space.patterns.offset_range")
 local M={}
 
 local function conditions(spec,item,origin)

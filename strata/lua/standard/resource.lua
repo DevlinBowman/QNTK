@@ -3,7 +3,7 @@
 local sequence=require("lua.sequence")
 local a=require("lua.author")
 local D=require("lua.standard.definition")
-local Q=require("lua.standard.quantity")
+local Q=require("lua.standard.state.quantity")
 local S=require("lua.symbol")
 local R={}
 

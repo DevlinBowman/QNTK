@@ -39,7 +39,7 @@ function P.new(book,spec)
 end
 
 function Reader:evidence(event,stage,input,role)
-    return require("lua.standard.context").bind(self.events[event],stage,input,role)
+    return require("lua.standard.authoring.vocabulary.fact_context").bind(self.events[event],stage,input,role)
 end
 
 function Reader:consequence(name,event)

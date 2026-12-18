@@ -4,7 +4,7 @@ local a=require("lua.author")
 local D=require("lua.standard.definition")
 local Pending=require("lua.standard.pending")
 local Priority=require("lua.standard.priority")
-local resolution=require("lua.standard.resolution")
+local resolution=require("lua.standard.resolution.decision")
 local victory=require("lua.standard.match.victory")
 local M={lastStanding=victory.lastStanding,scoreVictory=victory.scoreVictory}
 M.deal=require("lua.standard.membership.deal")

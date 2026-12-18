@@ -1,9 +1,9 @@
 -- Assemble reusable rulebook declarations at authoring time. The resulting game runs through the native API.
 local families=require("lua.standard.authoring.definition")
 local points=require("lua.standard.space.patterns.offsets")
-local continuation=require("lua.standard.time.continuation")
-local pattern=require("lua.standard.space.pattern")
-local offsets=require("lua.standard.space.offset_range")
+local continuation=require("lua.standard.time.clock.continuation")
+local pattern=require("lua.standard.space.patterns.projection")
+local offsets=require("lua.standard.space.patterns.offset_range")
 local range=require("lua.standard.space.range")
 local membership=require("lua.standard.membership.define")
 local D=require("lua.standard.definition")
@@ -21,32 +21,32 @@ return {
     Creation=require("lua.standard.creation"),
     Presence=require("lua.standard.presence"),
     Declaration=require("lua.standard.declaration"),
-    Condition=require("lua.standard.condition"),
+    Condition=require("lua.standard.state.condition"),
     Consequence=require("lua.standard.settlement.consequence").define,
     Targets=require("lua.standard.targets"),
     Selection=require("lua.standard.selection"),
-    Distribution=require("lua.standard.distribution"),
-    Settlement=require("lua.standard.settlement"),
-    Once=require("lua.standard.once"),
+    Distribution=require("lua.standard.collections.distribution"),
+    Settlement=require("lua.standard.settlement.waves"),
+    Once=require("lua.standard.allowance.once"),
     Allowance=require("lua.standard.allowance"),
-    Quantity=require("lua.standard.quantity"),
+    Quantity=require("lua.standard.state.quantity"),
     Resource=require("lua.standard.resource"),
     Program=require("lua.standard.program"),
     Payment=require("lua.standard.payment"),
     Prevention=require("lua.standard.prevention"),
-    Veto=require("lua.standard.veto"),
-    WatchSnapshot=require("lua.standard.watch_snapshot"),
+    Veto=require("lua.standard.intervention.veto"),
+    WatchSnapshot=require("lua.standard.watch.snapshot"),
     Bindings=require("lua.standard.watch"),
     Modifiers=require("lua.standard.modifiers"),
-    Participants=require("lua.standard.participants"),
+    Participants=require("lua.standard.participants.roster"),
     Match=require("lua.standard.match"),
     Pending=require("lua.standard.pending"),
     Prefabs=require("lua.standard.prefabs"),
     Priority=require("lua.standard.priority"),
     Timing=require("lua.standard.timing"),
-    replacement=require("lua.standard.replacement"),
-    Reactions=require("lua.standard.reactions"),
-    Allocation=require("lua.standard.allocation"),
+    replacement=require("lua.standard.intervention.replacement"),
+    Reactions=require("lua.standard.timing.reactions.dispatch"),
+    Allocation=require("lua.standard.state.allocation"),
     Zone=require("lua.standard.membership.zone"),
     Attachment=require("lua.standard.membership.attachment"),
     Relationship={define=membership.relationship},
@@ -54,11 +54,11 @@ return {
     Space={matchGrid=require("lua.standard.space.patterns.grid"),offset=points.Offset,offsets=points.Offsets,
         traversal=require("lua.standard.space.traversal"),offsetRange=offsets.define,contains=offsets.contains,
         movement=require("lua.standard.space.movement"),range=range.range,within=range.within,
-        neighbors=require("lua.standard.space.neighbors"),patterns=require("lua.standard.space.patterns"),grid=require("lua.standard.space.grid"),pattern=pattern.define,
+        neighbors=require("lua.standard.space.neighbors"),patterns=require("lua.standard.space.patterns.catalog"),grid=require("lua.standard.space.grid"),pattern=pattern.define,
         project=pattern.project,at=pattern.at,displacement=pattern.displacement},
     Time={clock=require("lua.standard.clock").define,choice=continuation.inspect,preview=continuation.preview,
         transition=continuation.transition,
-        duration=require("lua.standard.time.duration"),
-        schedule=require("lua.standard.time.schedule"),
-        expiration=require("lua.standard.time.expiration").define},
+        duration=require("lua.standard.time.scheduling.duration"),
+        schedule=require("lua.standard.time.scheduling.schedule"),
+        expiration=require("lua.standard.time.scheduling.expiration").define},
 }

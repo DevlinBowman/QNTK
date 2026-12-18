@@ -3,7 +3,7 @@
 local a=require("lua.author")
 local D=require("lua.standard.definition")
 local watch=require("lua.standard.watch")
-local P={occurrence=require("lua.standard.occurrence_prevention")}
+local P={occurrence=require("lua.standard.prevention.occurrence")}
 local item,left,used=a.var("grant"),a.var("left"),a.var("used")
 
 local function spend(name,spec,remaining)

@@ -3,7 +3,7 @@
 local C=require("tests.contracts.check")
 local a=require("lua.author")
 local D=require("lua.standard.definition")
-local periods=require("lua.standard.payment.periods")
+local periods=require("lua.standard.payment.consent.periods")
 local one=a.ref(1)
 local function action(name,available,missing)
     local steps,commit={},{}

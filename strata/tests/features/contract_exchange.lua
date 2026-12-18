@@ -2,7 +2,7 @@
 -- retirement and rollback without using a second membership implementation.
 local a=require("lua.author")
 local D=require("lua.standard.definition")
-local grid=require("lua.standard.spatial")
+local grid=require("lua.standard.space.coordinates")
 local collections=require("lua.standard.collections")
 local field=require("lua.standard.membership.field")
 local C=require("tests.contracts.check")

@@ -3,7 +3,7 @@
 local a=require("lua.author")
 local D=require("lua.standard.definition")
 local R=require("lua.standard.rulebook")
-local O=require("lua.standard.obligation")
+local O=require("lua.standard.obligation.commitment")
 local C=require("lua.standard.content")
 local S=require("lua.strata")
 local player,target=a.ref(1),a.ref(2)

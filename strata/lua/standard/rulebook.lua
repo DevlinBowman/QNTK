@@ -2,7 +2,7 @@
 local sequence=require("lua.sequence")
 local D=require("lua.standard.definition")
 local a=require("lua.author")
-local permissions=require("lua.standard.permission")
+local permissions=require("lua.standard.rulebook.permission")
 local selection=require("lua.standard.selection")
 local Symbols=require("lua.standard.symbols")
 local decision=require("lua.standard.rulebook.decision")
@@ -16,9 +16,9 @@ local function transform(name,change)
     end
     return boundary.forward("R."..name,apply,change)
 end
-local R={publish=transform("publish",require("lua.standard.rulebook.publish")),resolution=require("lua.standard.resolution"),
+local R={publish=transform("publish",require("lua.standard.rulebook.publish")),resolution=require("lua.standard.resolution.decision"),
     permission=permissions.declare,extend=transform("extend",permissions.extend),explain=permissions.explain,
-    selector=selection.selector,choose=selection.choose,redirect=transform("redirect",require("lua.standard.redirect"))}
+    selector=selection.selector,choose=selection.choose,redirect=transform("redirect",require("lua.standard.rulebook.redirect"))}
 
 local function arguments(params)
     local args={}
@@ -95,7 +95,7 @@ function R.action(name,spec)
     })
     for _,step in ipairs(sequence(assert(spec.apply),"action steps")) do body[#body+1]=step end
     local action=D.proposal(name,params,checks,body,spec.result,spec.value)
-    action.requirements=require("lua.standard.semantics").requirements(requirements)
+    action.requirements=require("lua.standard.authoring.vocabulary.requirements").requirements(requirements)
     action=D.asAction(action,public)
     definitions[#definitions+1]=action
     return {definitions=definitions,invoke=D.invoker(action),allowed=D.invoker(allowed),

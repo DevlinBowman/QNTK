@@ -3,7 +3,7 @@
 local a=require("lua.author")
 local result=require("lua.standard.match.result")
 local sequence=require("lua.sequence")
-local quantity=require("lua.standard.quantity")
+local quantity=require("lua.standard.state.quantity")
 local M={}
 
 local function policy(name,spec,kind,qualifies,decide)

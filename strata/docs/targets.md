@@ -124,7 +124,7 @@ The command uses the actor as payer, source and default supplier. A cost can sel
 
 ### Prices that depend on the selected target
 
-Pass an integer field to a resource cost, for example `costs={Ticket(1), Fee(price)}`. The [mixed-price test](../tests/features/target_price.lua) uses this form. The target plan requires one explicit entity target, filters candidates by the complete bill and checks the price again at submission. Setting `defer=true` conflicts with that requirement. A [pricing policy](../lua/standard/payment/pricing.lua) uses the same path when no concrete target has been supplied.
+Pass an integer field to a resource cost, for example `costs={Ticket(1), Fee(price)}`. The [mixed-price test](../tests/features/target_price.lua) uses this form. The target plan requires one explicit entity target, filters candidates by the complete bill and checks the price again at submission. Setting `defer=true` conflicts with that requirement. A [pricing policy](../lua/standard/payment/pricing/bill.lua) uses the same path when no concrete target has been supplied.
 
 The linked input has `priced=true` when its selection determines the bill. A payment product has `payment=true`, which `Targets.candidate` also carries into the published choice data. Consumers can inspect these properties without scanning the costs or counting leading payment slots.
 

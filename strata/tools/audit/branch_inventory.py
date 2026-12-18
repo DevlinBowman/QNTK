@@ -72,6 +72,10 @@ def check_witnesses(rows, current):
 # Removed decisions have no current coordinates. Keep the frozen baseline
 # intact while checking for reintroduction in the relocated implementation.
 REMOVED_PATHS = {
+    "lua/standard/permission.lua": "lua/standard/rulebook/permission.lua",
+    "lua/standard/reactions.lua": "lua/standard/timing/reactions/dispatch.lua",
+    "lua/standard/payment/periods.lua": "lua/standard/payment/consent/periods.lua",
+    "lua/standard/timing/admission.lua": "lua/standard/timing/execution/admission.lua",
     "lua/standard/measurement.lua": "lua/standard/outcomes/compilation/adapters.lua",
     "lua/standard/outcome_adapters.lua": "lua/standard/outcomes/compilation/adapters.lua",
 }

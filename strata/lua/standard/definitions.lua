@@ -4,7 +4,7 @@ local S=require("lua.standard.symbols")
 local D=require("lua.standard.definition")
 local R=require("lua.standard.rulebook")
 local membership=require("lua.standard.membership.define")
-local participants=require("lua.standard.participants")
+local participants=require("lua.standard.participants.roster")
 local a=require("lua.author")
 local Group={}
 

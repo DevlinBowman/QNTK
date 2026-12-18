@@ -37,10 +37,10 @@ function C.describe(book,options)
     local public={}
     published(book,function(row) public[#public+1]=row end)
     if options and options.semantics then
-        require("lua.standard.semantics").describe(book,public)
+        require("lua.standard.authoring.vocabulary.requirements").describe(book,public)
     end
     if options and options.occurrences then
-        require("lua.standard.context").describe(book,public)
+        require("lua.standard.authoring.vocabulary.fact_context").describe(book,public)
         require("lua.standard.consequences").describe(book,public)
     end
     table.sort(public,function(x,y) return x.name<y.name end)
@@ -56,7 +56,7 @@ function C.interface(book)
     return api
 end
 
-C.inputMapper=require("lua.standard.input_mapper")
+C.inputMapper=require("lua.standard.authoring.vocabulary.input_mapper")
 
 function C.measure(call,event,subject)
     return require("lua.standard.outcomes.authoring.expressions").measure(call,event,subject)

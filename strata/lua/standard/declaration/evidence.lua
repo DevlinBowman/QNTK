@@ -69,7 +69,7 @@ function E.outcome(session,actor,work)
         result.declaration=E.inspect(session,actor,"work",work)
     end
     if session:defines("Timing.earning") then
-        result.earning=require("lua.standard.timing.evidence").inspect(session,actor,work)
+        result.earning=require("lua.standard.timing.reactions.evidence").inspect(session,actor,work)
     end
     return result
 end

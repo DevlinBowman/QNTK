@@ -2,10 +2,10 @@
 -- The stage field is the sole live cursor. Its opening and destination snapshots use ordinary events.
 local a=require("lua.author")
 local D=require("lua.standard.definition")
-local Layout=require("lua.standard.time.layout")
-local Continuation=require("lua.standard.time.continuation")
-local Visits=require("lua.standard.time.visits")
-local stages=require("lua.standard.time.stages")
+local Layout=require("lua.standard.time.clock.layout")
+local Continuation=require("lua.standard.time.clock.continuation")
+local Visits=require("lua.standard.time.clock.visits")
+local stages=require("lua.standard.time.clock.stages")
 local Clock={}
 
 local function edge(spec,stage,codes,current,publish,enter)
