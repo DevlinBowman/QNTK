@@ -51,7 +51,7 @@ local function variant(name,spec,method,policy)
     local plan=spec.plan
     if type(plan)=="function" then plan=plan(row.costs) end
     plan:install{
-        owner=payment.owner(row.costs),
+        owner=plan.payment and plan.payment.declaration,
         definitions=spec.definitions,params=spec.params,record=row,route=name,requires=spec.requires,
         context=spec.context,project=spec.project,
         commit=function(slots,intent) return commit(spec,plan,slots,intent,policy) end,

@@ -32,20 +32,6 @@ local function product(scope,cost,item,reader)
     scope:bind(binding,reader)
 end
 
--- A generated payment helper represents exactly one declaration. Added
--- charges and unlinked instruments do not designate a printed application.
-function M.owner(terms)
-    local owner
-    for _,term in ipairs(terms) do
-        local app=term.application
-        if app then
-            assert(S.is(app.owner) and (not owner or owner==app.owner),"conflicting payment owners")
-            owner=app.owner
-        end
-    end
-    return owner
-end
-
 function M.link(scope,terms,types,reader,method)
     local linked={}
     for i,item in ipairs(sequence(terms,"costs")) do

@@ -89,6 +89,20 @@ local function plan(checks,steps,commit,receipt,required)
     return {requires=checks,apply=build(),capture=build}
 end
 
+-- A generated payment helper represents exactly one declaration. Added
+-- charges and unlinked instruments do not designate a printed application.
+local function owner(terms)
+    local owner
+    for _,term in ipairs(terms) do
+        local app=term.application
+        if app then
+            assert(Symbol.is(app.owner) and (not owner or owner==app.owner),"conflicting payment owners")
+            owner=app.owner
+        end
+    end
+    return owner
+end
+
 -- The result fits Rulebook.action directly. A rulebook which splits admission
 -- from commitment must run all requirements before invoking the trusted steps.
 return function(spec)
@@ -126,6 +140,7 @@ return function(spec)
         for _,step in ipairs(sequence(spec.committed(receipt),"payment completion")) do commit[#commit+1]=step end
     end
     local result=plan(checks,steps,commit,receipt,not spec.skipEmpty or required)
+    result.declaration=owner(spec.terms)
     result.periods=periods.terms(spec.terms)
     result.payer,result.source=spec.payer,spec.source
     products.stage(result,choices)

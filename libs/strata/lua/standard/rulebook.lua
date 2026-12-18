@@ -89,12 +89,17 @@ function R.action(name,spec)
     local key=Symbols.name(name,"Action")
     local public=spec.public
     if public==nil and not spec.privateByDefault then public=true end
+    local owner=Symbols.is(name) and name or spec.declaration
+    if spec.declaration then
+        assert(Symbols.is(spec.declaration) and owner==spec.declaration,"conflicting action declaration")
+    end
     local declared=decision.checks(spec.requires)
     local checks,body,allowed,requirements=decision.compile(key,params,args,declared,definitions,{
-        owner=Symbols.is(name) and name or nil,public=public,settle=spec.settle,
+        owner=owner,public=public,settle=spec.settle,
     })
     for _,step in ipairs(sequence(assert(spec.apply),"action steps")) do body[#body+1]=step end
     local action=D.proposal(name,params,checks,body,spec.result,spec.value)
+    action.declaration=owner
     action.requirements=require("lua.standard.authoring.vocabulary.requirements").requirements(requirements)
     action=D.asAction(action,public)
     definitions[#definitions+1]=action

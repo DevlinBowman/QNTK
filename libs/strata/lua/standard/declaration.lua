@@ -46,6 +46,9 @@ local function admission(spec)
             "use declaration callbacks for "..key)
         work[key]=value
     end
+    if type(work.args)=="function" then
+        work.args=sequence(work.args(context),"declaration work arguments")
+    end
     work.represented=function(item)
         return {a.emit("Declaration.pushed",context.commitment,item)}
     end
@@ -117,7 +120,8 @@ end
 function M.route(name,spec)
     local args={}
     for _,key in ipairs(D.parameters(spec.params)) do args[#args+1]=a.arg(key) end
-    local action=R.action(name,{params=spec.params,public=false,requires=spec.requires,apply=spec.apply})
+    local action=R.action(name,{params=spec.params,public=false,requires=spec.requires,
+        apply=spec.apply,declaration=spec.declaration})
     local command=D.command(name..".play",spec.params or "",{a.invoke(name,unpack(args))})
     action.definitions[#action.definitions+1]=command
     return action
@@ -135,7 +139,8 @@ function M.define(name,spec)
         assert(requestTerms[key] or terms[key],"unknown declaration term "..tostring(key))
         if terms[key] then request[key]=value end
     end
-    local route=M.route(name,{params=spec.params,requires=checks,apply=M.commit(request)})
+    local route=M.route(name,{params=spec.params,requires=checks,apply=M.commit(request),
+        declaration=spec.payment and spec.payment.declaration})
     route.records={Declaration={[name]={procedure=spec.work.proc,timing=spec.timing,
         command=name..".play",allowed=name..".allowed"}}}
     return D.compose(route,E.library(),T.library({[spec.timing]=profile}))

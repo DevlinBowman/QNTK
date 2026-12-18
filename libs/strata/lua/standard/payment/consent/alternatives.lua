@@ -40,7 +40,6 @@ local function branches(name,spec)
         plan.result,plan.value="event",a.var(result)
         plans[index]=R.action(op,plan)
         local action=plans[index]
-        action.operation.declaration=require("lua.standard.payment.costs.bindings").owner(terms.terms or terms)
         options[index]={allowed=action.allowed(unpackValues(args)),pay=action.invoke(unpackValues(args)),periods=plan.periods}
     end
     assert(#options>0,"empty payment alternatives")

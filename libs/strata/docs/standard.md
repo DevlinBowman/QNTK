@@ -680,6 +680,8 @@ For a trusted explanation, call `S.Declaration.outcome(session, actor, work)`. T
 
 Read `S.Declaration.inspect(session, actor, "work", work)` or look up the same commitment by `"payment"` or `"request"`. Queries use the indexed links `Declaration.by.work`, `Declaration.by.payment` and `Declaration.by.request`. Zero is an absent link. Inspection follows these same queries, including amendments and refusals. The report includes the commitment’s `packet` and omits absent payment and work identities. Use `declaration.request` for request lookup. A command can execute multiple requests, so its invocation handle cannot identify an individual request. Only the exact push links work to its commitment. Other members of the packet and copies cannot claim a payment by proximity.
 
+A linked payment plan carries its declaration into the generated action and its admission queries. Terms with different owners cannot share a plan. For queued work, `work.args` accepts an argument list or a builder receiving the declaration context. The [compound example](../tests/features/payment/costs/contract_compound.lua) uses `context.payment` to find the one settled debit and pass its amount to both the original and copied work. The modifier and charge run once.
+
 [Discard in two roles](../tests/features/payment/costs/contract_discard_roles.lua) uses one operation to pay for a declaration and again during resolution. The checked cost groups the debit with its payment line. Read each return value from its own completion. Only the line’s `debit` identifies the result that satisfied the obligation.
 
 | Status | Meaning |
