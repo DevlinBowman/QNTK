@@ -19,7 +19,7 @@ The first pass removed 124 lines from chess. The SDK grew shared code and tests 
 
 ## Input and identity pass
 
-The application now uses [one selection model](../forma/forma/standard/input/selection/model.lua) for mouse, keyboard, gamepad and touch. It keeps the rules for board keys, initial focus and the promotion overlay. The new input conveniences add game code compared with the first pass. The benchmark also checks whether the different physical paths produce identical saved state, whether an old row can be replayed after undo and whether held gestures survive cancellation. Run the counter below for current totals.
+The application now uses [one selection model](../libs/forma/forma/standard/input/selection/model.lua) for mouse, keyboard, gamepad and touch. It keeps the rules for board keys, initial focus and the promotion overlay. The new input conveniences add game code compared with the first pass. The benchmark also checks whether the different physical paths produce identical saved state, whether an old row can be replayed after undo and whether held gestures survive cancellation. Run the counter below for current totals.
 
 ## Promotion as a composition test
 
@@ -60,4 +60,4 @@ python3 -B tools/chess_benchmark.py --test
 
 The [benchmark](../tools/chess_benchmark.py) prints current counts and copies the example's Lua files and assets into a temporary directory outside the checkout. It runs the selected SDK launcher against that game. Omit `--test` to count only. The automated checks use a headless graphics fixture.
 
-Require the same legal move counts, special moves, inspection, turn display, promotion, replay, save conflict recovery, resume and input behavior. [A second rulebook](../tests/integration/framework.lua) checks pending choices, isolated matches, empty or incompatible saves and stale input independently of chess.
+Require the same legal move counts, special moves, inspection, turn display, promotion, replay, save conflict recovery, resume and input behavior. [A second rulebook](../qntk/tests/matches.lua) checks pending choices, isolated matches, empty or incompatible saves and stale input independently of chess.

@@ -69,7 +69,7 @@ match:close()
 | Game field | Contract |
 | --- | --- |
 | `rules(initial)` | Build a fresh Strata rulebook. The optional initial value comes from the host. Restart calls the factory with the default position. |
-| `surface` | A [Strata player surface](../strata/docs/players.md) or a function of the current session that returns one. A factory binds fresh closures after restore or undo. |
+| `surface` | A [Strata player surface](../libs/strata/docs/players.md) or a function of the current session that returns one. A factory binds fresh closures after restore or undo. |
 | `players` | Number of local humans. Defaults to one. |
 | `seat(session)` | Choose the active participant, including during prompts. Defaults to seat one. |
 | `result(view, routes, request, answers)` | Optional adjudication. Return a truthy result to finish play. |
@@ -109,15 +109,15 @@ The [chess example](../examples/chess/game.lua) ships the [v1 reader](../example
 
 Memoria holds the record lock during conversion. Keep callbacks free of external side effects and avoid writes to the same record. QNTK restores the staged checkpoint against the current rules and builds the first participant decision before Memoria publishes it. Success advances the generation once. Subsequent opens follow normal resume. The previous generation remains in the alternate slot until another save uses it.
 
-Unknown formats return `nil, "format", detail`. A failed read, conversion or preparation leaves the selected generation in place. A lost publication acknowledgement returns `uncertain`. Reopen to discover which generation survived. Only a missing record starts fresh. See the [suspended choice test](../tests/integration/migrations.lua) and [chess upgrade test](../examples/chess/tests/migration.lua).
+Unknown formats return `nil, "format", detail`. A failed read, conversion or preparation leaves the selected generation in place. A lost publication acknowledgement returns `uncertain`. Reopen to discover which generation survived. Only a missing record starts fresh. See the [suspended choice test](../qntk/tests/migrations.lua) and [chess upgrade test](../examples/chess/tests/migration.lua).
 
 ### Decisions and controls
 
 Read `decision`, `revision`, `view`, `seat`, `routes`, `request`, `answers`, `result` and `canUndo` from the match. Pass an original current route or answer to `:preview(row)` for a projected view or `:play(row)` to act. Use `:undo()` and `:restart()` for explicit replacement. Mutations return true on success or `nil, reason` on refusal. Read the current rows again after a change or rollback.
 
-Use `match:controls()` for a local screen. It exposes [Porta’s restricted participant contract](../porta/README.md#bind-a-restricted-participant) and adds match controls, seat and result. The host coordinates checkpointing for every submission. The trusted host retains `match.session`, `match.host` and `match:close()`. Bypassing the match to mutate these handles bypasses its checkpoint and turn policy. For a row with `more`, call `:choices(row)` and use the returned `routes` within this decision. An expandable row is also submittable when marked `direct`. Use the standalone APIs for custom lifecycles, network clients or bots.
+Use `match:controls()` for a local screen. It exposes [Porta’s restricted participant contract](../libs/porta/README.md#bind-a-restricted-participant) and adds match controls, seat and result. The host coordinates checkpointing for every submission. The trusted host retains `match.session`, `match.host` and `match:close()`. Bypassing the match to mutate these handles bypasses its checkpoint and turn policy. For a row with `more`, call `:choices(row)` and use the returned `routes` within this decision. An expandable row is also submittable when marked `direct`. Use the standalone APIs for custom lifecycles, network clients or bots.
 
-Iterate `for first, methods in controls:actions() do` to preserve Porta’s grouped alternatives. During a prompt the iterator covers answers and `controls.routes` still exposes simultaneous commands. A large numeric prompt supplies `controls.range.min` and `controls.range.max`. Capture `local decision = controls.decision` when displaying it. Call `controls:previewAnswer(value, decision)` to inspect a value and `controls:answer(value, decision)` to submit it. Passing the marker protects delayed callbacks across undo or replacement. Omitting it addresses the current prompt. Both preview methods return the projected view, nil and the full preview on success. See the [auction test](../tests/integration/range.lua).
+Iterate `for first, methods in controls:actions() do` to preserve Porta’s grouped alternatives. During a prompt the iterator covers answers and `controls.routes` still exposes simultaneous commands. A large numeric prompt supplies `controls.range.min` and `controls.range.max`. Capture `local decision = controls.decision` when displaying it. Call `controls:previewAnswer(value, decision)` to inspect a value and `controls:answer(value, decision)` to submit it. Passing the marker protects delayed callbacks across undo or replacement. Omitting it addresses the current prompt. Both preview methods return the projected view, nil and the full preview on success. See the [auction test](../qntk/tests/decisions.lua).
 
 ### Inspecting accepted results
 
@@ -133,11 +133,11 @@ local deliveries = Q.View.facts("deliveries","Delivered",function(entry,actor,se
 end):withReceipts()
 ```
 
-In the [courier example](../tests/integration/framework.lua) the game makes depot labels public. Dispatch opens a prompt at revision 1, so `receipt.evidence.deliveries` is empty. Answering produces a delivery at revision 2. Its `started` field follows Strata's recorded calls back to revision 1. Expose that earlier context only when the viewer may know it.
+In the [courier example](../qntk/tests/matches.lua) the game makes depot labels public. Dispatch opens a prompt at revision 1, so `receipt.evidence.deliveries` is empty. Answering produces a delivery at revision 2. Its `started` field follows Strata's recorded calls back to revision 1. Expose that earlier context only when the viewer may know it.
 
 - Return a table of permitted fields or `nil` to omit an occurrence. A fourth argument to `Q.View.facts` can translate fields in place with `function(row,ref) row.item = ref(row.item) end`. Use the viewer translator for private identifiers. An existing [route history](../tests/integration/transfer.lua) can call `:withReceipts()` directly and reuse its declared reference mapping.
 - Opting in reserves `row.evidence`. It carries the producing revision and an opaque viewer-scoped occurrence reference. Two equal results remain distinct. Each receipt includes detached rows from the submitting participant's presented history for that revision, even across a seat change. A removed field stays absent. An empty list means zero visible rows.
-- A revision groups work produced during one accepted input. It cannot identify a particular nested call or all future consequences. Opt in with `:withReceipts{causes=allow}` and call `controls:consequences(occurrence)` from the current participant’s screen for [authorized links across revisions](../strata/docs/players.md#follow-a-published-cause). Undo can reuse a revision. Reopening rebuilds history with fresh references. Keep receipt snapshots separate from live permissions.
+- A revision groups work produced during one accepted input. It cannot identify a particular nested call or all future consequences. Opt in with `:withReceipts{causes=allow}` and call `controls:consequences(occurrence)` from the current participant’s screen for [authorized links across revisions](../libs/strata/docs/players.md#follow-a-published-cause). Undo can reuse a revision. Reopening rebuilds history with fresh references. Keep receipt snapshots separate from live permissions.
 
 ### qntk.run(app) and qntk.screen(layout)
 

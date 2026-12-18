@@ -71,7 +71,7 @@ The desired edit policy depends on the owner. Paint may change immediately, a bo
 
 ## First working path
 
-The [chess profile](../examples/chess/ui/motion/profile.lua) attaches a composed rebound through [pickup](../examples/chess/ui/pickup.lua). Previously a new recipe could be previewed, but the mounted square continued to return its original attachment. The [Forma visit](../forma/docs/using-components.md#attaching-drag-behavior) can now publish a replacement just for that visit. The [motion owner](../forma/docs/prefabs.md#compose-motion) describes its adjustable numeric fields.
+The [chess profile](../examples/chess/ui/motion/profile.lua) attaches a composed rebound through [pickup](../examples/chess/ui/pickup.lua). Previously a new recipe could be previewed, but the mounted square continued to return its original attachment. The [Forma visit](../libs/forma/docs/using-components.md#attaching-drag-behavior) can now publish a replacement just for that visit. The [motion owner](../libs/forma/docs/prefabs.md#compose-motion) describes its adjustable numeric fields.
 
 A trusted development host can use the following after drawing a screen. Coordinates are local to the Forma root. The example chooses chess's named attachment. A frontend should obtain names from discovery and keep a single editor open for the selected visit until reset or dismissal.
 

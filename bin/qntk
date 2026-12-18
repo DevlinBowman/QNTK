@@ -5,7 +5,7 @@ set -eu
 # Resolve links in a user's bin directory before looking for SDK siblings.
 launcher=$(realpath "$0")
 root=$(CDPATH= cd "$(dirname "$launcher")/.." && pwd)
-build="${QNTK_BUILD_DIR:-$root/strata/build}"
+build="${QNTK_BUILD_DIR:-$root/libs/strata/build}"
 case "$build" in /*) ;; *) build="$root/$build" ;; esac
 case "$(uname -s)" in
     Darwin) library="$build/libstrata.dylib" ;;
@@ -14,7 +14,7 @@ case "$(uname -s)" in
 esac
 
 build_engine() {
-    cmake -S "$root/strata" -B "$build"
+    cmake -S "$root/libs/strata" -B "$build"
     cmake --build "$build" --target strata --parallel 3
 }
 
@@ -60,7 +60,7 @@ if [ ! -f "$entry" ]; then
 fi
 [ -f "$library" ] || build_engine
 export QNTK_STRATA="$library"
-export LUA_PATH="$root/?.lua;./?.lua;./?/init.lua;;"
+export LUA_PATH="$root/qntk/?.lua;$root/?.lua;./?.lua;./?/init.lua;;"
 if [ "$1" = test ]; then exec luajit "$entry"; fi
 if [ "$1" = dev ]; then
     export SDL_MOUSE_FOCUS_CLICKTHROUGH=1

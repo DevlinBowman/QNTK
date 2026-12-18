@@ -12,7 +12,7 @@ Use [current direction](current/README.md) to find the active priorities, accept
 
 **A developer can name a whole behavior, use it as a part of another behavior and still address each part independently.** A concept matters as soon as the author gives it meaning, even if it appears once or shares its entire implementation with another concept.
 
-Apply [Strata’s design principles](strata/engineering/goal/implementation-guide.md) across QNTK. Preserve the relationships between the declaration, each use, the player's choice and what the rules actually did. The developer should be able to change one part without rebuilding the connections around it. Use the [composition review](docs/architecture.md#review-a-composition) for changes at any layer.
+Apply [Strata’s design principles](libs/strata/engineering/goal/implementation-guide.md) across QNTK. Preserve the relationships between the declaration, each use, the player's choice and what the rules actually did. The developer should be able to change one part without rebuilding the connections around it. Use the [composition review](docs/architecture.md#review-a-composition) for changes at any layer.
 
 ## Identity is a framework contract
 
@@ -21,6 +21,8 @@ A thing declared once retains its meaning through selection, preview, input, exe
 The [identity and consistency contract](docs/identity.md) defines the guarantees and the tests that must accompany changes. [Input bindings](docs/input.md) apply them across devices.
 
 ## Dependency direction
+
+The [QNTK package](qntk/README.md) sits beside [the standalone libraries](libs/). Keep cross-library coordination in QNTK and each capability inside the library that owns it.
 
 Applications may use QNTK or any library directly. QNTK depends on the libraries through their public contracts. A library must remain usable without QNTK or its siblings. Optional adapters load only the dependencies they connect.
 

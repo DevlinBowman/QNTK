@@ -117,7 +117,7 @@ The public definition should lead directly to the policy and delegated work. Pro
 
 Use a short positional call when its meaning is obvious, as in `Cost.Aura(14)`. Give independent decisions names, as in `timing`, `costs` and `chain`. Write ordered collections when order matters. A developer should be able to tell what an omitted field means without reading a handler.
 
-For the exact source paths and the expected inspection tree, see [Giant Scorpion in the Strata implementation guide](../strata/engineering/goal/implementation-guide.md#3-giant-scorpion-is-the-reference-case).
+For the exact source paths and the expected inspection tree, see [Giant Scorpion in the Strata implementation guide](../libs/strata/engineering/goal/implementation-guide.md#3-giant-scorpion-is-the-reference-case).
 
 ## 4. Work at the right level
 

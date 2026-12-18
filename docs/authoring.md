@@ -8,7 +8,7 @@ Try rule edits with a fresh test match. Strata checks the compiled rulebook when
 
 ## Use Strata on its own
 
-Load `local S = require("lua.standard")` with Strata on the Lua path. The QNTK names below refer directly to `S.Action`, `S.Concept`, `S.Parameter`, `S.Options`, `S.Space.matchGrid`, `S.Space.offset` and `S.Space.offsets`. The [chess rules](../examples/chess/chess.lua) and [Damage and Shield example](../strata/tests/features/intervention/proposals/contract_damage_shield.lua) use Strata directly.
+Load `local S = require("lua.standard")` with Strata on the Lua path. The QNTK names below refer directly to `S.Action`, `S.Concept`, `S.Parameter`, `S.Options`, `S.Space.matchGrid`, `S.Space.offset` and `S.Space.offsets`. The [chess rules](../examples/chess/chess.lua) and [Damage and Shield example](../libs/strata/tests/features/intervention/proposals/contract_damage_shield.lua) use Strata directly.
 
 A failed `:compose` undoes the whole ordered group in its catalog, including earlier uses in that call. Correct the cause and retry with the same scope. Builders own any changes they make to external tables or other application state.
 
@@ -24,7 +24,7 @@ local jumps = Q.Offsets "Jumps" {{-2, 1}, {1, 2}, {2, -1}}
 assert(jumps.offsets[1][1] == -2)
 ```
 
-Pass `jumps.offsets` directly to a [Strata pattern catalog](../strata/docs/targets.md). The rule using the offsets chooses its coordinate frame. In chess, `Move.Advance {offset={0,2}}` gives the displacement in one value. The pawn's `relative = true` rotates each pair for Black. The optional `direction=Chess.forward, distance=2` spelling resolves to the same pair. Supply only one form. The [offset test](../tests/integration/offsets.lua) uses one asymmetric pattern in both frames.
+Pass `jumps.offsets` directly to a [Strata pattern catalog](../libs/strata/docs/targets.md). The rule using the offsets chooses its coordinate frame. In chess, `Move.Advance {offset={0,2}}` gives the displacement in one value. The pawn's `relative = true` rotates each pair for Black. The optional `direction=Chess.forward, distance=2` spelling resolves to the same pair. Supply only one form. The [offset test](../tests/integration/offsets.lua) uses one asymmetric pattern in both frames.
 
 A chess `Move.Advance {offset={-1,3}}` lands on an empty square one file left and three ranks forward in its coordinate frame. Either sign is allowed on either axis. A stationary displacement or one outside the board fails during assembly. `through=Chess.Empty` checks every intervening grid point on the segment. For example, `{2,2}` checks `{1,1}`. A displacement without an intermediate square cannot take that condition. Granting en passant still requires the forward double step.
 
@@ -153,7 +153,7 @@ for _, issue in ipairs(issues) do
 end
 ```
 
-For two identical Carry uses, `Concept.Delivery.steps.2.amount (Action.Carry) [lower] unconsumed application argument` points to the second authored use even when its program runs first. Use the structured fields to navigate. The [diagnostic test](../tests/integration/diagnostics.lua) shows how to compare a report with an occurrence after fixing the rule. See [Strata verification](../strata/docs/lua.md#check-a-rulebook-or-ability-package) for the report contract.
+For two identical Carry uses, `Concept.Delivery.steps.2.amount (Action.Carry) [lower] unconsumed application argument` points to the second authored use even when its program runs first. Use the structured fields to navigate. The [diagnostic test](../tests/integration/diagnostics.lua) shows how to compare a report with an occurrence after fixing the rule. See [Strata verification](../libs/strata/docs/lua.md#check-a-rulebook-or-ability-package) for the report contract.
 
 ## Bind a named input to an instruction
 
@@ -174,7 +174,7 @@ end
 
 `derive("requires")` resolves this use's actual declaration and calls its builder with the composition context. To adapt a declaration to a different role, pass a function that receives the declaration and returns a Strata expression or step. For a list, use `derive("requires."..i, adapt)` for each position. The enclosing assembler gets the same function. Chess [binds the capture pattern](../examples/chess/rules/alternatives.lua) when it builds the common attack test.
 
-Keep the returned instruction in the result. Wrapping it in a larger expression is supported. Reading the field, mutating a derived guard, dropping a returned part or substituting another site's guard can fail during composition or book compilation. A complete check requires publishing the assembled programs with their graph. See [repeated restrictions](../tests/integration/restrictions.lua) and [Strata's contract](../strata/docs/symbols.md#bind-named-declaration-inputs).
+Keep the returned instruction in the result. Wrapping it in a larger expression is supported. Reading the field, mutating a derived guard, dropping a returned part or substituting another site's guard can fail during composition or book compilation. A complete check requires publishing the assembled programs with their graph. See [repeated restrictions](../tests/integration/restrictions.lua) and [Strata's contract](../libs/strata/docs/symbols.md#bind-named-declaration-inputs).
 
 A link establishes which instruction came from the field. The game still owns the semantics of the chosen instruction and the branches where it runs. Test both allowed and refused cases.
 

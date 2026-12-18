@@ -1,7 +1,7 @@
 -- Check a pending choice across storage, fresh player bindings and UI remount.
 -- The Courier rulebook owns delivery and the application owns the lifecycle.
 local library = assert(arg[1], "pass the path to the Strata shared library")
-package.path = "./strata/?.lua;./strata/?/init.lua;./porta/?.lua;./forma/?.lua;./memoria/?.lua;" .. package.path
+package.path = "./libs/strata/?.lua;./libs/strata/?/init.lua;./libs/porta/?.lua;./libs/forma/?.lua;./libs/memoria/?.lua;" .. package.path
 local Strata = require("lua.strata")
 local Courier = require("examples.courier.game")
 local Porta = require("porta")

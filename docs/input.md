@@ -2,7 +2,7 @@
 
 [Identity guarantees](identity.md) · [Quickstart](quickstart.md) · [Chess controls](../examples/chess/README.md)
 
-The standard LÖVE adapter routes physical input through [one profile](../forma/forma/standard/input/actions/profile.lua), Forma action regions and [one gesture handler](../forma/forma/standard/input/actions/gesture.lua). Navigation, inspection and gameplay remain separate. A device may point at a piece that cannot move.
+The standard LÖVE adapter routes physical input through [one profile](../libs/forma/forma/standard/input/actions/profile.lua), Forma action regions and [one gesture handler](../libs/forma/forma/standard/input/actions/gesture.lua). Navigation, inspection and gameplay remain separate. A device may point at a piece that cannot move.
 
 | Intent | Keyboard | Gamepad | Pointer |
 | --- | --- | --- | --- |
@@ -13,7 +13,7 @@ The standard LÖVE adapter routes physical input through [one profile](../forma/
 
 The first directional input establishes focus at the game's home region when nothing is focused. Pressing accept there can also start a selection. A gold outline shows navigation focus by default. Supply `indicator={draw=function(region) ... end}` on the input profile to paint it using the same focused region. The same control that began a held action must release it. Movement repeats after a delay. Button activation never repeats.
 
-Forma exposes this behavior independently through `F.screen(layout, profile, publication)` and `F.bindEvents(love, currentScreen)`. The optional publication callback returns an identity that changes when held input must expire. QNTK supplies the active decision when binding match controls. See the [standalone picker](../forma/tests/standard/actions.lua).
+Forma exposes this behavior independently through `F.screen(layout, profile, publication)` and `F.bindEvents(love, currentScreen)`. The optional publication callback returns an identity that changes when held input must expire. QNTK supplies the active decision when binding match controls. See the [standalone picker](../libs/forma/tests/standard/actions.lua).
 
 ## Customize mappings
 
@@ -53,7 +53,7 @@ Each Forma action region publishes one stable key. Use the same key whether reac
 
 The adapter carries the current scoped controls as `layout.match`. For direct `qntk.screen(layout, profile)` calls, supply that field yourself. A decision or modal change retires captured input and requires a new presentation before more actions. The immediate `screen:press(x,y)` convenience sends a complete click. LÖVE dispatches real presses and releases separately.
 
-For pointer feedback, attach a [Forma drag recipe](../forma/docs/using-components.md#attaching-drag-behavior)
+For pointer feedback, attach a [Forma drag recipe](../libs/forma/docs/using-components.md#attaching-drag-behavior)
 to the source. Forma admits that presentation after `input:grab` succeeds for
 a mouse or touch gesture. A [chess pickup](../examples/chess/ui/pickup.lua)
 uses the resulting pose for rendering. The original pointer coordinates

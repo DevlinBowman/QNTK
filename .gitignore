@@ -55,7 +55,7 @@ compile_commands.json
 *.initialized
 
 # Generated Strata publications
-/strata/docs/Strata-API.html
-/strata/docs/Strata-API.pdf
-/strata/docs/Strata-Handbook.pdf
-/strata/output/
+/libs/strata/docs/Strata-API.html
+/libs/strata/docs/Strata-API.pdf
+/libs/strata/docs/Strata-Handbook.pdf
+/libs/strata/output/

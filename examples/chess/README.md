@@ -27,7 +27,7 @@ Board and piece art by [GCHOC / bz.gamedev](https://bzgamedev.itch.io), released
 
 [Public Pixel](assets/fonts/PublicPixel.otf) v1.24 by [GGBotNet](https://ggbot.net) is the typeface for the board and controls. Its [CC0 license](assets/fonts/License.txt) is included with the font.
 
-[Forma’s pixel grid](../../forma/docs/pixel-arena.md) centers the sprites at whole physical scales. The board fills the same 64 controls at every window size. [Text](ui/text.lua) uses Forma’s typography projector to rasterize Public Pixel at the current display scale and snap each line to the physical grid.
+[Forma’s pixel grid](../../libs/forma/docs/pixel-arena.md) centers the sprites at whole physical scales. The board fills the same 64 controls at every window size. [Text](ui/text.lua) uses Forma’s typography projector to rasterize Public Pixel at the current display scale and snap each line to the physical grid.
 
 ## Read the board
 
@@ -38,11 +38,11 @@ The turn banner changes color with the player. It shows the active side even whi
 - Select a piece to see its **silhouette** on every legal destination. A small silhouette in the corner keeps a capture target visible.
 - The sidebar switches control movement outlines, danger colors and **Animations**. Pause or resume the current pose without changing the selection, turn or saved position.
 
-Select **Pixel grid** to cycle held pieces through **Native**, **Fine** and **Screen**. At the default 4× sprite scale, movement and rotation resolve in blocks of 4, 2 or 1 display pixels respectively. Native is the initial setting. All three keep the original colors, a one-artwork-pixel outline, and full pointer precision for drops. The [pickup attachment](ui/pickup.lua) uses [Forma prefabs](../../forma/docs/prefabs.md). Tune lift, swing, bob, fall timing and landing in the [motion profile](ui/motion/profile.lua). In `fall = motion.fall { duration=.24, speed=2, ease=motion.ease.quadIn }`, change `speed` to 3 for an 80 ms descent or 1 for 240 ms. Set `ease=motion.ease.linear` for constant speed. The separate `impact` recipe controls compression and recovery. The [return path](ui/motion/rebound.lua) uses the captured square and sprite footprint independently of the pointer's drop target.
+Select **Pixel grid** to cycle held pieces through **Native**, **Fine** and **Screen**. At the default 4× sprite scale, movement and rotation resolve in blocks of 4, 2 or 1 display pixels respectively. Native is the initial setting. All three keep the original colors, a one-artwork-pixel outline, and full pointer precision for drops. The [pickup attachment](ui/pickup.lua) uses [Forma prefabs](../../libs/forma/docs/prefabs.md). Tune lift, swing, bob, fall timing and landing in the [motion profile](ui/motion/profile.lua). In `fall = motion.fall { duration=.24, speed=2, ease=motion.ease.quadIn }`, change `speed` to 3 for an 80 ms descent or 1 for 240 ms. Set `ease=motion.ease.linear` for constant speed. The separate `impact` recipe controls compression and recovery. The [return path](ui/motion/rebound.lua) uses the captured square and sprite footprint independently of the pointer's drop target.
 
 Try **e2–e4**, then **d7–d5**. Both pawns are attacked. Select the pawn on **e4** and hover over **d5**. The preview shows the black queen on **d8** attacking the pawn after the capture. Press Escape to cancel, or click **d5** to play it. Hover over a promotion choice to preview that specific piece.
 
-[Forma selection](../../forma/forma/standard/input/selection/model.lua) indexes legal routes once per decision. [The guide](ui/guide.lua) combines those choices with attacks. [The surface](surface.lua) uses Strata’s existing `Attacks` and `InCheck` queries for the current position and Porta's move previews. Hovering runs the move on a temporary branch. Only submitting the move writes a Memoria checkpoint.
+[Forma selection](../../libs/forma/forma/standard/input/selection/model.lua) indexes legal routes once per decision. [The guide](ui/guide.lua) combines those choices with attacks. [The surface](surface.lua) uses Strata’s existing `Attacks` and `InCheck` queries for the current position and Porta's move previews. Hovering runs the move on a temporary branch. Only submitting the move writes a Memoria checkpoint.
 
 ## Define a piece
 
@@ -70,7 +70,7 @@ Start with [main.lua](main.lua) and [game.lua](game.lua). These declare the appl
 
 1. **Strata** opens [the chess rulebook](rules/game.lua). [Movement](rules/movement.lua) supplies possible destinations. The final king safety guard runs after applying each candidate, so a move exposing the king rolls back.
 2. **Porta** binds a human to each side. [The surface](surface.lua) publishes the board and history, and proposes moves for the active side. Strata checks them before the client receives its decision. One route contains `from=15` and `to=31`, the [square IDs](rules/board.lua) for e2 and e4.
-3. **Forma** draws 64 [square buttons](ui/board.lua). The [selection model](../../forma/forma/standard/input/selection/model.lua) preserves each original choice. The [input handler](ui/input.lua) selects the destinations for e2. Clicking e4 submits the original route. The interface never calculates pawn movement.
+3. **Forma** draws 64 [square buttons](ui/board.lua). The [selection model](../../libs/forma/forma/standard/input/selection/model.lua) preserves each original choice. The [input handler](ui/input.lua) selects the destinations for e2. Clicking e4 submits the original route. The interface never calculates pawn movement.
 4. **Memoria** saves the accepted Strata session. The match then asks Black's client for its decision. If saving fails, the match switches back to the pre-move fork and reports the failure. On restart the same checkpoint restores the board and move history.
 
 The screen receives scoped controls from QNTK. Its input handler passes the chosen row to `match:preview(route)` on hover and `match:play(route)` on click. Read [the benchmark](../../docs/chess-benchmark.md) to see which responsibilities moved out of the application.

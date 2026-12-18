@@ -4,12 +4,14 @@
 
 [Start a game](docs/quickstart.md) · [Framework intent](INTENT.md) · [Input](docs/input.md) · [Identity](docs/identity.md) · [Chess benchmark](docs/chess-benchmark.md)
 
+The [QNTK framework](qntk/README.md) connects the four standalone libraries under [libs/](libs/). Follow the [public API](qntk/qntk.lua) into match setup, interaction bindings or the desktop adapter.
+
 | Library | Start here | Engineering |
 | --- | --- | --- |
-| [Strata](strata/README.md) | [Write a rule](strata/docs/start.md) or [build a game](strata/docs/handbook/README.md) | [Design and evidence](strata/engineering/README.md) |
-| [Forma](forma/README.md) | [Mount an interface](forma/docs/using-components.md), [use controls](forma/docs/standard-library.md) or [draw a board](forma/docs/pixel-arena.md) | [Design goals](forma/engineering/goal/README.md) · [Evidence](forma/engineering/progress.md) |
-| [Porta](porta/README.md) | [Bind a player](porta/README.md#start-a-session), [host rooms](porta/docs/hosting.md) or [attach a transport](porta/docs/network.md) | [Session design](porta/engineering/goal/README.md) |
-| [Memoria](memoria/README.md) | [Save a record](memoria/README.md#save-and-load), [group related changes](memoria/README.md#save-related-records) or [restore a match](memoria/README.md#save-a-strata-session) | [Storage design](memoria/engineering/goal/README.md) |
+| [Strata](libs/strata/README.md) | [Write a rule](libs/strata/docs/start.md) or [build a game](libs/strata/docs/handbook/README.md) | [Design and evidence](libs/strata/engineering/README.md) |
+| [Forma](libs/forma/README.md) | [Mount an interface](libs/forma/docs/using-components.md), [use controls](libs/forma/docs/standard-library.md) or [draw a board](libs/forma/docs/pixel-arena.md) | [Design goals](libs/forma/engineering/goal/README.md) · [Evidence](libs/forma/engineering/progress.md) |
+| [Porta](libs/porta/README.md) | [Bind a player](libs/porta/README.md#start-a-session), [host rooms](libs/porta/docs/hosting.md) or [attach a transport](libs/porta/docs/network.md) | [Session design](libs/porta/engineering/goal/README.md) |
+| [Memoria](libs/memoria/README.md) | [Save a record](libs/memoria/README.md#save-and-load), [group related changes](libs/memoria/README.md#save-related-records) or [restore a match](libs/memoria/README.md#save-a-strata-session) | [Storage design](libs/memoria/engineering/goal/README.md) |
 
 ## Play chess with all four libraries
 
@@ -21,7 +23,7 @@ Run [two-player chess](examples/chess/README.md) from the QNTK root with LÖVE 1
 
 After [linking the launcher](docs/quickstart.md#use-qntk-from-any-game), run `qntk .` from the game directory or `qntk dev .` for the macOS inspector.
 
-Try e2 to e4. [The game declaration](examples/chess/game.lua) connects chess to the [framework](qntk.lua). Use `./bin/qntk test examples/chess` to exercise it without a window.
+Try e2 to e4. [The game declaration](examples/chess/game.lua) connects chess to the [framework](qntk/qntk.lua). Use `./bin/qntk test examples/chess` to exercise it without a window.
 
 ## Check interoperability
 

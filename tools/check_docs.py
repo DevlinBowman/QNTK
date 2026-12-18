@@ -4,12 +4,11 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-LIBRARIES = ("strata", "forma", "porta", "memoria")
 
 
 def sources():
     yield from ROOT.glob("*.md")
-    for name in (*LIBRARIES, "docs", "current", "examples", "tests/integration"):
+    for name in ("libs", "qntk", "docs", "current", "examples", "tests/integration"):
         for page in (ROOT / name).rglob("*.md"):
             if not any(p.startswith("build") for p in page.relative_to(ROOT).parts[:-1]):
                 yield page

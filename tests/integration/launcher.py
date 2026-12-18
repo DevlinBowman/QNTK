@@ -40,7 +40,8 @@ printf '%s\\n' "$PWD" "$1" "$QNTK_STRATA" "$LUA_PATH"
         assert Path(here) == Path(target) == game
         assert Path(native) == library
         assert (str(ROOT / "developer/launch/?.lua") in paths) == dev
-        assert str(ROOT / "?.lua") in paths.split(";")
+        search = paths.split(";")
+        assert search.index(str(ROOT / "qntk/?.lua")) < search.index(str(ROOT / "?.lua"))
 
     verify(game, ".")
     verify(directory, game.name)

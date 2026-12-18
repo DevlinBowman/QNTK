@@ -1,5 +1,5 @@
 #!/bin/sh
-# Run each library from its own root. Only the integration checks put
+# Run each library from its own root. The QNTK and integration checks put
 # multiple libraries on the same Lua search path.
 set -eu
 cd "$(dirname "$0")/.."
@@ -7,7 +7,7 @@ root="$PWD"
 # Reject accidental dependencies on the SDK or globally installed siblings
 # in standalone suites. Optional adapters add their own paths explicitly.
 standalone_path="./?.lua;./?/init.lua"
-build="${QNTK_BUILD_DIR:-$root/strata/build}"
+build="${QNTK_BUILD_DIR:-$root/libs/strata/build}"
 case "$build" in /*) ;; *) build="$root/$build" ;; esac
 
 require_commands() {
@@ -18,7 +18,7 @@ require_commands() {
 
 build_strata() {
     require_commands cmake luajit
-    cmake -S strata -B "$build" -DBUILD_TESTING=ON
+    cmake -S libs/strata -B "$build" -DBUILD_TESTING=ON
     cmake --build "$build" --parallel 3
     case "$(uname -s)" in
         Darwin) library="$build/libstrata.dylib" ;;
@@ -37,11 +37,11 @@ check_strata() {
 }
 
 check_forma() {
-    (cd forma && export LUA_PATH="$standalone_path" && lua tests/run.lua && luajit tests/run.lua)
+    (cd libs/forma && export LUA_PATH="$standalone_path" && lua tests/run.lua && luajit tests/run.lua)
 }
 
 check_porta() {
-    cd "$root/porta"
+    cd "$root/libs/porta"
     export LUA_PATH="$standalone_path"
     for runtime in lua luajit; do
         for suite in run participants sync hosting/policies hosting/recovery hosting/rooms hosting/projections network/discovery; do
@@ -49,6 +49,15 @@ check_porta() {
         done
     done
 }
+
+check_qntk() (
+    cd qntk
+    export LUA_PATH="$standalone_path"
+    luajit tests/package.lua
+    luajit tests/matches.lua "$library"
+    luajit tests/decisions.lua "$library"
+    luajit tests/migrations.lua "$library"
+)
 
 check_developer() {
     require_commands lua luajit
@@ -59,29 +68,27 @@ check_developer() {
     luajit tests/developer/connection.lua
     (
         cd examples/chess
-        LUA_PATH="$root/developer/launch/?.lua;$root/?.lua;./?.lua;./?/init.lua;;" \
+        LUA_PATH="$root/developer/launch/?.lua;$root/qntk/?.lua;$root/?.lua;./?.lua;./?/init.lua;;" \
             QNTK_STRATA="$library" luajit "$root/tests/developer/launch.lua"
-        LUA_PATH="$root/?.lua;./?.lua;./?/init.lua;;" luajit "$root/tests/developer/chess.lua" "$library"
+        LUA_PATH="$root/qntk/?.lua;$root/?.lua;./?.lua;./?/init.lua;;" luajit "$root/tests/developer/chess.lua" "$library"
     )
 }
 
 check_integration() {
     (
         cd examples/chess
-        LUA_PATH="../../strata/?.lua;../../strata/?/init.lua;./?.lua" luajit tests/standalone.lua "$library"
+        LUA_PATH="../../libs/strata/?.lua;../../libs/strata/?/init.lua;./?.lua" luajit tests/standalone.lua "$library"
     )
     check_developer
     (
-        cd porta
+        cd libs/porta
         luajit tests/strata.lua ../strata "$library"
         luajit tests/forma.lua
         luajit tests/forma_sync.lua
         luajit tests/hosting/forma.lua
     )
     luajit tests/integration/continuation.lua "$library"
-    luajit tests/integration/framework.lua "$library"
-    luajit tests/integration/range.lua "$library"
-    luajit tests/integration/migrations.lua "$library"
+    check_qntk
     luajit tests/integration/outcomes.lua "$library"
     luajit tests/integration/authoring.lua "$library"
     luajit tests/integration/applications.lua "$library"
@@ -104,21 +111,22 @@ check_integration() {
 }
 
 case "${1:-all}" in
+    qntk) build_strata; check_qntk ;;
     strata) build_strata; check_strata ;;
     forma) check_forma ;;
     porta) (check_porta) ;;
-    memoria) LUA_PATH="$standalone_path" memoria/tests/run.sh ;;
+    memoria) LUA_PATH="$standalone_path" libs/memoria/tests/run.sh ;;
     developer) build_strata; check_developer ;;
     docs) python3 -B tools/check_docs.py ;;
-    integration) build_strata; LUA_PATH="$standalone_path" memoria/tests/run.sh ../strata "$library"; check_integration ;;
+    integration) build_strata; LUA_PATH="$standalone_path" libs/memoria/tests/run.sh ../strata "$library"; check_integration ;;
     all)
         build_strata
         check_strata
         check_forma
         (check_porta)
-        LUA_PATH="$standalone_path" memoria/tests/run.sh ../strata "$library"
+        LUA_PATH="$standalone_path" libs/memoria/tests/run.sh ../strata "$library"
         check_integration
         python3 -B tools/check_docs.py
         ;;
-    *) echo "Usage: $0 [strata|forma|porta|memoria|developer|integration|docs|all]" >&2; exit 2 ;;
+    *) echo "Usage: $0 [qntk|strata|forma|porta|memoria|developer|integration|docs|all]" >&2; exit 2 ;;
 esac

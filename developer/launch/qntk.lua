@@ -2,7 +2,7 @@
 -- Reuse the regular application adapter with a development-owned mount.
 local path = debug.getinfo(1,"S").source
 local root = assert(path:match("^@(.-)developer/launch/qntk%.lua$"))
-local Q = assert(loadfile(root.."qntk.lua"))()
+local Q = assert(loadfile(root.."qntk/qntk.lua"))()
 function Q.run(app)
     local install = require("qntk.application.love")
     local tools = require("developer.host.lifecycle")(root.."developer/window")

@@ -9,7 +9,7 @@ Start here when picking up work across libraries. This directory lives in the QN
 3. Pick the first unresolved guarantee in [Work and acceptance](work.md). Check neighboring work and use the smallest failing combination you can demonstrate.
 4. Read [Evidence](evidence.md) before repeating a test or claiming a fix. Record the behavior observed, its scope and the next unproven case.
 
-[Framework intent](../INTENT.md) and the [Strata implementation guide](../strata/engineering/goal/implementation-guide.md) govern design. [Architecture](../docs/architecture.md), [identity](../docs/identity.md) and [authoring](../docs/authoring.md) describe the public boundaries. Keep detailed implementation evidence with the responsible library. Link to it here. If the implementation and the intent disagree, record the gap.
+[Framework intent](../INTENT.md) and the [Strata implementation guide](../libs/strata/engineering/goal/implementation-guide.md) govern design. [Architecture](../docs/architecture.md), [identity](../docs/identity.md) and [authoring](../docs/authoring.md) describe the public boundaries. Keep detailed implementation evidence with the responsible library. Link to it here. If the implementation and the intent disagree, record the gap.
 
 ## Where to resume
 
