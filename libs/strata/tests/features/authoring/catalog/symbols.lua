@@ -2,7 +2,7 @@
 -- distinct native outcomes for two operations with identical physical effects.
 local S=require("lua.standard").Symbols
 local Session=require("lua.strata")
-local courier=require("examples.courier.game")
+local courier=dofile("../../examples/strata/courier/game.lua")
 local a=require("lua.author")
 local command=a.invoke(courier.Deliver,a.ref(3),a.ref(4))
 assert(a.lower({command})[3].name=="Deliver" and command.name==courier.Deliver)

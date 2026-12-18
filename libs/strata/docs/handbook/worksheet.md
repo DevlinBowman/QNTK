@@ -68,7 +68,7 @@ Verification
 
 > A hero may equip one tool from their own pack. Return it to the owner's vault after two round endings. The hero can put it back in their pack early.
 
-This example adapts the [inventory game](../../examples/inventory.lua). Try to identify the two meanings of “return” before reading further.
+This example adapts the [inventory game](../../../../examples/strata/inventory.lua). Try to identify the two meanings of “return” before reading further.
 
 ### Work out the decisions
 

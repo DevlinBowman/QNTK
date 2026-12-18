@@ -83,4 +83,4 @@ Run `luajit first.lua build/libstrata.dylib` on macOS or `luajit first.lua build
 
 The rulebook supplied the bounds. Strata rejected 4, preserved the pending request and accepted 2. The host decided to retry. In an application, the host could refresh the player's view and let them choose again.
 
-**Next** · [Translate your own rule into a command](handbook/rules.md) · [Look up session calls](lua.md) · [Explore optional examples](examples.md)
+**Next** · [Translate your own rule into a command](handbook/rules.md) · [Look up session calls](lua.md) · [Explore optional examples](../../../examples/strata/README.md)

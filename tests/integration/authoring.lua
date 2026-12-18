@@ -3,7 +3,7 @@
 local Q = require("qntk")
 local P = Q.Parameter
 local S = require("lua.standard")
-local courier = require("examples.courier.dispatch")
+local courier = require("examples.strata.courier.dispatch")
 
 local function declarations()
     assert(Q.Action==S.Action and Q.Concept==S.Concept and Q.Parameter==S.Parameter)

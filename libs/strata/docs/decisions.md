@@ -10,7 +10,7 @@ When a rule rejects an input, the Lua host receives a third return value identif
 
 ```lua
 local S = require("lua.strata")
-local s = S.open(arg[1], dofile("examples/rulebook/game.lua"))
+local s = S.open(arg[1], dofile("../../examples/strata/rulebook/game.lua"))
 local value, reason, bounce = s:submit(1, "Step", {3,6})
 assert(value == nil and reason == "Move.check.occupancy")
 assert(bounce.operation == "Move" and bounce.parameter == "to")
@@ -30,7 +30,7 @@ Use [viability and lookup reuse](performance.md) for a boolean mask or repeated 
 
 ```lua
 local S = require("lua.strata")
-local s = S.open(arg[1], dofile("examples/rulebook/game.lua"))
+local s = S.open(arg[1], dofile("../../examples/strata/rulebook/game.lua"))
 local checks = s:probe(1, {
     {command="Step", args={3,6}},
     {command="Step", args={3,7}},

@@ -8,6 +8,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 DOCS = ROOT / "docs"
+EXAMPLES = ROOT.parents[1] / "examples/strata"
 SECTIONS = {
     "Preface": "authors-note",
     "Getting started": "README start concepts",
@@ -19,13 +20,14 @@ SECTIONS = {
     "Reference": "api performance troubleshooting handbook/index",
 }
 PAGES = {
-    DOCS / (name + ".md"): group
+    (EXAMPLES / "README.md" if name == "examples" else DOCS / (name + ".md")): group
     for group, names in SECTIONS.items() for name in names.split()
+    if name != "examples" or EXAMPLES.is_dir()
 }
 
 
 def tag(path, anchor=""):
-    prefix = path.relative_to(DOCS).with_suffix("").as_posix().replace("/", "-")
+    prefix = "examples" if path.parent == EXAMPLES else path.relative_to(DOCS).with_suffix("").as_posix().replace("/", "-")
     return "<" + prefix + ("-" + anchor if anchor else "") + ">"
 
 
@@ -34,6 +36,8 @@ def target(page, url):
     dest = (page.parent / name).resolve() if name else page
     if dest in PAGES:
         return "#link(" + tag(dest, anchor) + ")"
+    if dest.is_relative_to(EXAMPLES) and (not EXAMPLES.is_dir() or dest.is_file()):
+        return "#source(" + json.dumps(dest.relative_to(ROOT.parents[1]).as_posix()) + ")"
     # A historical reference to a sibling sandbox project can be printed as
     # a source path even in a standalone copy of the Strata documentation.
     if not dest.is_relative_to(ROOT) and dest.is_relative_to(ROOT.parent):

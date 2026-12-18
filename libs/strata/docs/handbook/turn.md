@@ -2,7 +2,7 @@
 
 [Handbook](README.md) · [Subject index](index.md)
 
-This chapter builds [game.lua](../../examples/stones/game.lua) and [play.lua](../../examples/stones/play.lua). Run the [included game](README.md#meet-last-stone) first, or type along. To keep your work separate, create a folder named `practice` in the Strata directory. Save the first three Lua blocks in order in `practice/game.lua`.
+This chapter builds [game.lua](../../../../examples/strata/stones/game.lua) and [play.lua](../../../../examples/strata/stones/play.lua). Run the [included game](README.md#meet-last-stone) first, or type along. To keep your work separate, create a folder named `practice` in the Strata directory. Save the first three Lua blocks in order in `practice/game.lua`.
 
 ## Name the things that change
 

@@ -1,6 +1,6 @@
 # Publishing a game API
 
-[Documentation](README.md) · [Native contract](api.md) · [Runnable game](../examples/rulebook/game.lua) · [Expansion](../examples/rulebook/expansion.lua) · [Temporary permission](../examples/rulebook/passage.lua)
+[Documentation](README.md) · [Native contract](api.md) · [Runnable game](../../../examples/strata/rulebook/game.lua) · [Expansion](../../../examples/strata/rulebook/expansion.lua) · [Temporary permission](../../../examples/strata/rulebook/passage.lua)
 
 If you are starting with a rule sheet, the [Authoring Handbook](handbook/README.md) shows how to identify the operations your game needs and [when to share an action](handbook/composition.md#when-to-share-an-action).
 
@@ -17,7 +17,7 @@ local S = require("lua.strata")
 local a = require("lua.author")
 local D = require("lua.standard.definition")
 local C = require("lua.standard.content")
-local game = dofile("examples/rulebook/game.lua")
+local game = dofile("../../examples/strata/rulebook/game.lua")
 game.entities[3].flight = true
 
 local api = C.interface(game)
@@ -81,7 +81,7 @@ Here `unit` is `a.arg("unit")`. This excerpt installs Flight once on a book that
 
 A grant supplies either a pure boolean `where` or an ordered `bindings` expression over [watch registrations](../lua/standard/watch.lua). The rule author filters for the right holder, subject, source and lifetime. The first binding with remaining capacity wins. Zero uses means unlimited. A single action reserves in requirement order and settles only after every check succeeds, before its apply steps. Allocation is greedy. It does not search for a different assignment if a later check fails. The reservation covers one invocation. A suspension in apply commits work so far under the ordinary pause contract.
 
-The [Passage package](../examples/rulebook/passage.lua) grants one use for exactly one friendly blocker. Its trusted part defines eligibility, issuance and expiry. The restricted Crossing Ability can request that grant. The [tests](../tests/features/intervention/permissions/passage.lua) exercise suppression, competing charges, expiry and restoration. A committed EnterSpot.selected begin row carries the exact source query completion and cost list. EnterSpot.use receives that selection as an event. These are trusted journal details.
+The [Passage package](../../../examples/strata/rulebook/passage.lua) grants one use for exactly one friendly blocker. Its trusted part defines eligibility, issuance and expiry. The restricted Crossing Ability can request that grant. The [tests](../tests/features/intervention/permissions/passage.lua) exercise suppression, competing charges, expiry and restoration. A committed EnterSpot.selected begin row carries the exact source query completion and cost list. EnterSpot.use receives that selection as an event. These are trusted journal details.
 
 ## Take an exact receipt forward
 

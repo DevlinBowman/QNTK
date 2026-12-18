@@ -4,12 +4,12 @@ local a=require("lua.author")
 local D=require("lua.standard.definition")
 local R=require("lua.standard.rulebook")
 local C=require("lua.standard.content")
-local passage=require("examples.rulebook.passage")
-local expansion=require("examples.rulebook.expansion")
+local passage=dofile("../../examples/strata/rulebook/passage.lua")
+local expansion=dofile("../../examples/strata/rulebook/expansion.lua")
 local unit=a.arg("unit")
 
 local function fixture(setup)
-    local base=dofile("examples/rulebook/game.lua")
+    local base=dofile("../../examples/strata/rulebook/game.lua")
     base.entities[4].control=1
     if setup then setup(base.entities) end
     local game=passage(base)
@@ -77,7 +77,7 @@ compete(false)
 
 -- Two decisions compete for charges from the same pool. A query must predict the same allocation as execution.
 local function repeated(uses,grants,expected)
-    local game=passage(dofile("examples/rulebook/game.lua"))
+    local game=passage(dofile("../../examples/strata/rulebook/game.lua"))
     game.entities[4].control=1
     local params="unit:ref to:ref"
     local action=R.action("Traverse",{params=params,requires={

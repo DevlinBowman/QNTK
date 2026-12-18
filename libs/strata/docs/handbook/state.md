@@ -37,7 +37,7 @@ The two players also have fixed `opponent` references. These are part of setup. 
 
 When a rule says “choose an enemy,” identify the two questions inside it. What kind of entity can be chosen? Who considers it an enemy? A field like `enemy=true` would give everyone the same answer.
 
-The following block uses the definitions from the [movement example](../../examples/rulebook/game.lua). It assumes the game has a `Player` concept, a boolean `present` field and a `control` field that refers to a player. In this two-player game, every permanent controlled by the other player is an enemy.
+The following block uses the definitions from the [movement example](../../../../examples/strata/rulebook/game.lua). It assumes the game has a `Player` concept, a boolean `present` field and a `control` field that refers to a player. In this two-player game, every permanent controlled by the other player is an enemy.
 
 ```lua
 local a = require("lua.author")

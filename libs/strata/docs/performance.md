@@ -10,7 +10,7 @@ Use `a.has_value(field,value)` when only existence matters. It seeks the first p
 
 Run `luajit tools/audit/presence.lua build/libstrata.dylib` with your library path to [compare existence and enumeration](../tools/audit/presence.lua). It reports median CPU time over seven batches, including Lua calls and clearing the result cache before each query. The 100,000-member case tests existence alone because materializing that list would exceed the 65,536-item limit. This measures one indexed predicate. It excludes setup, writes and gameplay resolution.
 
-For example, a board game can define a `location` field and look up pieces on one spot before applying its own blocking rule. The field, the `Permanent` predicate and the `tiny` flag below belong to the [sample movement rules](../examples/rulebook/game.lua).
+For example, a board game can define a `location` field and look up pieces on one spot before applying its own blocking rule. The field, the `Permanent` predicate and the `tiny` flag below belong to the [sample movement rules](../../../examples/strata/rulebook/game.lua).
 
 ```lua
 local nearby = a.lookup("location", a.arg("to"))

@@ -14,4 +14,4 @@ Start with the behavior under test. A scenario and the `contract_*.lua` checks f
 
 From the Strata root, run `ctest --test-dir build -R 'features/payment/' --output-on-failure` for one family. Add `-L adequacy` to select just its contracts. Keep scenario filenames unique across families because the mutation audit identifies witnesses by filename.
 
-[Standard library source guide](../../lua/standard/README.md) · [Worked games](examples/) · [How the audit checks failures](../../engineering/audit/test-adequacy.md)
+[Standard library source guide](../../lua/standard/README.md) · [Worked games](../../../../examples/strata/) · [How the audit checks failures](../../engineering/audit/test-adequacy.md)

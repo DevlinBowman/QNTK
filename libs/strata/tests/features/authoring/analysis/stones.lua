@@ -1,6 +1,6 @@
 -- Check every legal line of the handbook game against the printed rules, including terminal positions.
 local Session = require("lua.strata")
-local game = require("examples.stones.game")
+local game = dofile("../../examples/strata/stones/game.lua")
 
 local function refused(s, player, amount, reason)
     local before = s:save()

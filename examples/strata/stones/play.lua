@@ -1,6 +1,9 @@
 -- Drive one match with ordinary host calls and show how a refused move can be corrected.
+local here = arg[0]:match("^(.*/)") or "./"
+local strata = here.."../../../libs/strata/"
+package.path = strata.."?.lua;"..strata.."?/init.lua;"..package.path
 local Session = require("lua.strata")
-local game = require("examples.stones.game")
+local game = dofile(here.."game.lua")
 local settings = {pile=5, limit=2}
 local s = Session.open(assert(arg[1], "supply the Strata library path"), game(settings))
 

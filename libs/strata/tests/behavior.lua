@@ -1,7 +1,7 @@
 -- Verify the published gameplay history against external rules, including failures after nested work.
 local Session = require("lua.strata")
 local a = require("lua.author")
-local encounter = require("examples.encounter")
+local encounter = dofile("../../examples/strata/encounter/game.lua")
 local function setup()
     return encounter({
         {id = 1}, {id = 2, guarded = true, guardian = 3}, {id = 3, hp = 5, prevention = 2},

@@ -6,7 +6,7 @@ Last Stone can pass the marker in one command. Suppose each turn now includes an
 
 Keep the three questions separate. **Where are we?** The clock names the stage and the enclosing visit. **Can play advance?** The match checks input, holds and the continuation policy. **Who can advance it?** A command checks authority, or a priority cycle requires agreement. A stage name alone answers only the first question.
 
-[Run the complete inspection example](../../tests/features/examples/handbook_loop.lua) with `ctest --test-dir build -V -R handbook_loop` after rebuilding. These excerpts use `S = require("lua.standard")`, `a = require("lua.author")` and `D = require("lua.standard.definition")`. The desk is entity 3. Player 1 dispatches and player 2 reviews.
+[Run the complete inspection example](../../tests/features/match/scheduling/handbook_loop.lua) with `ctest --test-dir build -V -R handbook_loop` after rebuilding. These excerpts use `S = require("lua.standard")`, `a = require("lua.author")` and `D = require("lua.standard.definition")`. The desk is entity 3. Player 1 dispatches and player 2 reviews.
 
 ## Give each visit an identity
 

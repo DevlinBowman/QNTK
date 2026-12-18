@@ -29,7 +29,7 @@ Values are medians in bytes. Growth is the median of each process's own end minu
 
 Native allocation growth dropped 34.3% and 34.6%. The catalog and opening state account for most of the session's native footprint. Closing the session released 2.7% and 5.3% fewer bytes. Resident memory includes code, allocator reserves, LuaJIT and the host. End-of-match RSS ranges overlap in both comparisons. Median RSS rose 1.2% in the shorter match and fell 3.3% in the longer match. The corresponding starting medians moved in the same directions. These measurements do not establish a reduction in process RSS.
 
-The [macOS probe](../../tests/support/history/memory.lua) collects Lua garbage twice and samples malloc zones, the Lua heap and current task resident size after opening and at the outcome, before saving or verifying. These are different views of process memory and should not be added together. The separate close measurement releases replay, restore and fork sessions first. It includes the match catalog. Memory probes run outside the timers. On other platforms the native and resident columns are unavailable and report zero.
+The sandbox benchmark’s macOS probe (`sandbox/strata/tests/support/history/memory.lua`) collects Lua garbage twice and samples malloc zones, the Lua heap and current task resident size after opening and at the outcome, before saving or verifying. These are different views of process memory and should not be added together. The separate close measurement releases replay, restore and fork sessions first. It includes the match catalog. Memory probes run outside the timers. On other platforms the native and resident columns are unavailable and report zero.
 
 ## CPU time
 

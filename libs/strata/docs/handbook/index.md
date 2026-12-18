@@ -63,7 +63,7 @@ Look up a rule in ordinary game language or by its Strata name. Follow the links
 - **Identity** — [Live references, persistent identities and occurrences](state.md#decide-how-long-identity-lasts)
 - **Interrupts** — [Who may intervene](timing.md#choose-a-timing-model) · [Example](../../tests/features/player/prompts/interrupt.lua)
 - **Invariants** — [Enforce valid states](state.md#write-down-what-must-always-hold)
-- **Last Stone** — [Rules and setup](README.md#meet-last-stone) · [Game](../../examples/stones/game.lua) · [Tests](../../tests/features/examples/stones.lua)
+- **Last Stone** — [Rules and setup](README.md#meet-last-stone) · [Game](../../../../examples/strata/stones/game.lua) · [Tests](../../tests/features/authoring/analysis/stones.lua)
 - **Legality** — [Candidate generation](players.md#let-the-command-decide-legality) · [Queries and full probes](../decisions.md#check-a-set-of-proposals)
 - **Locations** — [Exclusive and required membership](state.md#when-one-field-is-insufficient)
 - **Movement** — [Shared action, different costs](composition.md#when-to-share-an-action)

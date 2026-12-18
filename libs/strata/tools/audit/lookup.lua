@@ -7,7 +7,7 @@ local library=assert(arg[1])
 local scan=arg[2]=="scan"
 
 local function game(extra)
-    local book=dofile("examples/rulebook/game.lua")
+    local book=dofile("../../examples/strata/rulebook/game.lua")
     local function add(e)
         e.id=#book.entities+1
         book.entities[e.id]=e

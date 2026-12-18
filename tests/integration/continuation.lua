@@ -3,7 +3,7 @@
 local library = assert(arg[1], "pass the path to the Strata shared library")
 package.path = "./libs/strata/?.lua;./libs/strata/?/init.lua;./libs/porta/?.lua;./libs/forma/?.lua;./libs/memoria/?.lua;" .. package.path
 local Strata = require("lua.strata")
-local Courier = require("examples.courier.game")
+local Courier = require("examples.strata.courier.game")
 local Porta = require("porta")
 local Memoria = require("memoria")
 local checkpoint = require("memoria.strata")

@@ -1,7 +1,7 @@
 -- Move a suspended courier request across a format boundary and exercise
 -- failures before and after publication without ever replacing it with a new game.
 local Q = require("qntk")
-local courier = require("examples.courier.game")
+local courier = require("examples.strata.courier.game")
 local D = require("lua.standard.definition")
 local library = arg[1]
 local M = Q.memoria

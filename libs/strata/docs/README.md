@@ -1,6 +1,6 @@
 # Strata documentation
 
-[Project home](../README.md) · [A note from the author](authors-note.md) · [First command](start.md) · [Examples](examples.md) · [Troubleshooting](troubleshooting.md)
+[Project home](../README.md) · [A note from the author](authors-note.md) · [First command](start.md) · [Examples](../../../examples/strata/README.md) · [Troubleshooting](troubleshooting.md)
 
 ## Using Strata
 
@@ -59,7 +59,7 @@ The **[Authoring Handbook](handbook/README.md)** walks through translating a wri
 
 [Build a complete turn](handbook/turn.md) with Last Stone, then [explore its reachable positions](handbook/testing.md#explore-reachable-positions).
 
-[Browse the examples](examples.md) for individual mechanics. The names, settings and victory conditions in each example belong to that game.
+[Browse the examples](../../../examples/strata/README.md) for individual mechanics. The names, settings and victory conditions in each example belong to that game.
 
 ## Working with larger games
 

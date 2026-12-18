@@ -4,7 +4,7 @@ Strata is a library for authoring and enforcing game rules. You define the conce
 
 Strata evaluates those declarations against the current match. It applies accepted changes, enforces declared constraints and maintains a history your rules can query. Your application supplies player decisions and presents the results.
 
-[A note from the author](docs/authors-note.md) · **[Get started](docs/start.md)** · **[Authoring Handbook](docs/handbook/README.md)** · [Subject index](docs/handbook/index.md) · [Documentation](docs/README.md) · [Examples](docs/examples.md)
+[A note from the author](docs/authors-note.md) · **[Get started](docs/start.md)** · **[Authoring Handbook](docs/handbook/README.md)** · [Subject index](docs/handbook/index.md) · [Documentation](docs/README.md) · [Examples](../../examples/strata/README.md)
 
 **[Current design goal](engineering/goal/README.md)** · **[Normative implementation guide](engineering/goal/implementation-guide.md)** · [Approved design](engineering/goal/engine-design.md) · [Composition checks](engineering/audit/design-tests.md#composition-checks-for-every-family)
 
@@ -17,6 +17,8 @@ cmake -S . -B build -DBUILD_TESTING=ON
 cmake --build build
 ctest --test-dir build --output-on-failure
 ```
+
+When `examples/strata/` is present at the QNTK root, CTest also runs matches and checks that use those rulebooks. A standalone Strata checkout runs the remaining tests without the example files.
 
 Run `ctest --test-dir build -L adequacy --output-on-failure` for the [composition contracts and mutation audit](engineering/audit/test-adequacy.md). LuaJIT runs the contracts. Python 3.7 or later enables the fault-injection test. Check that `contract_mutations` appears when using the score. Run `python3 -B tools/audit/adequacy/native.py` separately to build and check the native selection, capacity, input and replay faults in a temporary directory.
 

@@ -1,2 +1,2 @@
 -- Give the command-line verifier a concrete instance of the handbook game.
-return require("examples.stones.game") { pile = 5, limit = 2 }
+return dofile("../../examples/strata/stones/game.lua") { pile = 5, limit = 2 }

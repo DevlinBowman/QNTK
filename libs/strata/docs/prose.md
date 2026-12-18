@@ -11,8 +11,8 @@ From the Strata root after [building the library](../README.md#run-it), use the 
 Supply a trusted game with `--game`. List its forms before trying a sentence. Add `--emit` to print an admitted declaration as Lua source.
 
 ```sh
-luajit tools/prose.lua build/libstrata.dylib --game examples/inventory.lua --forms
-luajit tools/prose.lua build/libstrata.dylib --game examples/inventory.lua --describe Pack.move
+luajit tools/prose.lua build/libstrata.dylib --game ../../examples/strata/inventory.lua --forms
+luajit tools/prose.lua build/libstrata.dylib --game ../../examples/strata/inventory.lua --describe Pack.move
 ```
 
 ## What the game already knows
@@ -20,7 +20,7 @@ luajit tools/prose.lua build/libstrata.dylib --game examples/inventory.lua --des
 [Strata's public catalog](../lua/standard/content.lua) supplies the operation, parameters, declaration order and result. [The reader](../lua/prose.lua) derives a labeled form for each exported procedure. Queries and private helpers are excluded. A game can restrict the set further. For example, the inventory example supplies enough information to move inventory.
 
 ```sh
-luajit tools/prose.lua build/libstrata.dylib --game examples/inventory.lua --params "hero:ref item:ref" "Pack.move owner hero member item x 2 y 3"
+luajit tools/prose.lua build/libstrata.dylib --game ../../examples/strata/inventory.lua --params "hero:ref item:ref" "Pack.move owner hero member item x 2 y 3"
 ```
 
 Use only trusted Lua files for `--game`. The sentences and alias maps are data. Formal arguments give names to references. For other slot types supply matching arguments, aliases or grammar rules. The default reader recognizes integer literals. It makes no guesses about missing references.
@@ -31,7 +31,7 @@ Here is how a game adds a friendlier form with a different word order.
 local P=require("lua.prose")
 local params="hero:ref item:ref"
 local names,env=P.parameters(params)
-local reader=P.new(require("examples.inventory"),{
+local reader=P.new(dofile("../../examples/strata/inventory.lua"),{
     aliases=names,
     extra={ref={hero={"my pack"}}},
     actions={["Pack.move"]={forms={"move {member} in {owner} to {x}, {y}"}}},

@@ -1,7 +1,7 @@
 -- Use a second rulebook to check the framework without a board, a turn
 -- field, an application window or any chess-specific conventions.
 local qntk = require("qntk")
-local courier = require("examples.courier.game")
+local courier = require("examples.strata.courier.game")
 local library = arg[1]
 local deliveries = qntk.View.facts("deliveries","Delivered",function(entry,actor,session)
     if entry.actor~=actor then return end

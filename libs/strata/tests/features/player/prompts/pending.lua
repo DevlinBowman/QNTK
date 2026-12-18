@@ -43,7 +43,7 @@ assert(not s:answer(1,old,1) and not s:answer(1,current,1))
 assert(not s:answer(2,current,3))
 local saved = s:save()
 assert(not pcall(s.restore,s,saved:sub(1,-3)))
-local different = require("examples.exchange")
+local different = {entities={{id=1}}, definitions={}}
 assert(not pcall(s.restore,Session.open(arg[1],different),saved))
 s = Session.open(arg[1],spec):restore(saved)
 assert(s:save() == saved)

@@ -2,7 +2,7 @@
 -- authority, complete and deferred submission, restoration and replay.
 local S=require("lua.standard")
 local Session=require("lua.strata")
-local example=require("examples.courier.dispatch")
+local example=dofile("../../examples/strata/courier/dispatch.lua")
 local T=S.Targets
 local function open() return Session.open(arg[1],example.build()) end
 local s=open()

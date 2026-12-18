@@ -6,7 +6,7 @@ The same command can be legal in one match and unavailable in another. The **rul
 
 ## The vocabulary of a rulebook
 
-A rulebook gives a game its vocabulary. Strata provides the mechanisms for defining and using it. The examples here come from a [small board game](../examples/rulebook/game.lua).
+A rulebook gives a game its vocabulary. Strata provides the mechanisms for defining and using it. The examples here come from a [small board game](../../../examples/strata/rulebook/game.lua).
 
 | Term | What it means | Example from the board game |
 | --- | --- | --- |
@@ -41,11 +41,11 @@ Strata defines the operation kinds. The last column illustrates possible uses, w
 | Read a value without changing play | Query | Read the acting player’s score. |
 | Accept an input during ordinary play | Command | Request a move to a destination. |
 | Allow a specific input while a choice is open | Interrupt | [Transfer control of a pending choice](../tests/features/player/prompts/interrupt.lua). |
-| Share a trusted step across rules | Procedure | [Transfer credits](../examples/exchange.lua) for either payment or a refund. |
+| Share a trusted step across rules | Procedure | [Transfer credits](../../../examples/strata/exchange.lua) for either payment or a refund. |
 | Announce something that happened | Fact | Record the unit, origin and destination of a move. |
-| Let content compose a game's approved calls | Ability | [Advance](../examples/rulebook/expansion.lua) requests the game’s `Move` action. |
+| Let content compose a game's approved calls | Ability | [Advance](../../../examples/strata/rulebook/expansion.lua) requests the game’s `Move` action. |
 
-A **rule** attaches to an operation. A before rule can change the proposed arguments. An after rule can react to the outcome. Facts accept after rules. Queries have no attached rules. [The encounter](../examples/encounter.lua) redirects damage before application and remembers the actual loss afterward.
+A **rule** attaches to an operation. A before rule can change the proposed arguments. An after rule can react to the outcome. Facts accept after rules. Queries have no attached rules. [The encounter](../../../examples/strata/encounter/game.lua) redirects damage before application and remembers the actual loss afterward.
 
 A game can expose a query or procedure to Ability authors with `D.export`. Player visibility is a separate decision. The trusted host still decides which commands to offer and which results to reveal. Loading Lua source is a trusted setup step. The compiler's restrictions apply to the resulting Ability program.
 
@@ -76,6 +76,6 @@ A paused computation needs an answer. **Queued work** waits for a rule to resolv
 | `event` | A particular occurrence in that history | Follow the occurrence with `s:context(event)` or convert it with `s:position(event)`. |
 | Player reference or route | A visible object or offered input in one endpoint | Return the exact supplied value in the current [player message](players.md). |
 
-A **fork** starts a separate session at the current state. A **checkpoint** stores state and suspended work for later restoration with the same catalog. A **replay** runs accepted inputs again. [Repeating an action](examples.md#repeat-an-action-with-trusted-rules) is new gameplay and applies today's rules to a new request.
+A **fork** starts a separate session at the current state. A **checkpoint** stores state and suspended work for later restoration with the same catalog. A **replay** runs accepted inputs again. [Repeating an action](../../../examples/strata/README.md#repeat-an-action-with-trusted-rules) is new gameplay and applies today's rules to a new request.
 
 **Next** · [Define an action and extend it with permissions](rulebook.md) or [look up a session method](lua.md).

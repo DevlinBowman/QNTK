@@ -3,10 +3,10 @@ local S=require("lua.strata")
 local a=require("lua.author")
 local D=require("lua.standard.definition")
 local C=require("lua.standard.content")
-local expansion=require("examples.rulebook.expansion")
+local expansion=dofile("../../examples/strata/rulebook/expansion.lua")
 
 local function fixture()
-    local game=dofile("examples/rulebook/game.lua")
+    local game=dofile("../../examples/strata/rulebook/game.lua")
     local rules={definitions={
         D.command("Cast","unit:ref to:ref",{},"event",a.invoke("Advance",a.arg("unit"),a.arg("to"))),
         D.command("Respond","prior:event",{},"event",a.invoke("Follow",a.ref(4),a.arg("prior"),a.ref(3))),

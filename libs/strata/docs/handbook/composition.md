@@ -31,7 +31,7 @@ When adding an ability, first hold the rulebook fixed and try its published oper
 
 ## When to share an action
 
-Open [the movement game](../../examples/rulebook/game.lua) and [its expansion](../../examples/rulebook/expansion.lua). Trace these two paths.
+Open [the movement game](../../../../examples/strata/rulebook/game.lua) and [its expansion](../../../../examples/strata/rulebook/expansion.lua). Trace these two paths.
 
 ```text
 Player chooses Step ──► Step checks the movement budget ──┐
@@ -49,7 +49,7 @@ Here `R` names the [rulebook builders](../../lua/standard/rulebook.lua). The exa
 
 Suppose flying units may enter occupied spots. Copying `Move` into `FlyMove` would create a second place to maintain every requirement. Allowing flight to skip the whole action would also bypass control and distance checks.
 
-The example makes just the occupancy question replaceable. The `EnterSpot` permission can be satisfied by clear space, flight, or another declared grant. Movement still checks the rest. To see a limited exception that expires, read [Passage](../../examples/rulebook/passage.lua) and its [tests](../../tests/features/intervention/permissions/passage.lua).
+The example makes just the occupancy question replaceable. The `EnterSpot` permission can be satisfied by clear space, flight, or another declared grant. Movement still checks the rest. To see a limited exception that expires, read [Passage](../../../../examples/strata/rulebook/passage.lua) and its [tests](../../tests/features/intervention/permissions/passage.lua).
 
 Write the negative case beside every exception. A flying unit may enter an occupied adjacent spot. It still cannot jump two spots or move an opponent's piece. Where two grants could both apply, specify which wins and which gets spent. [Permission ordering](../rulebook.md#add-a-permission-without-changing-move) explains the built-in priority and reservation rules.
 
@@ -70,7 +70,7 @@ Try [writing an Ability](../rulebook.md#write-an-ability-against-the-published-o
 
 Suppose you want a unit to follow an enemy to a spot it entered earlier. Decide which parts of the instruction refer to the past and which are checked now. In this exercise, the destination comes from the earlier event. The other unit must still be an enemy, and the follower must be able to enter that spot now.
 
-Save the next three blocks together as `follow.lua` in the Strata directory. Use the [sample board](../../examples/rulebook/game.lua) so you can concentrate on the new ability.
+Save the next three blocks together as `follow.lua` in the Strata directory. Use the [sample board](../../../../examples/strata/rulebook/game.lua) so you can concentrate on the new ability.
 
 ### Select the operations the ability needs
 
@@ -82,7 +82,7 @@ local S = require("lua.strata")
 local D = require("lua.standard.definition")
 local C = require("lua.standard.content")
 local a = require("lua.author")
-local game = dofile("examples/rulebook/game.lua")
+local game = dofile("../../examples/strata/rulebook/game.lua")
 game.entities[4].location = 7
 local api = C.interface(game)
 

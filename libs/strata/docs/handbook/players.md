@@ -16,14 +16,14 @@ A query for standing protection can read a single value. A preview that depends 
 
 Starting here? [Build Strata](README.md#meet-last-stone) and create a folder named `practice` in the Strata directory.
 
-Save the following three blocks together as `practice/view.lua`. They use the included [rulebook](../../examples/stones/game.lua). To use your own chapter 3 version, change the import to `practice.game`.
+Save the following three blocks together as `practice/view.lua`. They use the included [rulebook](../../../../examples/strata/stones/game.lua). To use your own chapter 3 version, change the import to `practice.game`.
 
 ```lua
 -- Give two players separate views of a single match and exercise one offered command.
 local Session = require("lua.strata")
 local bind = require("lua.viewer")
 local Player = require("lua.player")
-local game = require("examples.stones.game")
+local game = dofile("../../examples/strata/stones/game.lua")
 local settings = {pile=5, limit=2}
 local s = Session.open(arg[1], game(settings))
 

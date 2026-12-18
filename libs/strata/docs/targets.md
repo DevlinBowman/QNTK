@@ -14,7 +14,7 @@ For an ordinary command that must be probed with all its arguments, use `S.Targe
 
 ## A complete targeted command
 
-In the [courier example](../examples/courier/dispatch.lua), a dispatcher selects a parcel and a destination. The second selector excludes the parcel’s present location.
+In the [courier example](../../../examples/strata/courier/dispatch.lua), a dispatcher selects a parcel and a destination. The second selector excludes the parcel’s present location.
 
 ```lua
 local graph = S.Symbols.catalog()

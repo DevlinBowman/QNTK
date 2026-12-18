@@ -1,5 +1,5 @@
 -- Check that compensation creates a fresh operation and preserves the original payment and its historical balances.
-local session = require("lua.strata").open(arg[1], require("examples.exchange"))
+local session = require("lua.strata").open(arg[1], dofile("../../examples/strata/exchange.lua"))
 local function submit(actor, name, ...)
     return session:submit(actor, name, {...})
 end

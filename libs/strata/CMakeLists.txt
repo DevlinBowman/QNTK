@@ -51,18 +51,35 @@ if(BUILD_TESTING)
     find_program(LUAJIT luajit)
     if(LUAJIT)
         file(GLOB_RECURSE features RELATIVE ${PROJECT_SOURCE_DIR} CONFIGURE_DEPENDS tests/features/*.lua)
-        foreach(test IN ITEMS ${features} tests/behavior.lua tests/admission.lua tests/exchange.lua examples/demo.lua
-                              examples/stones/play.lua)
+        set(examples ../../examples/strata)
+        if(IS_DIRECTORY "${PROJECT_SOURCE_DIR}/${examples}")
+            list(APPEND features tests/behavior.lua tests/exchange.lua
+                ${examples}/encounter/play.lua ${examples}/stones/play.lua)
+            add_test(NAME explore_stones
+                COMMAND ${LUAJIT} tools/verify.lua $<TARGET_FILE:strata> tests/support/exploration/game.lua
+                    --explore tests/support/exploration/model.lua
+                WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
+        else()
+            # Standalone source distributions omit the checkout's playable rulebooks.
+            list(REMOVE_ITEM features
+                tests/features/authoring/actions/rulebook.lua
+                tests/features/authoring/analysis/stones.lua
+                tests/features/authoring/catalog/symbols.lua
+                tests/features/authoring/content/prose.lua
+                tests/features/authoring/content/verification.lua
+                tests/features/intervention/permissions/arbitration.lua
+                tests/features/intervention/permissions/passage.lua
+                tests/features/player/decisions/decisions.lua
+                tests/features/space/grid/inventory.lua
+                tests/features/targets/assignment/target_plan.lua)
+        endif()
+        foreach(test IN ITEMS ${features} tests/admission.lua)
             add_test(NAME ${test} COMMAND ${LUAJIT} ${test} $<TARGET_FILE:strata>)
             set_tests_properties(${test} PROPERTIES WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
             if(test MATCHES "^tests/features/(.*/)?contract_[^/]+[.]lua$")
                 set_tests_properties(${test} PROPERTIES LABELS adequacy)
             endif()
         endforeach()
-        add_test(NAME explore_stones
-            COMMAND ${LUAJIT} tools/verify.lua $<TARGET_FILE:strata> tests/support/exploration/game.lua
-                --explore tests/support/exploration/model.lua
-            WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
         foreach(mode IN ITEMS count index)
             add_test(NAME retention_${mode}
                 COMMAND ${LUAJIT} tools/audit/retention.lua $<TARGET_FILE:strata> ${mode} --check

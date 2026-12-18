@@ -5,7 +5,7 @@ local S=require("lua.strata")
 local C=require("lua.standard.content")
 local D=require("lua.standard.definition")
 local a=require("lua.author")
-local book=require("examples.inventory")
+local book=dofile("../../examples/strata/inventory.lua")
 local params="hero:ref item:ref"
 local aliases,env=P.parameters(params)
 local r=P.new(book,{aliases=aliases})

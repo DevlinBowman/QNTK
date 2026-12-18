@@ -1,6 +1,9 @@
 -- Walk the public journal from the original target to an automatic reaction and a later historical call.
+local here = arg[0]:match("^(.*/)") or "./"
+local strata = here.."../../../libs/strata/"
+package.path = strata.."?.lua;"..strata.."?/init.lua;"..package.path
 local Session = require("lua.strata")
-local encounter = require("examples.encounter")
+local encounter = dofile(here.."game.lua")
 local match = Session.open(arg[1], encounter({
     {id = 1}, {id = 2, guarded = true, guardian = 3}, {id = 3, hp = 5, prevention = 2},
 }))

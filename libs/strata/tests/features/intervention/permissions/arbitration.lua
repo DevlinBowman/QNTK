@@ -4,9 +4,9 @@ local S=require("lua.strata")
 local D=require("lua.standard.definition")
 local R=require("lua.standard.rulebook")
 local a=require("lua.author")
-local passage=require("examples.rulebook.passage")
+local passage=dofile("../../examples/strata/rulebook/passage.lua")
 local function fixture(grounded)
-    local game=dofile("examples/rulebook/game.lua")
+    local game=dofile("../../examples/strata/rulebook/game.lua")
     game.entities[3].grounded=grounded
     game.entities[4].control=1
     game=passage(game)

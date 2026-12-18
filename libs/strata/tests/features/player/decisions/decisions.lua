@@ -5,7 +5,7 @@ local a=require("lua.author")
 local bind=require("lua.viewer")
 
 local function board()
-    return dofile("examples/rulebook/game.lua")
+    return dofile("../../examples/strata/rulebook/game.lua")
 end
 local function step(spot)
     return {command="Step",args={3,spot},data={spot=spot}}

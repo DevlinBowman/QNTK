@@ -2,7 +2,7 @@
 -- Timings include Lua marshalling. Only agreement and isolation are asserted.
 local S=require("lua.strata")
 local D=require("lua.standard.definition")
-local game=dofile("examples/rulebook/game.lua")
+local game=dofile("../../examples/strata/rulebook/game.lua")
 game.entities[3].flight=true
 local s=S.open(arg[1],D.compose(game,{definitions={D.command("Tick","",{})}}))
 local moves,queries={},{}

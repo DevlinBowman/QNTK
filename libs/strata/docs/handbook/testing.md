@@ -9,9 +9,9 @@ A game can produce a plausible winner while accepting illegal commands along the
 Suppose an action called `Exhaust` requires its target to be a `Permanent`. Before you test that action on a board, check whether the game defines the term. From the Strata directory, run the [verifier](../../tools/verify.lua) on a trusted Lua rulebook. Add an Ability file to check an expansion against the same game. These commands use the included example and the macOS library name. On Linux use `build/libstrata.so`.
 
 ```sh
-luajit tools/verify.lua build/libstrata.dylib examples/rulebook/game.lua
+luajit tools/verify.lua build/libstrata.dylib ../../examples/strata/rulebook/game.lua
 luajit tools/verify.lua build/libstrata.dylib \
-  examples/rulebook/game.lua examples/rulebook/expansion.lua
+  ../../examples/strata/rulebook/game.lua ../../examples/strata/rulebook/expansion.lua
 ```
 
 Your game file can return a composed rulebook or a function that builds one with no arguments. The optional expansion can return one Ability, a list of Abilities, or a function that takes the published game API and returns either form. The tool executes both files as trusted Lua. It exits with 0 on success, 1 on a failed check and 2 for incorrect usage.
@@ -80,7 +80,7 @@ If you skipped the earlier exercises, [build Strata](README.md#meet-last-stone) 
 ```lua
 -- Check a refusal and a last-stone victory against the same opening position.
 local Session = require("lua.strata")
-local game = require("examples.stones.game")
+local game = dofile("../../examples/strata/stones/game.lua")
 local s = Session.open(arg[1], game{pile=1, limit=2})
 local before = s:save()
 local checks = s:probe(1, {{command="Take", args={2}}})
@@ -118,7 +118,7 @@ One turn can produce many journal rows. The test asks for the specific fact the 
 
 ## Expand the cases deliberately
 
-The [Last Stone tests](../../tests/features/examples/stones.lua) fork a session for each legal amount. A fork is an independent copy of the current match. Sibling branches can now try different commands without undoing one another.
+The [Last Stone tests](../../tests/features/authoring/analysis/stones.lua) fork a session for each legal amount. A fork is an independent copy of the current match. Sibling branches can now try different commands without undoing one another.
 
 For the five-stone game with a limit of two there are eight complete sequences of legal takes. You can count them on paper. There is one way to finish a pile of one and two ways to finish a pile of two. Each larger pile can begin with either a one or a two, so the next counts are three, five and eight. The tests also play all seven endings for four stones with a limit of three.
 
@@ -175,7 +175,7 @@ Try an unfamiliar combination after the isolated cases pass. Transfer an obligat
 
 ## Change one rule
 
-Try “whoever takes the last stone **loses**.” Keep the marker with the last taker. Make this change in a copy of [game.lua](../../examples/stones/game.lua) saved as `practice/game.lua` and point your test at `require("practice.game")`. Write down the expected result for a single stone before opening the code.
+Try “whoever takes the last stone **loses**.” Keep the marker with the last taker. Make this change in a copy of [game.lua](../../../../examples/strata/stones/game.lua) saved as `practice/game.lua` and point your test at `require("practice.game")`. Write down the expected result for a single stone before opening the code.
 
 Only the meaning of victory changes. In this fixed two-player game, replace the `Won` query's expression with `a.both(finished, a.eq(a.actor(), a.get(a.get(board, "marker"), "opponent")))`. Checking the opponent explicitly avoids naming every other entity a winner. The board itself is also an entity.
 
