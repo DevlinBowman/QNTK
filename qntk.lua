@@ -41,8 +41,8 @@ function qntk.selection(match,fields)
     return require("qntk.interaction.selection").new(match,fields)
 end
 
-function qntk.screen(layout)
-    return require("qntk.application.screen")(layout)
+function qntk.screen(layout,profile)
+    return require("qntk.application.screen")(layout,profile)
 end
 
 function qntk.run(app)

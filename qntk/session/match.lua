@@ -5,7 +5,7 @@ local Binding = require("qntk.session.binding")
 local Storage = require("qntk.session.storage")
 local Receipt = require("qntk.session.receipt")
 local Match = {}
-local public = {decision=true,view=true,seat=true,routes=true,answers=true,request=true,result=true}
+local public = {revision=true,decision=true,view=true,seat=true,routes=true,answers=true,request=true,result=true}
 
 function Match:__index(key)
     if public[key] or key=="session" or key=="host" then

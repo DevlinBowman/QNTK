@@ -15,7 +15,12 @@ local function start(app,open,mount)
         local name = save and (save.name.." ("..save.format..")") or "match"
         error("Cannot open "..name.." ["..tostring(code).."] "..(detail or "Load failed"),0)
     end
-    local ok,screen = pcall(function() return mount(app.screen(match:controls())) end)
+    local ok,screen = pcall(function()
+        local controls = match:controls()
+        local layout = app.screen(controls)
+        layout.match = controls
+        return mount(layout,app.input)
+    end)
     if not ok then
         match:close()
         error(screen,0)
@@ -27,16 +32,7 @@ return function(app,open,mount)
     local match,screen
     function love.load() match,screen = start(app,open,mount) end
     function love.draw() screen:draw() end
-    function love.mousemoved(x,y) screen:point(x,y) end
-    function love.mousefocus(focused)
-        if not focused and screen then screen:leave() end
-    end
-    function love.mousepressed(x,y,button)
-        if button==1 then screen:press(x,y) end
-    end
-    function love.keypressed(key)
-        if key=="escape" then screen:cancel() end
-    end
+    require("qntk.application.events")(love,function() return screen end)
     function love.quit()
         if screen then screen:close() end
         if match then match:close() end
