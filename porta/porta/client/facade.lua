@@ -1,5 +1,6 @@
 -- Offer the same decisions to local, remote and recorded clients. The live
 -- connection and page tickets stay private even when a UI retains old rows.
+local Issued = require("porta.client.issued")
 local Page = require("porta.client.page")
 
 local function projections(client)
@@ -30,23 +31,34 @@ local function lifecycle(client, link)
     function client:close() link:close() end
 end
 
-return function(link)
-    local client, tickets = {}, setmetatable({}, { __mode = "k" })
-    local function remember(rows, ticket)
-        for _, row in ipairs(rows) do tickets[row] = ticket end
+local function bindPage(data, link, issued, publication, send)
+    local function accepts(row)
+        return link.current == publication.ticket and issued:lookup(row) == publication
     end
-    local function send(kind, row, ticket)
-        local value, reason = link:send(kind, row, ticket)
-        if value and kind == "choices" then remember(value.routes, ticket) end
+    local function dispatch(kind, row)
+        -- A bound page also accepts explicit provider input, including numeric answers.
+        local source, problem = issued:lookup(row)
+        if problem then return nil, problem end
+        if source and source.ticket ~= publication.ticket then return nil, "stale view" end
+        return send(kind, row, publication)
+    end
+    return Page(data, dispatch, accepts)
+end
+
+return function(link)
+    local client, issued = {}, Issued.new()
+    local function send(kind, row, publication)
+        local value, reason = link:send(kind, row, publication and publication.ticket)
+        if value and kind == "choices" then issued:remember(value.routes, publication) end
         return value, reason
     end
     local function read()
         local data, reason = link:send("read")
         if not data then return nil, reason end
-        local ticket = link.current
-        remember(data.state.routes, ticket)
-        if data.answers then remember(data.answers, ticket) end
-        return data
+        local publication = {ticket=link.current}
+        issued:remember(data.state.routes, publication)
+        issued:remember(data.answers, publication)
+        return data, nil, publication
     end
     function client:decision()
         local data, reason = read()
@@ -54,20 +66,22 @@ return function(link)
         return data, reason
     end
     function client:page()
-        local data, reason = read()
+        local data, reason, publication = read()
         if not data then return nil, reason end
-        local ticket = link.current
-        return Page(data, function(kind, row)
-            if tickets[row] and tickets[row] ~= ticket then return nil, "stale view" end
-            return send(kind, row, ticket)
-        end)
+        return bindPage(data, link, issued, publication, send)
     end
     projections(client)
     for _, kind in ipairs { "choices", "preview", "submit" } do
-        client[kind] = function(_, row) return send(kind, row, tickets[row]) end
+        client[kind] = function(_, row)
+            local publication, problem = issued:lookup(row)
+            if problem then return nil, problem end
+            return send(kind, row, publication)
+        end
     end
     function client:request_preview(row, receive)
-        return link:requestPreview(row, tickets[row], receive)
+        local publication, problem = issued:lookup(row)
+        if problem then return nil, problem end
+        return link:requestPreview(row, publication and publication.ticket, receive)
     end
     lifecycle(client, link)
     return client

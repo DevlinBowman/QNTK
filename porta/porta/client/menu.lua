@@ -59,8 +59,7 @@ function Menu:options(add)
         if row.more then add("expand", row, function() self:expand(row) end) end
         if not row.more or row.direct then
             add("submit", row, function() self:submit(page.submit, page, row) end)
-            local request = row.answer and page.state.request
-            if self.preview and row.preview ~= false and not (request and request.preview == false) then
+            if self.preview and page:canPreview(row) then
                 add("preview", row, function() self.client:request_preview(row, self.preview) end)
             end
         end

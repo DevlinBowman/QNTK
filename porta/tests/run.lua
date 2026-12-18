@@ -13,6 +13,8 @@ local function check(expected, result, reason)
     assert(not result and reason == expected, tostring(reason) .. " instead of " .. expected)
 end
 
+require("tests.controls")(fixture,check)
+
 local function scope()
     local provider = game()
     provider.observe = nil

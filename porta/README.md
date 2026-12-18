@@ -49,9 +49,17 @@ This gives you detached plain data from one revision. A prompt and ordinary comm
 
 A row with `more` supports expansion. If it also has `direct`, the user may submit it immediately. Respect `preview = false` on commands and prompts. Pass the advertised decline row to submit an optional refusal. Zero is a valid numeric answer.
 
-For alternative prices, iterate `for first, methods in page:actions() do`. Each group comes from Strata. When a prompt is open this iterator covers its answers and `page.state.routes` still contains commands. Large numeric prompts expose `page.range.min` and `page.range.max`. Submit the chosen integer with `page:answer(value)`.
+For alternative prices, iterate `for first, methods in page:actions() do`. Each group comes from Strata. When a prompt is open this iterator covers its answers and `page.state.routes` still contains commands. Large numeric prompts expose `page.range.min` and `page.range.max`. Use `page:previewAnswer(value)` to forecast the result and `page:answer(value)` to submit it.
+
+`page:accepts(row)` checks that the page is current and issued that exact, unchanged row. This includes answers and expanded children. Copied or edited rows fail the check. Use it when a screen may only act on displayed choices. The opaque `page.decision` identifies one publication, even if another page has the same revision. Direct page operations also support explicit provider input, which still requires provider authorization.
 
 After a successful submission or a stale view, read again. When delivery is uncertain, `client:pending()` is true. Use `client:retry()` on the same binding to retrieve the original receipt. Porta prevents a second submission while the first is unresolved.
+
+## Bind a restricted participant
+
+`Porta.controls(read, commit)` supplies the [screen contract](porta/client/controls.lua) for a provider. The host retains the page. Its `read()` callback returns the **same current page** until replacement, a page and a reason to suspend input, or nil and a reason to retire it. Retained controls resolve the current publication on each call.
+
+Use `controls:actions()`, `:accepts(row)`, `:canPreview(row)`, `:choices(row)`, `:preview(row)`, `:previewAnswer(value, decision)`, `:play(row)` and `:answer(value, decision)`. The preview returns the projected view, nil and the complete response. Pass the displayed `controls.decision` for delayed numeric responses. The optional trusted `commit(send)` runs the submission once and may coordinate persistence before returning. By default a successful submission returns true, nil and the receipt. See the [provider-only tests](tests/controls.lua).
 
 ## Follow changes
 

@@ -3,6 +3,7 @@
 local recording = require("porta.transport.recording")
 local Porta = {
     connect = require("porta.client"),
+    controls = require("porta.client.controls"),
     scope = require("porta.client.scope"),
     record = recording.record,
 }
