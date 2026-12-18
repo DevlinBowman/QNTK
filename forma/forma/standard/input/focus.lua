@@ -1,5 +1,6 @@
 -- Traverse the same active region set as spatial navigation. Export
 -- detached semantics to the host without assuming an OS accessibility API.
+local gamepadKey = require("forma.standard.input.gamepad")
 local function traversal(Navigation, valid)
     function Navigation:sequence()
         self.pointer:refresh()
@@ -25,14 +26,14 @@ local function traversal(Navigation, valid)
 
     function Navigation:key(key, shift, mapping)
         local k = mapping and mapping[key] or key
+        k = gamepadKey(k) or k
         if k == "tab" then return self:step(shift) end
-        if k == "return" or k == "space" or k == "a" then return self:activate() end
-        if k == "escape" or k == "b" then
+        if k == "return" or k == "space" then return self:activate() end
+        if k == "escape" then
             if #self.stack > 0 then return self:modal(nil) end
             return self:focus(nil)
         end
-        local d = ({ dpup="up", dpdown="down", dpleft="left", dpright="right" })[k] or k
-        if d=="left" or d=="right" or d=="up" or d=="down" then return self:move(d) end
+        if k=="left" or k=="right" or k=="up" or k=="down" then return self:move(k) end
     end
 
 end

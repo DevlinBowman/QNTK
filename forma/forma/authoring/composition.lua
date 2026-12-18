@@ -51,6 +51,10 @@ end
 local function replace(old, new, path)
     local result = copy(new)
     result.resources = old.resources or new.resources
+    if old.behaviors then
+        result.behaviors = copy(new.behaviors or {})
+        for name,value in pairs(old.behaviors) do result.behaviors[name] = value end
+    end
     result.inputs = copy(new.inputs)
     if old.kind == "layout" then
         assert(new.kind == "layout", path .. " replacement must arrange the retained children")

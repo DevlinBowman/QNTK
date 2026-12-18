@@ -41,6 +41,35 @@ For custom draws, `F.pixels.dpi(g)`, `snap(value,g)`, `origin(x,y,g)`,
 the same policy. The last helper returns centered local x, y and scale.
 `snap` uses DPI only. Use `origin` for a transformed coordinate pair.
 
+## Optional motion grids
+
+Require `forma.standard.pixels.motion` only in a renderer that wants quantized
+movement and rotation. Pass the logical pitch from `F.pixels.fit`, the same
+source dimensions including any padding, and a drag pose in root coordinates.
+
+```lua
+local motion = require("forma.standard.pixels.motion")
+local _, _, pitch = F.pixels.fit(box, w, h, g)
+local x, y, width, height, transform, steps =
+    motion.project(pose, box, w, h, pitch, g, "fine")
+```
+
+The returned rectangle is centered at `x,y`. Draw it axis-aligned using the
+returned width and height. Prepend `motion.shader` to the fragment shader,
+send `transform` to `pixelMotion`, and use `sourcePixel(localUV, size, offset)`
+to address one source texel per sample. Use nearest sampling at texel centers.
+Offsets are in destination samples. An outline one source pixel thick spans
+`steps` samples. Reset `pixelMotion` to four zeros for stationary draws.
+
+- `"native"` (default) uses one sample per source pixel.
+- `"fine"` uses two samples per axis, limited by physical resolution.
+- `"screen"` uses one sample per physical target pixel, including DPI.
+
+Fine and Screen expect uniform axis-aligned scaling. At odd magnifications,
+Fine steps round to physical pixels. Attach `motion.stabilize` to a drag
+recipe to prevent small reversals at a rounding boundary. These options
+affect rendering only. See the [motion tests](../tests/pixels/motion.lua).
+
 ## Authoring small icons
 
 ```lua

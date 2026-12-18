@@ -64,7 +64,7 @@ local function collect(v, q, left, top, sx, sy, x0, y0, x1, y1)
             end
             if q.items and right > x and bottom > y then
                 q.items[#q.items + 1] = {
-                    polygon = polygon, key = r.key, owner = q.handle(v), occurrence = r.occurrence,
+                    polygon = polygon, key = r.key, path = v.path, owner = q.handle(v), occurrence = r.occurrence,
                     x = x, y = y, width = right - x, height = bottom - y,
                 }
             elseif not q.items and q.x >= x and q.x < right and q.y >= y and q.y < bottom

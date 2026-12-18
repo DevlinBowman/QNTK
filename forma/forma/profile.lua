@@ -9,6 +9,7 @@ local function base()
         package = require("forma.authoring.packages").new,
         scope = require("forma.runtime.scopes").new,
         with_resources = Definition.with_resources,
+        attach = Definition.attach,
         surface = require("forma.authoring.surface").new,
         bake = Definition.bake,
         shared = Definition.shared,
@@ -29,8 +30,10 @@ local function base()
     }
 
     F.reflow = require("forma.standard.reflow")
+    F.gamepadKey = require("forma.standard.input.gamepad")
     F.navigation = require("forma.standard.navigation").new
     F.gesture = require("forma.standard.gesture").new
+    require("forma.standard.drag.recipe").install(F)
     F.pointer = require("forma.standard.pointer").new
     require("forma.standard.button")(F)
     local linear = require("forma.standard.linear")

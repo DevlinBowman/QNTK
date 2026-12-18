@@ -25,6 +25,32 @@ function methods:alive()
     return not resolve(self).retired
 end
 
+function methods:behavior_names()
+    local names = {}
+    for name in pairs(read(self).node.behaviors or {}) do names[#names+1] = name end
+    table.sort(names)
+    return names
+end
+
+function methods:behavior(name)
+    local v = read(self)
+    if v.behaviors and v.behaviors[name]~=nil then return v.behaviors[name] end
+    local entries = v.node.behaviors
+    return entries and entries[name]
+end
+
+-- Replace only this visit's attachment. A stale caller cannot overwrite a
+-- later assignment, and plans already bound to the old value keep running.
+function methods:replace_behavior(name,expected,value)
+    local v = read(self)
+    if v.tree.busy or value==nil or expected==nil or not rawequal(self:behavior(name),expected) then
+        return false
+    end
+    v.behaviors = v.behaviors or {}
+    v.behaviors[name] = value
+    return true
+end
+
 function methods:accepts_action(key)
     local v = resolve(self)
     if v.retired then return false end

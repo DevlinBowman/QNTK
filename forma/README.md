@@ -20,6 +20,14 @@ kit, relative layout, UTF-8 editing, focus, scrolling, touch gestures, scalable 
 and smaller distributions. The [Switchboard example](examples/switchboard/game.lua)
 connects a playable puzzle to the kit and owns its input callbacks.
 
+## Prefab library
+
+The [optional prefab library](docs/prefabs.md) provides spatial references,
+drag effects and replaceable playback recipes. Import `forma.prefabs.spatial`
+or `forma.prefabs.motion` explicitly in the full distribution. The
+[effects catalog](docs/effects.md) includes `forma.prefabs.visual` and a
+searchable list of defaults. Run `lua tools/prefabs.lua fall` here.
+
 ## Pixel art and arena grids
 
 The [pixel and arena guide](docs/pixel-arena.md) covers device-pixel sizing,

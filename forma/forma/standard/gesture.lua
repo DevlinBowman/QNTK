@@ -1,5 +1,6 @@
 -- Keep an exclusive press bound to its original visit across movement.
 -- Recognition is independent of the application's permission to accept a drop.
+local Drag = require("forma.standard.drag.recipe")
 local Gesture = {}
 Gesture.__index = Gesture
 
@@ -8,13 +9,19 @@ function Gesture.new(pointer, options)
     local threshold = options.threshold or 8
     assert(threshold > 0 and threshold < math.huge, "invalid drag threshold")
     return setmetatable({ pointer = pointer, stream = options.stream or "pointer",
-        threshold = threshold, hold = options.hold or math.huge }, Gesture)
+        threshold = threshold, hold = options.hold or math.huge, grab = options.grab }, Gesture)
+end
+
+local function finish(self)
+    local drag = self.drag
+    self.source,self.claim,self.drag,self.config = nil,nil,nil,nil
+    if drag and drag.present then drag.present(nil) end
 end
 
 function Gesture:cancel()
-    if not self.claim then return false end
-    local active = self.claim:cancel()
-    self.claim, self.source = nil, nil
+    if not self.source then return false end
+    local active = self.claim==nil or self.claim:cancel()
+    finish(self)
     return active
 end
 
@@ -22,31 +29,59 @@ function Gesture:press(x,y)
     self:cancel()
     local key, owner, b = self.pointer:pick(x,y)
     if not owner then return end
-    self.claim = self.pointer.ui:capture(self.stream, owner)
+    self.config = Drag.config(owner)
+    if not self.config or self.config.capture~="on_claim" then
+        self.claim = self.pointer.ui:capture(self.stream, owner)
+    end
     self.source, self.x, self.y, self.elapsed, self.dragging = b, x, y, 0, false
     self.u, self.v = (x - b.x) / b.width, (y - b.y) / b.height
+    self.recognized = false
     return key, owner
 end
 
+local function recognize(self,x,y)
+    local config = self.config
+    local threshold = config and config.threshold or self.threshold
+    local hold = config and config.hold or self.hold
+    local dx,dy = x-self.x,y-self.y
+    self.dragging = self.dragging or dx*dx+dy*dy>=threshold*threshold
+    if not self.dragging and self.elapsed<hold then return "press" end
+    if not self.recognized then
+        self.recognized = true
+        local accepted = not self.grab or self.grab(self.source,x,y)
+        if accepted and config then
+            self.claim = self.claim or self.pointer.ui:capture(self.stream,self.source.owner)
+            self.drag = Drag.start(config,self)
+        end
+    end
+    return self.dragging and "drag" or "hold"
+end
+
 function Gesture:move(x,y,dt)
-    if not self.claim then return end
-    if self.claim:status() ~= "held" or not self.pointer:eligible(self.source) then
+    if not self.source then return end
+    if (self.claim and self.claim:status()~="held") or not self.pointer:eligible(self.source) then
         self:cancel()
         return "cancelled"
     end
-    local dx, dy = x - self.x, y - self.y
-    self.elapsed = self.elapsed + (dt or 0)
-    self.dragging = self.dragging or dx * dx + dy * dy >= self.threshold * self.threshold
-    return self.dragging and "drag" or self.elapsed >= self.hold and "hold" or "press", self.source
+    dt = dt or 0
+    self.elapsed = self.elapsed+dt
+    local phase = recognize(self,x,y)
+    if self.drag then Drag.update(self.drag,x,y,dt) end
+    return phase,self.source
+end
+
+function Gesture:pose()
+    return self.drag and self.drag.pose
 end
 
 function Gesture:release(x,y)
     local phase, source = self:move(x,y)
     if not source then return phase end
-    self.claim:release()
-    self.claim, self.source = nil, nil
+    local pose = self:pose()
+    if self.claim then self.claim:release() end
+    finish(self)
     local key, owner, target = self.pointer:pick(x,y)
-    if phase == "drag" then return "drop", source, target end
+    if phase == "drag" then return "drop", source, target, pose end
     if owner ~= source.owner or key ~= source.key or target.occurrence ~= source.occurrence then
         return "cancelled", source
     end

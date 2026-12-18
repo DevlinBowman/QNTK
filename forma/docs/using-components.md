@@ -41,6 +41,64 @@ Use [button state painters](../tests/feedback.lua) for disabled, pressed,
 selected, hovered, focused and normal appearances, in descending precedence.
 A missing state falls back to the normal painter or the button's draw function.
 
+## Attaching drag behavior
+
+`F.attach(handle, name, value)` returns a new definition or declaration. A
+mounted owner exposes the attachment through `owner:behavior(name)`. The
+coordinator for that name decides what to do with it. The runtime stores
+the attachment without invoking it.
+
+Use `owner:behavior_names()` for the ordered names on a mounted visit.
+`owner:replace_behavior(name, expected, value)` replaces an existing attachment
+on that visit only. It returns false while busy, for nil values or a mismatched
+current value. A new lookup sees the replacement. Previously bound work and
+other visits retain their own values.
+
+Attach a drag recipe to the visit that publishes the action region. Use
+`F.button { drag = recipe }` or `F.draggable(handle, recipe)` for a custom
+visual. Continue routing the pointer through `F.gesture` as above.
+
+```lua
+local held
+local recipe = F.drag {
+    anchor = "grab", capture = "on_claim", threshold = 8,
+    present = function(pose) held = pose end,
+}
+local Token = F.button { drag = recipe }
+
+-- In the application's foreground draw pass
+if held then love.graphics.draw(image, held:placement(width, height)) end
+```
+
+The host chooses how to paint the source and the carried image. A plain
+recipe follows the pointer. `anchor="center"` centers the image. The
+default `"grab"` preserves the fractional grip within the pressed region.
+`pose:placement(width, height, x, y, sx, sy)` also accepts an inset and scale
+for artwork fitted inside that region. Capture normally begins on press.
+`"on_claim"` waits for recognition. A recipe can override the gesture's
+threshold and hold time. The optional gesture callback `grab(source,x,y)`
+can decline presentation by returning false. Release and cancellation
+clear `gesture:pose()` and call the active presenter with nil. For a completed
+drop, `gesture:release(x,y)` returns the final drag pose as a fourth result
+when one was presented. The host may use it to start a [motion prefab](prefabs.md).
+
+Supply an ordered `behaviors` list to customize the pose. Each function
+receives `(pose, sample, state)`. Adjust `pose.x`, `pose.y`, `pose.angle` in
+radians or `pose.scale`. The sample supplies logical coordinates, deltas
+`dx,dy`, grip `u,v`, `dt` and elapsed seconds. Every attachment has its own
+state table for each grab. These changes leave hit testing untouched.
+
+```lua
+local effects = require("forma.prefabs.motion")
+local floating = F.drag {
+    behaviors = { effects.lift {scale=1.05}, effects.swing {}, effects.bob {} },
+    present = function(pose) held = pose end,
+}
+```
+
+See the [drag checks](../tests/standard/drag.lua) for custom effects and
+capture retirement. The effects module loads only on explicit request.
+
 ## Structural movement
 
 Wrap each moving occurrence in its own `F.layer` with numeric transitions on
@@ -82,6 +140,8 @@ Call `ui:trace(48)` after mounting to retain up to 48 invalidations. Stop and
 clear history with `ui:trace(0)`. `ui:inspect()` gives the hierarchy, focus,
 captures, transition progress, geometry, surface counts and recent causes.
 Pass root-local coordinates to narrow the report to visible boxes at a point.
+Each reported node has detached `values` for presented numbers, flags and string `id` and `label` properties. Match a published region’s `path` to a node in the same frame. Keep the visit handle for any operation on the owner because another visit can later occupy the same path.
+
 A box can contain a point without accepting actions. Inspect the action channel
 for input authority. Use `visit:explain(name)` for binding provenance and
 `scope:impact(token)` for consumers.

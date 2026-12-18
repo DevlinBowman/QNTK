@@ -77,7 +77,7 @@ Offsets count Unicode code points from zero. Combining marks and joined emoji
 can span multiple cursor steps. Lines break at explicit newlines. Preedit text
 is separate from committed text. Validation and change callbacks run only on edits.
 
-Use `input:gamepad(button)` for D-pad, A and B. `input:semantics()` returns visible
+Use `input:gamepad(button)` for D-pad, A and B. `F.gamepadKey(button)` exposes the same translation used by control routing and navigation to host applications. `input:semantics()` returns visible
 action labels, roles, values, descriptions, bounds and focus in traversal order.
 An application can publish these through its platform adapter. A custom focus
 indicator can use `input.nav:indicator {draw = function(region) ... end}`.
@@ -165,7 +165,7 @@ The shader samples only that layer. Foreground controls stay independent.
 Run `sh tools/package.sh forms /path/to/new-directory` from the Forma
 directory. Choose `core` for rendering, layouts, navigation and text display,
 `forms` to include interactive controls, editing, scrolling and touch,
-or `full` for the complete library including playback. Every distribution
+or `full` for the complete library including playback and [optional prefabs](prefabs.md). Every distribution
 exports `require("forma")`. The destination must be new. Keep each application's
 asset handles, definitions and controllers within one distribution.
 

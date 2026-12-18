@@ -8,6 +8,8 @@ require("tests.contracts")()
 require("tests.scopes")()
 require("tests.buttons")()
 require("tests.routing")()
+require("tests.standard.drag")()
+require("tests.pixels.motion")()
 
 local function run(name, meter)
     local count = 0
@@ -76,3 +78,14 @@ require("tests.arena.regions")
 require("tests.arena.board")
 require("tests.arena.pieces")
 require("tests.pixels.scene")
+
+-- The entire standard suite exercises the independent distribution first.
+for name in pairs(package.loaded) do
+    assert(not name:match("^forma%.prefabs%."), "unexpected prefab import: "..name)
+end
+require("tests.prefabs.spatial")()
+require("tests.prefabs.motion")()
+require("tests.prefabs.catalog")()
+require("tests.prefabs.visual")()
+require("tests.prefabs.regressions")()
+print("Optional spatial and motion prefabs passed")

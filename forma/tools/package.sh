@@ -11,6 +11,7 @@ mkdir "$target"
 printf '%s\n' '-- Load the selected standalone Forma distribution.' "return require(\"forma.profile\")(\"$profile\")" > "$target/forma.lua"
 find forma -type f -name '*.lua' -print | while IFS= read -r file; do
     case "$profile/$file" in
+        core/forma/prefabs/*|forms/forma/prefabs/*) continue ;;
         core/forma/standard/controls/*|core/forma/standard/editing/*) continue ;;
         core/forma/standard/input/scroll*|core/forma/standard/input/touch.lua) continue ;;
         core/forma/standard/playback/*|forms/forma/standard/playback/*) continue ;;

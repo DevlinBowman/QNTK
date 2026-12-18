@@ -2,7 +2,22 @@
 -- history of invalidations, and the records never hold retired visits.
 local Geometry = require("forma.geometry.inspection")
 local Publication = require("forma.geometry.publication")
+local Values = require("forma.runtime.values")
 local Diagnostics = {}
+
+-- Keep the diagnostic snapshot detached. Include numeric and flag values
+-- plus public control identities, leaving arbitrary text and handles out.
+local function presented(v,names)
+    local values = {}
+    for _,name in ipairs(names) do
+        local value = Values.presented(v,name)
+        local kind = type(value)
+        if kind=="number" or kind=="boolean" or (kind=="string" and (name=="id" or name=="label")) then
+            values[name] = value
+        end
+    end
+    return values
+end
 
 function Diagnostics.trace(tree, limit)
     assert(type(limit) == "number" and limit >= 0 and limit % 1 == 0 and limit <= 4096)
@@ -32,6 +47,7 @@ local function add(v, output, x, y, surface)
         for name in pairs(v.cells) do names[#names+1] = name end
         table.sort(names)
         local data = { path = v.path, kind = v.node.kind, key = v.key, bounds = b, properties = names,
+            values = presented(v,names),
             parent = v.parent and v.parent.path, focused = v.tree.focus == v, layer = surface,
             measures = v.measures, arrangements = v.arrangements, cause = v.geometry.cause }
         if v.layer then

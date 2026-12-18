@@ -46,6 +46,7 @@ return function(F)
                 end
             end,
         }
+        if spec.drag then Button = F.draggable(Button,spec.drag) end
         return Definition.action(Button, eligible)
     end
 end

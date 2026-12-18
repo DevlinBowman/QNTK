@@ -11,6 +11,9 @@ return function()
     local frame = ui:inspect(1,1)
     assert(#frame.history == 2 and frame.history[1].cause == "root.value")
     assert(#frame.nodes > 0 and frame.nodes[1].paint_cause == "root.value")
+    assert(frame.nodes[1].values.value==.4)
+    frame.nodes[1].values.value = 0
+    assert(root:presented("value")==.4)
     frame.history[1].cause = "modified"
     assert(ui:inspect().history[1].cause == "root.value" and #ui:inspect(-1,-1).nodes == 0)
     ui:trace(0)

@@ -1,7 +1,7 @@
 -- Check ordered focus against published hit order, nested scroll remainder,
 -- virtual rows and touch transitions using synthetic samples only.
 local F=require("forma")
-love={graphics=require("tests.fixtures.canvas")()}
+_G.love={graphics=require("tests.fixtures.canvas")()}
 love.graphics.intersectScissor=function() end
 local ui=F.new()
 local B=F.button {}:extend {width=20,height=20}
@@ -11,6 +11,10 @@ local nav=F.navigation(F.pointer(ui))
 assert(nav:key("tab")=="a" and nav:key("tab")=="b")
 assert(nav:key("tab",true)=="a" and nav:step(true,false)=="a")
 assert(nav:describe()[1].focused)
+assert(F.gamepadKey("dpright")=="right" and not F.gamepadKey("unbound"))
+assert(nav:key("dpright")=="b" and nav:key("a")=="b")
+nav:key("b")
+assert(not nav:resolve() and nav:step()=="a")
 nav:modal(function(b) return b.key=="b" end)
 assert(nav:step()=="b" and nav:key("escape")=="a")
 local s=ui:mount(F.scroll { width=80,height=60,id="bar", F.column {keyed=true} })

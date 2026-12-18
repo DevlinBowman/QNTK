@@ -1,5 +1,6 @@
 -- Translate host events once for all controls, including capture outside a
 -- slider and exclusive editing. Modal filters share Forma's focus stack.
+local gamepadKey = require("forma.standard.input.gamepad")
 local Router={}
 Router.__index=Router
 
@@ -98,7 +99,7 @@ function Router:key(key,mod,shift)
 end
 
 function Router:gamepad(key)
-    local k=({a="return",b="escape",dpup="up",dpdown="down",dpleft="left",dpright="right"})[key]
+    local k=gamepadKey(key)
     if k then return self:key(k) end
 end
 

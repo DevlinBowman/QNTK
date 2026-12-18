@@ -30,6 +30,16 @@ function Definition.action(handle, eligible)
     return designate(handle, "accepts_action", eligible)
 end
 
+-- Keep arbitrary behavior attachments passive. Only the coordinator
+-- that owns a named behavior interprets it.
+function Definition.attach(handle,name,behavior)
+    assert(type(name)=="string" and name~="" and behavior~=nil,"expected a named behavior")
+    local entries = {}
+    for key,value in pairs(Definition.read(handle).behaviors or {}) do entries[key] = value end
+    entries[name] = behavior
+    return designate(handle,"behaviors",entries)
+end
+
 function Definition.bake(handle)
     return designate(handle, "baked", true)
 end
@@ -91,6 +101,10 @@ end
 
 local function describe(node)
     local result = { kind = node.kind, baked = node.baked, properties = {}, parts = {} }
+    if node.behaviors then
+        result.behaviors = {}
+        for name in pairs(node.behaviors) do result.behaviors[name] = true end
+    end
     result.material, result.resources = node.surface, node.resources
     result.keyed, result.projected = node.keyed, node.projected
     for name, rule in pairs(node.rules) do

@@ -43,7 +43,9 @@ Use `pointer:button` on a channel of buttons. For mixed regions,
 Clear transient hover with `pointer:hover(nil)` on focus loss. The host
 owns drag capture and coordinates outside the root. See the [public tests](../../tests/buttons.lua)
 and Rice family (`quali-on-forma/app/desktop/style.lua`).
-The broader gesture and feedback APIs below remain proposals.
+[Drag attachments](../../docs/using-components.md#attaching-drag-behavior)
+are available through `F.drag` and `F.draggable`. The broader feedback and
+competition APIs below remain proposals.
 
 ## One pointer can have several answers
 
@@ -189,8 +191,8 @@ geometry. A previously returned array is historical. Check owner lifetime,
 discard it on changes to geometry, membership or eligibility and resolve
 current intents separately. Keep using `ui:hit` for ordinary point picks.
 
-The library supplies focus, capture and playback. The recognizers and
-overlay policies above are still proposals. The Quali adapter uses its
+The library supplies focus, capture, drag recognition and playback.
+Recognizer competition and overlay policies remain proposals. The Quali adapter uses its
 existing contextual hover policy on these published rectangles.
 
 Run the same cases with a standard control and an author-built one. Test
