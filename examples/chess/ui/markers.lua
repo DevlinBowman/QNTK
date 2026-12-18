@@ -1,5 +1,5 @@
--- Share the same shape and color vocabulary between board squares and the
--- sidebar switches. Shape distinguishes states even without color.
+-- Keep the sidebar key and square inspection borders in the same palette
+-- as the movement outline and danger colors on the pieces.
 local g = love.graphics
 local M = {mint={.37,.95,.74},coral={1,.43,.32},gray={.83,.87,.82}}
 local dark = {.055,.16,.16}
@@ -31,7 +31,7 @@ end
 function M.outline(color)
     g.setColor(color)
     g.setLineWidth(3)
-    g.line(3,3,77,3,77,77,3,77,3,3)
+    g.line(6,6,74,6,74,74,6,74,6,6)
 end
 
 return M

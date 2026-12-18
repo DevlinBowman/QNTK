@@ -1,99 +1,83 @@
--- Draw six original silhouettes in an 80-unit square. Each piece shares the
--- same plinth and contrasting edge so both sides read on either tile.
+-- Each piece sheet has four poses per side. Legal destinations reuse
+-- the selected sprite and phase, with a smaller silhouette over captures.
+local F = require("forma")
+local Motion = require("forma.standard.pixels.motion")
+local still = {0,0,0,0}
+local B = require("rules.board")
+local markers = require("ui.markers")
 local g = love.graphics
-local face,edge
-local function shape(...)
-    local points = {...}
-    g.setColor(edge)
-    g.setLineWidth(4)
-    g.polygon("line",points)
-    g.setColor(face)
-    g.polygon("fill",points)
+local square = {x=0,y=0,w=80,h=80}
+local frames = {width=16,height=16,columns=4,count=8}
+local corner = {x=3,y=3,w=36,h=36}
+local catalog = F.assets {name="chess.pieces"}
+local definitions = require("pieces.catalog").items()
+local pieces = {}
+for kind,name in ipairs(B.pieceNames) do
+    local appearance = definitions[kind].appearance
+    pieces[kind] = catalog:sheet(name,{
+        image={path=appearance.path,pixel=true},
+        frames=frames,
+    })
+end
+local effect = catalog:shader("status",{code=require("ui.piece_effect")})
+
+local Pieces = {}
+
+-- The bottom row of every pose contains the feet. Exclude the shader's
+-- outline padding, using the same physical pixel fit as the full sprite.
+function Pieces.footprint(viewportScale,kind)
+    local fit = math.min(square.w/(frames.width+2),square.h/(frames.height+2))
+    local pitch = F.pixels.scale(fit,viewportScale*F.pixels.dpi(g))
+    return {depth=pitch*frames.height/2,left=3*pitch,right=(kind==B.pawn and 2 or 3)*pitch}
 end
 
-local function ball(x,y,r)
-    g.setColor(edge)
-    g.circle("fill",x,y,r+2)
-    g.setColor(face)
-    g.circle("fill",x,y,r)
+local function drawPose(sheet,frame,box,style,shader)
+    local pickup = style.pickup
+    local w,h = sheet:dimensions()
+    local x,y,scale = F.pixels.fit(box,w+2,h+2,g)
+    if pickup then
+        local sx,sy = pickup.scaleX or 1,pickup.scaleY or 1
+        local u,v = (pickup.pivotX or .5)-.5,(pickup.pivotY or .5)-.5
+        -- Reserve both sides of the quad for extension about an off-center pivot.
+        local spanX = w*math.max(1,sx+2*math.abs(u*(1-sx)))+2
+        local spanY = h*math.max(1,sy+2*math.abs(v*(1-sy)))+2
+        local px,py,width,height,transform,steps = Motion.project(pickup,box,spanX,spanY,scale,g,style.pixelMode)
+        shader:send("deform",{sx,sy,u*w,v*h})
+        shader:send("pixelMotion",transform)
+        shader:send("outlineRadius",steps)
+        g.draw(sheet:get(),sheet:quad(frame),px,py,0,width/w,height/h,w/2,h/2)
+        shader:send("pixelMotion",still)
+        return
+    end
+    local sx,sy = scale*(w+2)/w,scale*(h+2)/h
+    g.draw(sheet:get(),sheet:quad(frame),x,y,0,sx,sy)
 end
 
-local function mark(...)
-    g.setColor(edge)
-    g.setLineWidth(2.5)
-    g.line(...)
+local function draw(borrow,value,phase,style)
+    local sheet = borrow(pieces[math.abs(value)])
+    local frame = phase + (value<0 and 4 or 0)
+    local shader = borrow(effect):get()
+    local previous = g.getShader()
+    shader:send("mobile",style.mobile or false)
+    shader:send("danger",style.danger or false)
+    shader:send("projection",style.projection or false)
+    shader:send("outlineInk",markers.mint)
+    g.setShader(shader)
+    g.setColor(1,1,1,1)
+    drawPose(sheet,frame,style.capture and corner or square,style,shader)
+    g.setShader(previous)
 end
 
-local function neck(w)
-    shape(40-w,32,40+w,32,54,57,26,57)
-    shape(27,33,53,33,51,37,29,37)
+function Pieces.draw(borrow,input,info,frame,pickup)
+    draw(borrow,info.value,frame,{
+        mobile=input.mobility and info.mobility=="mobile",
+        danger=input.danger and info.attackers~=nil,
+        pickup=pickup,pixelMode=input.pixelMode,
+    })
 end
 
-local function pawn()
-    neck(6)
-    ball(40,25,10)
+function Pieces.project(borrow,source,frame,capture)
+    draw(borrow,source.value,frame,{projection=true,capture=capture})
 end
 
-local function knight()
-    shape(25,57,41,33,51,20,58,31,59,47,55,57)
-    shape(22,18,35,22,32,33)
-    shape(34,25,32,12,44,19)
-    shape(18,36,31,20,42,18,51,20,53,29,35,40,21,43)
-    g.setColor(edge)
-    g.circle("fill",32,28,2.3)
-    mark(35,40,45,34,46,30)
-    mark(52,29,55,42)
-end
-
-local function bishop()
-    neck(7)
-    ball(40,13,3)
-    shape(40,16,52,28,49,35,31,35,28,28)
-    mark(33,22,41,30)
-end
-
-local function rook()
-    shape(28,28,52,28,54,57,26,57)
-    shape(20,18,60,18,57,31,23,31)
-    mark(33,16,33,24)
-    mark(47,16,47,24)
-    mark(27,36,53,36)
-end
-
-local function queen()
-    neck(9)
-    shape(20,23,60,23,52,35,28,35)
-    shape(20,23,32,32,28,35)
-    shape(31,31,40,15,49,31)
-    ball(20,21,3)
-    ball(40,14,3)
-    ball(60,21,3)
-    mark(26,32,54,32)
-end
-
-local function king()
-    neck(8)
-    g.setColor(edge)
-    g.setLineWidth(8)
-    g.line(40,9,40,26)
-    g.line(32,16,48,16)
-    g.setColor(face)
-    g.setLineWidth(4)
-    g.line(40,10,40,25)
-    g.line(33,16,47,16)
-    shape(24,24,56,24,58,29,51,36,29,36,22,29)
-end
-
-local paint = {pawn, knight, bishop, rook, queen, king}
-local ivory, ink = {1,.963,.85}, {.075,.143,.147}
-return function(piece)
-    g.push("all")
-    g.setLineJoin("bevel")
-    g.setColor(.04,.1,.1,.19)
-    g.ellipse("fill",40,65,24,4)
-    face = piece>0 and ivory or ink
-    edge = piece>0 and ink or {.81,.87,.77}
-    paint[math.abs(piece)]()
-    shape(24,56,56,56,61,62,61,64,19,64,19,62)
-    g.pop()
-end
+return Pieces

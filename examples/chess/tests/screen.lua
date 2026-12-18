@@ -1,13 +1,50 @@
 -- Drive real Forma regions against its graphics fixture without opening a window.
 _G.love = {}
-local fixture = require("tests.text.fixture")
-local g = fixture.graphics()
-g.newFont = fixture.font
+local g = require("tests.surfaces.fixture")()
+
+-- Use the actual PNG dimensions so Forma validates the atlas and a missing
+-- file fails even when the example is run outside the SDK checkout.
+local newImage = g.newImage
+function g.newImage(path)
+    local file = assert(io.open(path,"rb"))
+    local header = file:read(24)
+    file:close()
+    assert(header:sub(2,4)=="PNG" and header:sub(13,16)=="IHDR")
+    local image = newImage(path)
+    function image:getDimensions()
+        return header:byte(19)*256+header:byte(20),header:byte(23)*256+header:byte(24)
+    end
+    return image
+end
+-- Public Pixel has one em of advance per character, including spaces.
 local font = g.newFont(12)
+function g.newFont(path,size,hinting,dpi)
+    assert(path=="assets/fonts/PublicPixel.otf")
+    local file = assert(io.open(path,"rb"))
+    file:close()
+    assert(hinting=="mono" and dpi==1 and size%1==0)
+    local face = require("tests.text.fixture").font(size,size)
+    function face:setFilter(min,mag)
+        assert(min=="nearest" and mag=="nearest")
+        self.pixel = true
+    end
+    return face
+end
 function g.getFont() return font end
 function g.getDimensions() return 1000,720 end
 local function noop() end
-g.line,g.polygon,g.ellipse,g.circle,g.setLineWidth,g.setLineJoin = noop,noop,noop,noop,noop,noop
+g.line,g.polygon,g.circle,g.setLineWidth = noop,noop,noop,noop
+function g.getShader() return g.shader end
+local newShader = g.newShader
+function g.newShader(code)
+    local shader = newShader(code)
+    local send = shader.send
+    function shader:send(key,value)
+        self[key] = value
+        send(self,key,value)
+    end
+    return shader
+end
 local mount = require("qntk").screen
 local layout = require("ui.screen")
 local B = require("rules.board")
@@ -21,8 +58,31 @@ local function displayed(screen,expected)
     error("Missing text: "..expected)
 end
 
+local function artwork()
+    assert(#g.images==7 and #g.samples==33)
+    local board = g.samples[1]
+    assert(board.object.min=="nearest" and board.quad.w==132 and board.quad.x==14)
+    local poses = {}
+    for i=2,33 do
+        local sample = g.samples[i]
+        assert(sample.object.mag=="nearest" and sample.shader)
+        local quad = sample.quad
+        assert(quad.w==16 and quad.h==16)
+        poses[quad] = true
+    end
+    local count = 0
+    for _ in pairs(poses) do count = count+1 end
+    assert(count==12)
+end
+
 local function opening(screen)
     displayed(screen,"White to move")
+    artwork()
+    require("tests.pixels")(screen,g)
+    require("tests.animation").opening(screen,g)
+    require("tests.pickup")(screen,g)
+    displayed(screen,"Animations")
+    displayed(screen,"Art by GCHOC / bz.gamedev")
     displayed(screen,"20 legal moves")
     local input = screen.input
     assert(input.guide.mobile==10 and input.guide.blocked==6 and input.guide.attacked==0)
@@ -42,7 +102,7 @@ end
 local function promotion(screen,click)
     click(84,156)
     click(84,76)
-    for kind=2,5 do assert(screen.input.promotion[kind]) end
+    for kind=2,5 do assert(screen.input.move.choices[kind]) end
     screen:draw()
     screen:point(747,239)
     assert(screen.input.preview.check)
@@ -50,7 +110,7 @@ local function promotion(screen,click)
     assert(not screen.input.preview.check)
     click(933,239)
     assert(screen.input.match.view.board[B.id("a8")]==B.knight)
-    assert(not screen.input.promotion and not screen.input.preview)
+    assert(not screen.input.move.choices and not screen.input.preview)
 end
 
 return function(open)
@@ -62,11 +122,11 @@ return function(open)
     end
     opening(screen)
     click(404,556)
-    assert(screen.input.selected==B.id("e2"))
+    assert(screen.input.move.selected==B.id("e2"))
     screen:point(404,396)
     displayed(screen,"Preview   e2 – e4")
     screen:leave()
-    assert(not screen.input.preview and screen.input.selected==B.id("e2"))
+    assert(not screen.input.preview and screen.input.move.selected==B.id("e2"))
     click(404,396)
     assert(game.view.turn==2 and game.view.board[B.id("e4")]==B.pawn)
     displayed(screen,"Black to move")
@@ -76,11 +136,15 @@ return function(open)
     assert(game.view.turn==1 and #game.view.moves==0)
     click(404,556)
     click(404,396)
+    click(324,156)
+    click(324,316)
+    require("tests.animation").threats(screen,g)
     click(900,650)
-    assert(game.view.turn==2)
+    assert(game.view.turn==1 and #game.view.moves==2)
     click(900,650)
     assert(game.view.turn==1 and #game.view.moves==0)
     screen:close()
+    for _,image in ipairs(g.images) do assert(image.released) end
     game:close()
     game = open("7k/P7/8/8/8/8/8/4K3 w - - 0 1")
     screen = mount(layout(game:controls()))

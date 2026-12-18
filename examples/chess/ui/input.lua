@@ -1,72 +1,35 @@
--- Point, inspect and submit using the same Forma keys and Porta routes.
--- Selection and previews are temporary. Only a click can submit a move.
+-- Connect square and promotion keys to Move. Chess owns the display
+-- preferences, starting focus and visual guide.
+local Move = require("rules.route")
+local B = require("rules.board")
+local Keys = require("ui.keys")
 local Guide = require("ui.guide")
 local Input = {}
-Input.__index = Input
+local nextMode = {native="fine",fine="screen",screen="native"}
+
+local function toggle(input,key)
+    if key=="pixelMode" then
+        input.pixelMode = nextMode[input.pixelMode]
+        return true
+    end
+    if key=="mobility" or key=="danger" or key=="animations" then
+        input[key] = not input[key]
+        return true
+    end
+end
 
 function Input.new(match)
-    return setmetatable({match=match,guide=Guide.index(match),targets={},
-        mobility=true,danger=true},Input)
+    local input = Move:input(match,{
+        value=Keys.value,choiceKey=Keys.promotion,
+        undo="undo",restart="new",control=toggle,
+        index=Guide.index,preview=Guide.preview,
+        home=function(ui) return Keys.square(B.id(ui.seat==1 and "e2" or "e7")) end,
+        focus=function(guide,id,selected) return guide.pieces[id] or guide.pieces[selected] end,
+    })
+    input.mobility,input.danger,input.animations = true,true,true
+    input.pixelMode = "native"
+    input.move = input.selection
+    return input
 end
 
-function Input:clear()
-    self.selected,self.promotion,self.confirm = nil,nil,nil
-    self.focus,self.preview,self.hover = nil,nil,nil
-    self.targets = {}
-end
-
-function Input:finish(ok,problem)
-    self:clear()
-    self.guide = Guide.index(self.match)
-    self.error = not ok and tostring(problem) or nil
-end
-
-function Input:select(id)
-    local previous = self.selected
-    self:clear()
-    if previous==id then return end
-    self.focus = self.guide.pieces[id]
-    if self.focus and self.focus.moves>0 then
-        self.selected = id
-        self.targets = self.focus.targets
-    end
-end
-
-local function square(key)
-    if key then return tonumber(key:match("^s(%d+)$")) end
-end
-
-function Input:point(key)
-    if key==self.hover then return end
-    self.hover,self.preview = key,nil
-    local id = square(key)
-    local choices = self.targets[id]
-    local route = choices and choices[0]
-    if self.promotion then route = self.promotion[tonumber(key)] end
-    self.focus = self.guide.pieces[id] or self.guide.pieces[self.selected]
-    if route then self.preview = Guide.preview(self.match,route) end
-end
-
-function Input:activate(key)
-    if key=="mobility" or key=="danger" then
-        self[key] = not self[key]
-    elseif key=="new" then
-        if self.confirm then return self:finish(self.match:restart()) end
-        self:clear()
-        self.confirm = true
-    elseif key=="undo" and self.match.canUndo then
-        self:finish(self.match:undo())
-    elseif self.promotion and self.promotion[tonumber(key)] then
-        self:finish(self.match:play(self.promotion[tonumber(key)]))
-    elseif self.promotion then
-        self:clear()
-    else
-        local id = square(key)
-        local choices = self.targets[id]
-        if not choices then return self:select(id) end
-        if choices[0] then return self:finish(self.match:play(choices[0])) end
-        self.promotion = choices
-        self.preview = nil
-    end
-end
 return Input

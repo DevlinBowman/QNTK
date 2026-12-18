@@ -1,7 +1,7 @@
 -- Describe the focused piece or hypothetical move using only published
 -- attacks and legal choices. A projected move never changes the turn.
 local B = require("rules.board")
-local names = {"pawn","knight","bishop","rook","queen","king"}
+local names = B.pieceNames
 
 local function sources(attackers)
     if not attackers then return "Not under direct attack" end
@@ -13,7 +13,7 @@ end
 
 local function preview(move)
     local title = "Preview   "..B.name(move.from).." – "..B.name(move.id)
-    local detail = move.check and "Gives check" or "Click to play"
+    local detail = move.check and "Gives check" or "Ready to play"
     if move.movement then
         detail = move.movement..(move.check and " · check" or "")
     elseif move.promotion>0 then
@@ -23,7 +23,7 @@ local function preview(move)
 end
 
 local function inspect(info,finished)
-    local side = info.value>0 and "White" or "Black"
+    local side = B.playerNames[info.value>0 and 1 or 2]
     local title = side.." "..names[math.abs(info.value)].."   "..B.name(info.id)
     local detail
     if finished then detail = "Game over"

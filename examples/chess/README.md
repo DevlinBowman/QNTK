@@ -10,17 +10,39 @@ Click **e2** and then **e4**. Black can reply with **e7** and **e5**. Select the
 
 Close the window and launch again. The last completed move, turn and history return. **Undo** takes back the most recent move made since launch. **New game** asks for a second click before replacing the one local save in LÖVE’s `qntk-chess/matches` directory.
 
+## Try the same move four ways
+
+From the opening position White starts navigation on **e2**. Black starts on **e7**.
+
+- **Mouse** — click e2 then e4, or hold and drag the pawn. It swings from the point you grabbed and keeps animating even when board animations are paused. Release over a legal square to move. On a miss, the piece falls straight down until its feet touch the next horizontal grid line, even over an empty square. It squashes and stretches with its feet planted, flips once and lands upright on its starting square.
+- **Keyboard** — press Enter, Up twice, then Enter. Alternatively hold Space, move up twice and release.
+- **Controller** — press A, move up twice with the D-pad or stick, then press A. Alternatively hold X, move up twice and release X.
+- **Touch** — tap the source and target or drag a piece onto a destination.
+
+The gold outline tracks keyboard and controller focus. Escape, B or right click cancels. Promotion restricts focus to the four choices. The [device tests](tests/devices.lua) compare the serialized position reached by each path. [Input profiles](../../docs/input.md) map physical controls to intents.
+
+## Artwork
+
+Board and piece art by [GCHOC / bz.gamedev](https://bzgamedev.itch.io), released under [CC0](assets/ReadMe.txt). [The board](ui/board.lua) uses bordered variant 1. Set `variant` to `3` for the black frame. The [six piece sheets](assets/Chess%20Pieces/) each contain four 16×16 poses across, with White above Black. [The renderer](ui/pieces.lua) uses the same sheets for pieces and move silhouettes. The board and held piece use separate Forma clocks with a 250 ms pose interval.
+
+[Public Pixel](assets/fonts/PublicPixel.otf) v1.24 by [GGBotNet](https://ggbot.net) is the typeface for the board and controls. Its [CC0 license](assets/fonts/License.txt) is included with the font.
+
+[Forma’s pixel grid](../../forma/docs/pixel-arena.md) centers the sprites at whole physical scales. The board fills the same 64 controls at every window size. [Text](ui/text.lua) uses Forma’s typography projector to rasterize Public Pixel at the current display scale and snap each line to the physical grid.
+
 ## Read the board
 
 The turn banner changes color with the player. It shows the active side even while you inspect an opposing piece. The count below it includes each legal promotion choice.
 
-- A **mint dot** marks a piece with at least one legal move. A **dash** marks an active piece with none. The waiting side has neither marker.
-- A **coral diamond** marks an attacked piece on either side. Hover over it to outline its attackers and see their squares. The count covers both sides. A pinned piece can still attack a square under chess rules, so an attack marker alone does not guarantee a legal capture.
-- Click either sidebar switch to hide that set of markers. The moves you can play stay the same.
+- A **mint outline** follows the silhouette of each piece the active player can legally move. Blocked pieces and the waiting side keep their usual edges.
+- An attacked piece turns **coral for White** or **deep red for Black**. It keeps its mint outline if it can move. Hover over it to outline its attackers and see their squares. The count covers both sides. A pinned piece can still attack a square under chess rules, so the danger color alone does not guarantee a legal capture.
+- Select a piece to see its **silhouette** on every legal destination. A small silhouette in the corner keeps a capture target visible.
+- The sidebar switches control movement outlines, danger colors and **Animations**. Pause or resume the current pose without changing the selection, turn or saved position.
+
+Select **Pixel grid** to cycle held pieces through **Native**, **Fine** and **Screen**. At the default 4× sprite scale, movement and rotation resolve in blocks of 4, 2 or 1 display pixels respectively. Native is the initial setting. All three keep the original colors, a one-artwork-pixel outline, and full pointer precision for drops. The [pickup attachment](ui/pickup.lua) uses [Forma prefabs](../../forma/docs/prefabs.md). Tune lift, swing, bob, fall timing and landing in the [motion profile](ui/motion/profile.lua). In `fall = motion.fall { duration=.24, speed=2, ease=motion.ease.quadIn }`, change `speed` to 3 for an 80 ms descent or 1 for 240 ms. Set `ease=motion.ease.linear` for constant speed. The separate `impact` recipe controls compression and recovery. The [return path](ui/motion/rebound.lua) uses the captured square and sprite footprint independently of the pointer's drop target.
 
 Try **e2–e4**, then **d7–d5**. Both pawns are attacked. Select the pawn on **e4** and hover over **d5**. The preview shows the black queen on **d8** attacking the pawn after the capture. Press Escape to cancel, or click **d5** to play it. Hover over a promotion choice to preview that specific piece.
 
-[The guide](ui/guide.lua) indexes the legal routes for each turn. [The surface](surface.lua) uses Strata’s existing `Attacks` and `InCheck` queries for the current position and Porta's move previews. Hovering runs the move on a temporary branch. Only submitting the move writes a Memoria checkpoint.
+[QNTK selection](../../qntk/interaction/selection.lua) indexes legal routes once per decision. [The guide](ui/guide.lua) combines those choices with attacks. [The surface](surface.lua) uses Strata’s existing `Attacks` and `InCheck` queries for the current position and Porta's move previews. Hovering runs the move on a temporary branch. Only submitting the move writes a Memoria checkpoint.
 
 ## Define a piece
 
@@ -28,7 +50,7 @@ Start with [all six piece declarations](pieces/standard.lua). [Chess](chess.lua)
 
 Read each offset as `{dx, dy}` in files and ranks. The knight and king use board offsets. The pawn sets `relative = true`, so Black rotates the same offsets by half a turn. The two capture offsets drive attacks, ordinary captures and en passant. Sliding pieces use lines because blockers affect how far they can travel.
 
-Run `luajit tools/audits/pawn.lua variant` from the QNTK root after building Strata. This changes the pawn in memory for one test process. It removes the double step and offers knight before rook as the only promotions. It checks acceptance, preview and resumed history without touching a player's save.
+Run `luajit tools/audits/pawn.lua variant` from the QNTK root after building Strata. This changes the pawn in memory for one test process. It removes the double step and offers knight before rook as the only promotions. It checks acceptance, focus, preview and resumed history without touching a player's save.
 
 The [second mover test](../../tests/integration/movers.lua) gives a rook two ways to reach d4 from d2. Only one grants an en passant reply. See [how to declare overlapping moves](../../docs/authoring.md#two-ways-to-reach-one-square). This variant runs headlessly in its own process with an in-memory save.
 
@@ -36,9 +58,11 @@ The king declares Travel and Castle separately. A second movement may reach the 
 
 ## Position identity and save compatibility
 
-This example uses **chess-v3**. A unit keeps its starting square number as its match-local ID even when another occupant takes that square. Empty squares use zero. Promotion retains the unit. A move links to the selected movement event when applicable, and an en passant capture links back to the step that granted it. An en passant right supplied by an initial FEN has no previous event.
+This example uses **chess-v4**. A unit keeps its starting square number as its match-local ID even when another occupant takes that square. Empty squares use zero. Promotion retains the unit. A move links to the selected movement event when applicable, and an en passant capture links back to the step that granted it. An en passant right supplied by an initial FEN has no previous event.
 
-[Chess](game.lua) registers direct migrations from chess-v1 and chess-v2. On open, QNTK restores the legacy rulebook and calls the [game's converter](rules/migrate.lua). It replays the committed moves on a fork, compares the starting and final boards and checks replay. QNTK and Memoria verify the converted match before replacing the saved generation. Unknown formats and failed conversions leave the original intact.
+A successful take publishes [Captured](rules/capture.lua) under the same Move as Moved. The fact records the two unit IDs, the victim’s original kind and side, the source, the destination, the victim’s square and the movement step when present. This also covers en passant and promotion captures. The public `captures` history and the submitting player’s receipt use the same fact. Failed moves roll back the fact with the board changes.
+
+[Chess](game.lua) registers direct migrations from chess-v1, chess-v2 and chess-v3. On open, QNTK restores the legacy rulebook and calls the [game's converter](rules/migrate.lua). It replays the committed moves on a fork, compares the starting and final boards and checks replay. QNTK and Memoria verify the converted match before replacing the saved generation. Unknown formats and failed conversions leave the original intact.
 
 ## Follow e2 to e4
 
@@ -46,7 +70,7 @@ Start with [main.lua](main.lua) and [game.lua](game.lua). These declare the appl
 
 1. **Strata** opens [the chess rulebook](rules/game.lua). [Movement](rules/movement.lua) supplies possible destinations. The final king safety guard runs after applying each candidate, so a move exposing the king rolls back.
 2. **Porta** binds a human to each side. [The surface](surface.lua) publishes the board and history, and proposes moves for the active side. Strata checks them before the client receives its decision. One route contains `from=15` and `to=31`, the [square IDs](rules/board.lua) for e2 and e4.
-3. **Forma** draws 64 [square buttons](ui/board.lua). The [guide](ui/guide.lua) groups the player’s routes once per turn. The [input handler](ui/input.lua) selects the destinations for e2. Clicking e4 submits the original route. The interface never calculates pawn movement.
+3. **Forma** draws 64 [square buttons](ui/board.lua). The [selection model](../../qntk/interaction/selection.lua) preserves each original choice. The [input handler](ui/input.lua) selects the destinations for e2. Clicking e4 submits the original route. The interface never calculates pawn movement.
 4. **Memoria** saves the accepted Strata session. The match then asks Black's client for its decision. If saving fails, the match switches back to the pre-move fork and reports the failure. On restart the same checkpoint restores the board and move history.
 
 The screen receives scoped controls from QNTK. Its input handler passes the chosen row to `match:preview(route)` on hover and `match:play(route)` on click. Read [the benchmark](../../docs/chess-benchmark.md) to see which responsibilities moved out of the application.

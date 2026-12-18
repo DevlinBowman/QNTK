@@ -4,21 +4,51 @@ local F = require("forma")
 local Input = require("ui.input")
 local board = require("ui.board")
 local panel = require("ui.panel")
+local Pieces = require("ui.pieces")
+local Pickup = require("ui.pickup")
+local text = require("ui.text")
+
+local bounds = {x=0,y=0,w=1000,h=720}
+
+local function body(input)
+    local Held = F.visual {
+        width=bounds.w,height=bounds.h,
+        properties={frame=1,x=0,y=0,angle=0,scale=1,scaleX=1,scaleY=1,pivotX=.5,pivotY=.5},
+        draw=function(c,_,_,borrow)
+            local id,pose = Pickup.current(input,c)
+            if id then Pieces.draw(borrow,input,input.guide.pieces[id],c.frame,pose) end
+        end,
+    }
+    local plane = F.plane(bounds)
+    plane:add(bounds,F.row {gap=38,F.part("board",board(input)),panel(input)})
+    plane:add(bounds,F.part("held",Held {}))
+    return F.with_resources(plane:build(),F.resources {graphics=love.graphics})
+end
+
+local function poses(clock)
+    return F.frames {clock=clock,count=4,interval=.25,loop=true}
+end
 
 return function(match)
     local input = Input.new(match)
-    local g = love.graphics
-    local font = g.newFont(14)
+    local muted = {.67,.78,.73}
     return {
-        width=1000,height=720,x=44,y=36,
-        input=input,
-        body=F.row {gap=38,board(input),panel(input)},
+        width=bounds.w,height=bounds.h,x=44,y=36,
+        match=match,input=input,
+        body=body(input),
+        playback=function(root,_,viewport,playMotion)
+            return Pickup.bind(input,root,playMotion,function(piece)
+                local _,_,scale = viewport()
+                return Pieces.footprint(scale,math.abs(piece.value))
+            end)
+        end,
+        animations={board=poses("motion"),held=poses("pickup")},
+        animationRate=function() return input.animations and 1 or 0 end,
         underlay=function()
-            g.setFont(font)
-            g.setColor(.67,.78,.73)
+            text("Art by GCHOC / bz.gamedev",10,678,655,muted,240)
             for i=0,7 do
-                g.print(string.char(97+i),36+i*80,650)
-                g.print(tostring(8-i),-24,32+i*80)
+                text(string.char(97+i),16,32+i*80,652,muted)
+                text(tostring(8-i),16,-30,32+i*80,muted)
             end
         end,
     }

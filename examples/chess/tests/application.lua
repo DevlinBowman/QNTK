@@ -3,7 +3,7 @@
 return function(qntk,chess)
     local game = {rules=chess.rules,players=chess.players,seat=chess.seat,surface=chess.surface}
     local layout = require("ui.screen")
-    local controls
+    local controls,input
     local g = love.graphics
     local dimensions = g.getDimensions
     g.getDimensions = function() return 500,400 end
@@ -11,23 +11,30 @@ return function(qntk,chess)
         game=game,
         screen=function(player)
             controls = player
-            return layout(player)
+            local page = layout(player)
+            input = page.input
+            return page
         end,
     }
+    local function click(x,y,b)
+        love.mousepressed(x,y,b)
+        love.mousereleased(x,y,b)
+    end
     love.load()
     love.draw()
-    love.mousepressed(202,298,2)
-    love.mousepressed(202,218,1)
+    require("tests.rebound")(input)
+    click(202,298,2)
+    click(202,218,1)
     assert(controls.view.turn==1)
-    love.mousepressed(202,298,1)
+    click(202,298,1)
     love.mousemoved(202,218)
     love.mousefocus(false)
     love.keypressed("escape")
-    love.mousepressed(202,218,1)
+    click(202,218,1)
     assert(controls.view.turn==1)
-    love.mousepressed(202,298,1)
-    love.mousepressed(202,218,1)
-    assert(controls.view.turn==2 and #controls.view.moves==1)
+    click(202,298,1)
+    click(202,218,1)
+    assert(controls.view.turn==2 and #controls.view.moves==1 and not input.flight)
     love.quit()
     assert(not controls.view and not controls.session)
     g.getDimensions = dimensions

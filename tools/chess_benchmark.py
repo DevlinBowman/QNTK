@@ -30,6 +30,7 @@ def report():
 def test_external():
     with tempfile.TemporaryDirectory(prefix="QNTK game ") as folder:
         game = Path(folder)
+        shutil.copytree(CHESS / "assets", game / "assets")
         for source in CHESS.rglob("*.lua"):
             destination = game / source.relative_to(CHESS)
             destination.parent.mkdir(parents=True, exist_ok=True)
