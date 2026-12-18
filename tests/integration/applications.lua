@@ -85,4 +85,32 @@ end
 checkPrice(paid)
 checkPrice(paid:restore(paid:save()))
 checkPrice(paid:replay())
-print("Normalized uses, bound operands and skipped identical applications passed")
+-- The application history indexes executions. A grouped pair, repeated
+-- twice, contributes two openings. A directly queued operation contributes one.
+local function packetHistory()
+    local Trace = require("inspector.strata.trace")
+    local Task = Q.Action "Task" {}
+    local Pair = Task:define "Pair" {build=function()
+        return {a.invoke(Ship,1),a.invoke(Ship,2)}
+    end}
+    local Later = Task:define "Later" {build=function() return a.queue(a.actor(),Ship,3) end}
+    local Plan = Q.Concept "Plan" {jobs=Q.Parameter.many(Task.check)}
+    local plan = Plan "Schedule" {jobs={Pair{},Later{}}}
+    local catalog = S.catalog()
+    local steps = Task:compose(plan,"jobs",{},catalog:scope(plan))
+    local submit = D.command("Schedule","",{a.times(2,steps[1]),steps[2]})
+    submit.declaration = plan
+    local spec = catalog:compile{entities={{id=1}},definitions={
+        submit,D.procedure(Ship,"amount:int",{}),
+    }}
+    local s = Q.strata.open(arg[1],spec)
+    assert(s:submit(1,"Schedule",{}))
+    local trace = Trace.new(s,{Definitions={}})
+    assert(not trace:index())
+    local sites = trace.applications[plan.id]
+    assert(#sites["jobs.1"]==2 and #sites["jobs.2"]==1)
+    assert(s:entry(sites["jobs.1"][1]).kind=="packet")
+    assert(s:entry(sites["jobs.2"][1]).kind=="enqueue")
+end
+packetHistory()
+print("Normalized uses, application history and skipped identical applications passed")

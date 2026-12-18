@@ -4,6 +4,9 @@ local Rows = require("inspector.inspection.rows")
 local Trace = require("inspector.strata.trace")
 local catalog = require("inspector.strata.catalog")
 local objects = require("inspector.strata.objects")
+local Declarations = require("inspector.strata.declarations")
+local decisions = require("inspector.strata.decisions")
+local Configuration = require("inspector.strata.configuration")
 local Source = {}
 Source.__index = Source
 
@@ -20,6 +23,7 @@ function Source:open(open,game,options)
     self.names = game.entityNames or {}
     local hosted = setmetatable({rules=rules},{__index=game})
     local match,why,detail = open(hosted,options)
+    if match then self.configuration=Configuration.new(open,game,match.library) end
     self.match = match
     return match,why,detail
 end
@@ -45,6 +49,9 @@ local reports = {
 
 local function strata(self,path,offset)
     local section,s = path[1],self.session
+    if section=="Declarations" then return Declarations.read(self,path,offset) end
+    if section=="Configuration" then return self.configuration:read(path,offset) end
+    if section=="Eligibility" then return decisions(self.match:controls(),path,offset,2) end
     if section=="Records" then return records(s,self.catalog.collections,path,offset) end
     if section=="Objects" then return objects(self,path,offset) end
     if section then
@@ -56,6 +63,11 @@ local function strata(self,path,offset)
     for _,name in ipairs({"Fields","Definitions","Rules"}) do
         rows:add(name,#Rows.keys(self.catalog[name]).." declared",{key=name})
     end
+    for _,collection in ipairs(self.catalog.collections) do
+        if collection=="Symbol" then rows:add("Declarations","Contracts and uses",{key="Declarations"}) end
+    end
+    if self.configuration then rows:add("Configuration","Isolated opening",{key="Configuration"}) end
+    rows:add("Eligibility","Participant decisions",{key="Eligibility"})
     rows:add("Records",#self.catalog.collections.." collections",{key="Records"})
     for _,name in ipairs({"Storage","Lookups","Retention"}) do
         rows:add(name,"Inspect",{key=name})

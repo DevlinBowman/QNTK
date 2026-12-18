@@ -1,4 +1,4 @@
--- Own the companion's read-only cursors and overlay switches. Snapshots
+-- Own the companion's navigation and overlay switches. Snapshots
 -- follow completed draws so input regions and geometry refer to one frame.
 local Runtime = require("inspector.inspection.runtime")
 local Layout = require("inspector.inspection.layout")
@@ -84,6 +84,11 @@ function Browser:navigate(request)
                 return true
             end
             if link.region then return true,link.region,link.name end
+            if link.edit then
+                self.source.configuration:apply(link)
+                self:reset()
+                return true
+            end
         end
         Cursor.move(self,op,link)
     else return false end
@@ -99,6 +104,7 @@ local function sameLinks(before,after)
     for i,link in pairs(after) do
         local prior = before[i]
         if not prior or prior.key~=link.key or prior.path~=link.path or prior.object~=link.object then return false end
+        if prior.edit~=link.edit or prior.setting~=link.setting or prior.value~=link.value then return false end
         if prior.entity~=link.entity or prior.name~=link.name or prior.tab~=link.tab then return false end
         if prior.route and not link.route then return false end
         if link.route and (not prior.route or #prior.route~=#link.route) then return false end

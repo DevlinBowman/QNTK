@@ -12,6 +12,10 @@ return function(spec)
         definitions[d.name] = {kind=d.kind,parameters=d.params or "",result=d.result or "void",
             scope=d.scope,exported=d.exported}
     end
+    local content = require("lua.standard.content")
+    for _,row in ipairs(content.describe(spec,{semantics=true,occurrences=true})) do
+        definitions[row.name].contract = row
+    end
     for _,r in ipairs(spec.rules or {}) do
         rules[r.name] = {on=r.on,phase=r.phase}
     end

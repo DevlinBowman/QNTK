@@ -3,7 +3,7 @@
 local Q = require("qntk")
 local F = Q.forma
 _G.love = {}
-local g = require("tests.surfaces.fixture")()
+local g = require("tests.support.graphics.surfaces")()
 local font = g.newFont(14)
 function g.getFont() return font end
 function g.setLineWidth() end

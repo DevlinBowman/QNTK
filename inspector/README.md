@@ -14,6 +14,14 @@ On macOS, run `qntk dev .` from a game directory with the [linked launcher](../d
 
 [The launcher](launch/qntk.lua) uses the standard application adapter. The host sends detached views over a bounded, nonblocking local socket inherited by a second LÖVE process. The [Forma panel](window/panel.lua) returns only scoped requests. The session checks the selected visit and selection revision before acting. A preset lives in a Memoria record under the application's LÖVE save directory in `developer/`. Project configuration stays unchanged.
 
+## Inspect Relay
+
+Run `./bin/qntk dev examples/relay` on macOS. In **Strata**, open **Declarations → Action.Reactor → contract → interface** for the authored fields. Follow **usedBy → Concept.Grid → applications → systems.1** for its operands and reads. After a charge, **History** links to the retained Reactor call. **Application** returns to its exact site.
+
+**Definitions → Damage → contract** shows the exported action's admission query and possible public facts. In **Trace**, follow a Bounty occurrence's `cause` input to the individual destruction. **Eligibility** reads the participant's routes, answers, range and published refusals. Opening a previewable row requests its projection from the same controls as play.
+
+**Configuration** uses the game's opted-in constructor description and defaults. Increase the starting energy, then inspect **Opening → view → board** or open a route's projection. Each accepted edit creates a fresh isolated opening with storage disabled. Invalid changes retain the last successful trial. **Reset** restores the declared defaults. This does not edit source files or replace the active checkpoint. [The headless check](tests/relay.lua) exercises navigation, stale clicks, invalid edits and reopening.
+
 ## Inspect a running game
 
 Both macOS windows accept the click that activates them. They remain separate LÖVE processes with independent keyboard focus. The first click on a game control can play a move. Use Option-click or arm Pick to inspect it instead.
@@ -38,7 +46,7 @@ A movement rule describes how a piece can move. A fact describes what happened t
 
 Open **begin Move → begin ValidateMove** to follow the actual nested calls. Open **Occurrence** for named inputs, field changes or a result. **Explanation** asks Strata for the surrounding calls, effects, amendments and outcome. **Parent** follows the recorded caller. **Journal** shows individual entries newest first. **Diagnostics** appears when the session has a retained report.
 
-The [trace reader](strata/trace.lua) indexes the existing journal in batches. It cannot reconstruct expired payloads, transient operations or an input the UI rejected before submission. A rejected drag may play a motion without producing a Strata call. Undo and restart discard navigation into the previous session. Inspection never submits commands or replays rules.
+The [trace reader](strata/trace.lua) indexes the existing journal in batches. It cannot reconstruct expired payloads, transient operations or an input the UI rejected before submission. A rejected drag may play a motion without producing a Strata call. Undo and restart discard navigation into the previous session. Inspection leaves the active match unchanged. Participant previews run on forks and configuration trials open separate matches.
 
 ### Follow a relationship
 

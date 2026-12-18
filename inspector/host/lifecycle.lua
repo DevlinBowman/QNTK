@@ -12,6 +12,8 @@ function Host:close()
     if self.child then Process.stop(self.child) end
     self.child,self.opening = nil,nil
     self.session.picking = false
+    local source = self.session.browser.source
+    if source and source.configuration then source.configuration:close() end
     self.session.browser:reset()
     self.session:stopPreview()
 end
