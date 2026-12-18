@@ -2,7 +2,9 @@
 
 **Developers describe their game. QNTK assembles the environment that runs it.**
 
-QNTK is a unified development framework built from four independently usable libraries. Each library owns a capability. QNTK owns the conventions, defaults and coordination that make those capabilities work together. A developer can start with one example, follow a move through it, then learn individual APIs as needed.
+**Each library must remain fully capable within its own domain when QNTK is removed.** QNTK is a façade. It makes the libraries easier to use together by exposing their public APIs, connecting them and coordinating work across their boundaries.
+
+For every new capability, run a test against its owner with QNTK absent. Then test the wiring through QNTK. If removing the façade removes a rule, decision, input behavior or storage guarantee, move that behavior into its owning library.
 
 Use [current direction](current/README.md) to find the active priorities, acceptance cases and verification evidence across libraries.
 
@@ -26,7 +28,7 @@ Applications may use QNTK or any library directly. QNTK depends on the libraries
 | --- | --- |
 | Strata | Rules, validation, execution, history and replay |
 | Porta | Participants, decisions, previews and delivery |
-| Forma | Components, layout, drawing and input regions |
+| Forma | Components, layout, drawing, selection, device input and gestures |
 | Memoria | Storage, verification, publication and recovery |
 | QNTK | Discovery, configuration, binding, lifecycle, coordination and cross-library failure handling |
 | Game | Rules and content, disclosure, who acts, when play ends, presentation and product policy |

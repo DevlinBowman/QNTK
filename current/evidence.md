@@ -99,7 +99,7 @@ The isolated integration suite passed. [Chess](../examples/chess/tests/migration
 
 ## December 17, 2026 · Participant outcomes
 
-Case 9 passed `./tools/check.sh integration` in an isolated build on the QNTK working tree based on `0b389c9`. The [match](../qntk/session/match.lua) returns the accepted Porta receipt after successful publication and storage. The [join](../qntk/session/receipt.lua) selects from the submitting viewer's already presented rows using the Strata occurrence revision. The only persistent history remains with Strata. See [public API](../docs/quickstart.md#inspecting-accepted-results).
+Case 9 passed `./tools/check.sh integration` in an isolated build on the QNTK working tree based on `0b389c9`. The [match](../qntk/session/match.lua) returns the accepted Porta receipt after successful publication and storage. The [Strata receipt projection](../strata/lua/viewer/receipts.lua) selects from the submitting viewer's already presented rows using the Strata occurrence revision. The only persistent history remains with Strata. See [public API](../docs/quickstart.md#inspecting-accepted-results).
 
 - [Two seats](../tests/integration/outcomes.lua) see different rows. The submitter gets two equal results with distinct opaque references, the next player gets a different result and a later empty submission picks up neither. Presentation can hide rows. Failed projection rolls back before saving. Reopening rebuilds references.
 - [Courier](../tests/integration/framework.lua) distinguishes the dispatch that opened the question from the answer that produced the delivery, even after reopening. A save conflict yields no success receipt. [Transfer](../tests/integration/transfer.lua) checks preview isolation and published reference translation through input.
@@ -111,7 +111,7 @@ This proves grouping by producing input for opt-in local projections. Receipts a
 
 An in-memory LuaJIT probe declared `Task.requires = Q.Parameter.many(Q.Parameter.oneOf{Restricted})` with a Strata condition symbol. The builder returned only `a.invoke(Ship)`. Composing a single use with `requires={Restricted}` through `Job.steps` retained the condition in the constructor. Compilation and submission succeeded. Strata recorded one Ship occurrence and neither a value nor a read for `steps.1.requires`.
 
-[Composition](../qntk/authoring/definition.lua) currently binds integer literals and checks expansion integrity. [Existing coverage](../tests/integration/applications.lua) proves a particular operand read. Case 11 now distinguishes a dropped named restriction from one lowered into a real predicate or consumed by the enclosing assembler. Reading a Lua field alone cannot show that the restriction affected execution.
+[Composition](../strata/lua/standard/authoring/definition.lua) currently binds integer literals and checks expansion integrity. [Existing coverage](../tests/integration/applications.lua) proves a particular operand read. Case 11 now distinguishes a dropped named restriction from one lowered into a real predicate or consumed by the enclosing assembler. Reading a Lua field alone cannot show that the restriction affected execution.
 
 ## December 17, 2026 · Follow-up
 

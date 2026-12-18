@@ -14,10 +14,16 @@ For example, a screen can replace a list of destinations with a board. The board
 | Porta | Participants, controllers, room and connection policy | Bound clients, delivery, revisions, retries, handoff and rejoin |
 | Forma | Components, styling, layout and gestures | Retained views, input, geometry, drawing and animation |
 | Memoria | Record names, formats, codecs and grouping | Verified storage, publication, generation checks and recovery |
-| QNTK | Game declaration, optional persistence and screen factory | Local match bindings, checkpoints, recovery, participant handoff and application callbacks |
+| QNTK | Game declaration, optional persistence and screen factory | Bind participants, coordinate saves and rollback, and connect the application lifecycle |
 | Application | The game, public information, active seat, outcome and screen | Domain and product policy, including when to request a new game |
 
 The [framework](../qntk.lua) coordinates independent local matches. Each match owns its session and bindings. The optional desktop adapter installs LÖVE callbacks only when explicitly run. A headless host can omit Forma. A tool can use Forma and Memoria with no rules engine. An application may substitute its own provider or storage backend through the existing contracts.
+
+## Removing the façade
+
+Run the [chess opening](../examples/chess/tests/standalone.lua) with only Strata and the game on the Lua path. Strata generates candidates, probes legality, projects history and selects the visible evidence for a revision. [Porta](../porta/tests/run.lua) checks the identity and contents of issued choices against an independent provider. [Forma](../forma/tests/standard/actions.lua) operates a picker with plain items, a publication callback and synthetic input. Memoria runs its [storage checks](../memoria/tests/run.sh) without a game engine.
+
+When combined, QNTK binds the active Porta page to the screen and gives Forma the lifetime of that decision. It passes the submitting participant’s published view to Strata for evidence and coordinates publication with the Memoria checkpoint. If saving fails, it rebinds the prior Strata fork before the screen can act again.
 
 ## Review a composition
 
