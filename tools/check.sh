@@ -46,7 +46,23 @@ check_porta() {
     done
 }
 
+check_developer() {
+    require_commands lua luajit
+    lua tests/developer/motion.lua
+    luajit tests/developer/motion.lua
+    lua tests/developer/window.lua
+    luajit tests/developer/window.lua
+    luajit tests/developer/connection.lua
+    (
+        cd examples/chess
+        LUA_PATH="$root/developer/launch/?.lua;$root/?.lua;./?.lua;./?/init.lua;;" \
+            QNTK_STRATA="$library" luajit "$root/tests/developer/launch.lua"
+        LUA_PATH="$root/?.lua;./?.lua;./?/init.lua;;" luajit "$root/tests/developer/chess.lua" "$library"
+    )
+}
+
 check_integration() {
+    check_developer
     (
         cd porta
         luajit tests/strata.lua ../strata "$library"
@@ -61,6 +77,7 @@ check_integration() {
     luajit tests/integration/authoring.lua "$library"
     luajit tests/integration/applications.lua "$library"
     luajit tests/integration/diagnostics.lua "$library"
+    luajit tests/integration/outputs.lua "$library"
     luajit tests/integration/restrictions.lua "$library"
     luajit tests/integration/inputs.lua "$library"
     luajit tests/integration/pawn.lua "$library"
@@ -73,6 +90,7 @@ check_integration() {
     luajit tests/integration/offsets.lua "$library"
     QNTK_STRATA="$library" luajit tools/audits/pawn.lua variant
     require_commands python3
+    python3 -B tests/integration/launcher.py "$library"
     QNTK_BUILD_DIR="$build" python3 -B tools/chess_benchmark.py --test
 }
 
@@ -81,6 +99,7 @@ case "${1:-all}" in
     forma) check_forma ;;
     porta) (check_porta) ;;
     memoria) memoria/tests/run.sh ;;
+    developer) build_strata; check_developer ;;
     docs) python3 -B tools/check_docs.py ;;
     integration) build_strata; memoria/tests/run.sh ../strata "$library"; check_integration ;;
     all)
@@ -92,5 +111,5 @@ case "${1:-all}" in
         check_integration
         python3 -B tools/check_docs.py
         ;;
-    *) echo "Usage: $0 [strata|forma|porta|memoria|integration|docs|all]" >&2; exit 2 ;;
+    *) echo "Usage: $0 [strata|forma|porta|memoria|developer|integration|docs|all]" >&2; exit 2 ;;
 esac

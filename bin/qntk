@@ -2,7 +2,9 @@
 # Run an independent game against this checkout and its matching native
 # engine. All build output stays with the SDK or its selected build tree.
 set -eu
-root=$(CDPATH= cd "$(dirname "$0")/.." && pwd)
+# Resolve links in a user's bin directory before looking for SDK siblings.
+launcher=$(realpath "$0")
+root=$(CDPATH= cd "$(dirname "$launcher")/.." && pwd)
 build="${QNTK_BUILD_DIR:-$root/strata/build}"
 case "$build" in /*) ;; *) build="$root/$build" ;; esac
 case "$(uname -s)" in
@@ -17,22 +19,51 @@ build_engine() {
 }
 
 usage() {
-    echo "Usage: qntk build | qntk check | qntk run [game-directory] | qntk test [game-directory]" >&2
+    cat <<'HELP'
+Usage: qntk <game-directory> | qntk run [game-directory]
+       qntk dev [game-directory]    Run with the inspector on macOS
+       qntk test [game-directory]   Run the game's headless tests
+       qntk build                   Build the SDK's native engine
+       qntk check                   Check the SDK
+
+Use qntk . in the directory containing main.lua.
+HELP
+}
+
+invalid_usage() {
+    usage >&2
     exit 2
 }
 
+entry=main.lua
 case "${1:-}" in
-    build) [ "$#" -eq 1 ] || usage; build_engine; exit ;;
-    check) [ "$#" -eq 1 ] || usage; exec "$root/tools/check.sh" ;;
-    run) entry=main.lua ;;
+    build) [ "$#" -eq 1 ] || invalid_usage; build_engine; exit ;;
+    check) [ "$#" -eq 1 ] || invalid_usage; exec "$root/tools/check.sh" ;;
+    dev)
+        [ "$(uname -s)" = Darwin ] || { echo "The developer window currently requires macOS." >&2; exit 2; }
+        ;;
+    run) ;;
     test) entry=tests/run.lua ;;
-    *) usage ;;
+    -h|--help) usage; exit ;;
+    *)
+        [ "$#" -eq 1 ] && [ -d "$1" ] || invalid_usage
+        set -- run "$1" ;;
 esac
-[ "$#" -le 2 ] || usage
-cd "${2:-.}"
-[ -f "$entry" ] || { echo "Missing $entry in $PWD" >&2; exit 1; }
+[ "$#" -le 2 ] || invalid_usage
+CDPATH= cd "${2:-.}"
+if [ ! -f "$entry" ]; then
+    echo "Missing $entry in $PWD" >&2
+    if [ "$PWD" = "$root" ]; then
+        echo "This is the SDK directory. Try qntk $1 examples/chess" >&2
+    fi
+    exit 1
+fi
 [ -f "$library" ] || build_engine
 export QNTK_STRATA="$library"
 export LUA_PATH="$root/?.lua;./?.lua;./?/init.lua;;"
 if [ "$1" = test ]; then exec luajit "$entry"; fi
+if [ "$1" = dev ]; then
+    export SDL_MOUSE_FOCUS_CLICKTHROUGH=1
+    export LUA_PATH="$root/developer/launch/?.lua;$LUA_PATH"
+fi
 exec love "$PWD"
