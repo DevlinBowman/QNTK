@@ -1,6 +1,0 @@
-# CMake trees include instrumented Lua copies and per-run coverage reports.
-/build*/
-
-# Per-scenario Lua traces from standalone instrumentation.
-*.hits
-*.edges

@@ -54,6 +54,14 @@ compile_commands.json
 *.pending
 *.initialized
 
+# Local Strata instructions
+/libs/strata/AGENTS.md
+
+# Strata CMake builds and Lua instrumentation traces
+/libs/strata/build*/
+/libs/strata/**/*.hits
+/libs/strata/**/*.edges
+
 # Generated Strata publications
 /libs/strata/docs/Strata-API.html
 /libs/strata/docs/Strata-API.pdf
