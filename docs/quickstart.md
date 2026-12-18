@@ -86,30 +86,13 @@ If both the next publication and restoration of the previous page fail, `play` r
 
 Keep the same save name and give the new rulebook a new format. In `game.save.migrations`, map each supported source format to its reader and a conversion to the current rules. Both headless matches and desktop startup use this declaration.
 
-```lua
-save = {
-    name = "chess",
-    format = "chess-v3",
-    migrations = {
-        ["chess-v2"] = {
-            rules = function(initial) return require("migrations.v2.game")(initial) end,
-            convert = require("rules.migrate"),
-        },
-        ["chess-v1"] = {
-            rules = function(initial) return require("migrations.v1.game")(initial) end,
-            convert = require("rules.migrate"),
-        },
-    },
-}
-```
+The reader receives the same `options.initial` as the current rules. Strata checks the exact setup and compiled rules. Supply a compatible starting position.
 
-The [chess example](../examples/chess/game.lua) ships the [v1 reader](../examples/chess/migrations/v1/game.lua) and the [v2 reader](../examples/chess/migrations/v2/game.lua) because Strata checks the exact setup and compiled rules. Only a matching old save loads it. The reader receives the same `options.initial` as the current rules. Supply a compatible starting position.
-
-`convert(legacy, fresh)` gets the restored old session and an isolated current session. Return a session compatible with the current rules or `nil, reason`. Chess [resubmits committed moves](../examples/chess/rules/migrate.lua), checks the resulting position and verifies replay. Each game decides what must survive. Provide a direct converter for each supported format. Use ordinary functions to share conversion steps.
+`convert(legacy, fresh)` gets the restored old session and an isolated current session. Return a session compatible with the current rules or `nil, reason`. Each game decides what must survive. Provide a direct converter for each supported format.
 
 Memoria holds the record lock during conversion. Keep callbacks free of external side effects and avoid writes to the same record. QNTK restores the staged checkpoint against the current rules and builds the first participant decision before Memoria publishes it. Success advances the generation once. Subsequent opens follow normal resume. The previous generation remains in the alternate slot until another save uses it.
 
-Unknown formats return `nil, "format", detail`. A failed read, conversion or preparation leaves the selected generation in place. A lost publication acknowledgement returns `uncertain`. Reopen to discover which generation survived. Only a missing record starts fresh. See the [suspended choice test](../qntk/tests/migrations.lua) and [chess upgrade test](../examples/chess/tests/migration.lua).
+Unknown formats return `nil, "format", detail`. A failed read, conversion or preparation leaves the selected generation in place. A lost publication acknowledgement returns `uncertain`. Reopen to discover which generation survived. Only a missing record starts fresh. See the [suspended choice test](../qntk/tests/migrations.lua).
 
 ### Decisions and controls
 

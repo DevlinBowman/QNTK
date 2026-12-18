@@ -62,13 +62,28 @@ The [second mover test](../../tests/integration/movers.lua) gives a rook two way
 
 The king declares Travel and Castle separately. A second movement may reach the same square without moving a rook. If two automatic alternatives match, inspect the reported sites and narrow their conditions or explicitly offer the player a choice. The [castling regression](../../tests/integration/castling.lua) exercises both cases.
 
+## Follow a rule through the game
+
+Start at [Move](rules/play.lua) to see what happens in order. The [rulebook](rules/game.lua) assembles the programs. To change one part, follow its definition.
+
+| Decision | Where it lives |
+| --- | --- |
+| Which squares are attacked, including by pinned pieces? | [Geometry](rules/geometry.lua) uses the piece patterns. Castling, check and the player view use its queries. |
+| Which destinations can a piece try? | [Movement](rules/movement.lua) shares Reachable between validation and destination filtering. Move checks king safety after the transfer. |
+| Which occupant moves or leaves? | [Transfer](rules/transfer.lua) preserves the unit and vacates squares. [Capture](rules/capture.lua) observes the occupant before the writes. |
+| What travels with a special move? | [Castling](rules/castling.lua) defines each lane and its companion transfer. [En passant](rules/pawn.lua) specifies the consumed grant separately from the victim. |
+| What can the player choose? | [Choices](rules/choice.lua) supplies the command inputs and Moved payload. [Promotion](rules/promotion.lua) owns the available replacements, their validation and the kind change. |
+| What breaks a run of quiet moves? | [The clock](rules/clock.lua) owns the increment, the pawn and capture resets and the draw threshold. |
+
+A named Lua definition and a recorded application answer different questions. In v6, promotion is visible as the Moved choice and a kind write. It has no separate Promote occurrence. Several queries are visible by program name without a corresponding symbol record.
+
 ## Position identity and save compatibility
 
-This example uses **chess-v5**. Its rule catalog includes the declared range for pawn advances. A unit keeps its starting square number as its match-local ID even when another occupant takes that square. Empty squares use zero. Promotion retains the unit. A move links to the selected movement event when applicable, and an en passant capture links back to the step that granted it. An en passant right supplied by an initial FEN has no previous event.
+This example uses **chess-v6**. Its rule catalog includes the declared range for pawn advances. A unit keeps its starting square number as its match-local ID even when another occupant takes that square. Empty squares use zero. Promotion retains the unit. A move links to the selected movement event when applicable, and an en passant capture links back to the step that granted it. An en passant right supplied by an initial FEN has no previous event.
 
-A successful take publishes [Captured](rules/capture.lua) under the same Move as Moved. The fact records the two unit IDs, the victim’s original kind and side, the source, the destination, the victim’s square and the movement step when present. This also covers en passant and promotion captures. The public `captures` history and the submitting player’s receipt use the same fact. Failed moves roll back the fact with the board changes.
+The [Capture rule](rules/capture.lua) reads the displaced square as Transfer begins. If occupied, it publishes Captured under the same Move as Moved. In the Inspector follow Move → Transfer → Captured and open Application to identify the rule. The [clock](rules/clock.lua) responds to this fact. The fact records the two unit IDs, the victim’s original kind and side, the source, the destination, the victim’s square and the movement step when present. This also covers en passant and promotion captures. The public `captures` history and the submitting player’s receipt use the same fact. Failed moves roll back the fact with the board changes.
 
-[Chess](game.lua) registers direct migrations from chess-v1, chess-v2, chess-v3 and chess-v4. On open, QNTK restores the legacy rulebook and calls the [game's converter](rules/migrate.lua). It replays the committed moves on a fork, compares the starting and final boards and checks replay. QNTK and Memoria verify the converted match before replacing the saved generation. Unknown formats and failed conversions leave the original intact.
+[Chess](game.lua) resumes only saves from the current format. An older format returns a format error and leaves the saved game untouched.
 
 ## Follow e2 to e4
 

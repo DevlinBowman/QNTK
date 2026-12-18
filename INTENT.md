@@ -46,6 +46,6 @@ Applications may use QNTK or any library directly. QNTK depends on the libraries
 
 ## How we evaluate changes
 
-Use [chess](examples/chess/README.md) as the developer experience benchmark. Track the code an author maintains, the decisions they must make and what survives a failure. Keep the visible behavior, save compatibility and rule coverage intact. Validate shared behavior against another rulebook. A lower line count alone cannot justify hiding game policy, compressing code or duplicating library internals.
+Use [chess](examples/chess/README.md) as the developer experience benchmark. Track the code an author maintains, the decisions they must make and what survives a failure. Keep the visible behavior, current-format save compatibility and rule coverage intact. The chess example ships only the current rulebook. Validate shared behavior against another rulebook. A lower line count alone cannot justify hiding game policy, compressing code or duplicating library internals.
 
 [Current API](docs/quickstart.md) · [Boundaries and recovery](docs/architecture.md) · [Measurements](docs/chess-benchmark.md)

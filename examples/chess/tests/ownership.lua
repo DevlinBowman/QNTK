@@ -1,5 +1,5 @@
 -- Follow the exact movement application and occupant across play,
--- interruption, expiry, undo, recovery, replay and a checked upgrade.
+-- interruption, expiry, undo, recovery and replay.
 local S = require("lua.standard.symbols")
 local Chess = require("chess")
 local B = require("rules.board")
@@ -43,14 +43,6 @@ local function grants(Q,open,play)
     game = open(nil,backend)
     inspect(game.session)
     inspect(game.session:replay())
-    local fresh = open()
-    local upgrade = require("rules.migrate")
-    inspect(upgrade(game.session,fresh.session))
-    assert(not pcall(upgrade,fresh.session,game.session))
-    local other = open("7k/8/8/8/8/8/8/4K3 w - - 0 1")
-    assert(not pcall(upgrade,game.session,other.session))
-    other:close()
-    fresh:close()
     game:close()
 end
 
