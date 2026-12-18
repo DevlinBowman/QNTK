@@ -86,13 +86,26 @@ local function settle(s,item,packet)
     return s
 end
 
-local function disclosure(s)
+local function disclosure(s,sequence,copy)
     local Player,bind=require("lua.player"),require("lua.viewer")
     local field=S.View.facts("deliveries","Delivered",function() return {} end)
         :withReceipts{causes=function(call,actor) return actor==1 and call.name=="Step" end}
-    local surface={disclosure="legal",candidates={},fields={field}}
+    local permitted=S.View.facts("linked","Delivered",function() return {} end)
+        :withReceipts{packets=function(opening,actor)
+            return actor==1 and opening.kind=="copy"
+        end}
+    local surface={disclosure="legal",candidates={},fields={field,permitted}}
     for actor=1,2 do
-        local rows=assert(Player.read(bind(s,actor,surface))).state.view.deliveries
+        local state=assert(Player.read(bind(s,actor,surface))).state
+        local rows=state.view.deliveries
+        for i,row in ipairs(state.view.linked) do
+            local links=row.evidence.packets
+            if actor==1 and sequence[i<=2 and 1 or 2]==copy then
+                assert(#links==1 and links[1].direct)
+                local members=S.View.packetMembers(surface,state,links[1].occurrence)
+                assert(#members.linked==2 and #members.deliveries==0)
+            else assert(#links==0) end
+        end
         assert(#rows==4)
         for _,row in ipairs(rows) do
             local evidence=row.evidence
@@ -118,7 +131,7 @@ local function run(mode)
         for _,item in ipairs(sequence) do s=settle(s,item,item==copy and copy or id) end
         for _,host in ipairs({s,s:restore(s:save()),s:replay()}) do
             inspect(host,original,copy,id)
-            disclosure(host)
+            disclosure(host,sequence,copy)
             for i,event in ipairs(host:events("Delivered")) do
                 local owner=sequence[i<=2 and 1 or 2]
                 assert(check(host,event,owner==copy and copy or id).work==owner)

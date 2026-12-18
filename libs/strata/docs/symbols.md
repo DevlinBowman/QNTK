@@ -217,7 +217,11 @@ end
 
 A linked direct call or fact can supply its own opening. For checked inline statements or several contributions that run together, Strata records one packet opening in the same journal. An iteration or repeated output starts a fresh undertaking. The marker owns contributions without creating a procedure, a local scope, an action or a transaction. A skipped branch has no opening inside it.
 
-Trusted rules use `a.packet_of(event)`. Host inspection exposes the same handle through `session:context(event).packet` and `session:ancestry(event).packet`. Compare handles in the same session history. Zero means no retained packet in scope. Viewer policy still governs disclosure.
+Trusted rules use `a.packet_of(event)`. Host inspection exposes the same handle through `session:context(event).packet` and `session:ancestry(event).packet`. Compare handles in the same session history. Zero means no retained packet in scope. For trusted traversal, `session:packet_path(event)` returns retained openings from the direct packet outwards. Copies stop at their own opening. An expired input or parent stops the path and returns `"expired"` as a second result.
+
+Player fields opt in with `:withReceipts{packets=allow}`. Strata calls `allow(opening, actor, session, entry, direct)` for each retained opening. Returning true publishes a scoped occurrence reference, revision and direct membership flag in `row.evidence.packets`. Permission to follow causes is separate.
+
+Use `S.View.packetMembers(surface, state, reference)` for direct rows in the participant's projection. Pass `true` as the fourth argument to include nested rows with a permitted link. A visible outer packet can have an empty direct list. A reference absent from the projection returns `nil, "unavailable"`.
 
 ### Opening a request
 

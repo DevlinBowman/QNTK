@@ -2,7 +2,7 @@
 -- decides which groups and additional event fields are safe to disclose.
 local unpackValues = table.unpack or rawget(_G,"unpack")
 local Receipts = require("lua.viewer.receipts")
-local View = {receipts=Receipts.bind,consequences=Receipts.consequences}
+local View = {receipts=Receipts.bind,consequences=Receipts.consequences,packetMembers=Receipts.packetMembers}
 
 -- Resolve only public fields. A caller can supply any ordered list of
 -- keys or use the compact route convention with an optional alternative.
@@ -67,7 +67,9 @@ local function historyField(key,event,describe,translate,receipts)
     local function withReceipts(_,options)
         local causes = options and options.causes
         assert(causes==nil or type(causes)=="function","expected a cause disclosure predicate")
-        return historyField(key,event,describe,translate,causes or true)
+        local packets = options and options.packets
+        assert(packets==nil or type(packets)=="function","expected a packet disclosure predicate")
+        return historyField(key,event,describe,translate,{causes=causes,packets=packets})
     end
     return {key=key,project=project,publish=publish,withReceipts=withReceipts,receipts=receipts}
 end

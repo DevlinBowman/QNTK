@@ -86,7 +86,7 @@ HOST = assign({
     "Choices": "answer decline options pending pending_actor pending_kind pending_requirement pending_work try_answer try_decline",
     "Queue": "rank work work_issue work_state resolving resolving_work", "Copies": "work_control",
     "History": "history storage field_retention retention retention_count retention_at shared_rows argument entry event event_at event_position events events_by inputs inputsAt occurrence latest ancestry explain outcomes position read recent size",
-    "Collections": "items list_item", "Lineage": "context event_context event_lineage event_packet packet_of event_work work_of",
+    "Collections": "items list_item", "Lineage": "context event_context event_lineage event_packet packet_of packet_path event_work work_of",
     "Publication": "group_member",
 })
 

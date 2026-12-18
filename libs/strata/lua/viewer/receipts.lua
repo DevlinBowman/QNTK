@@ -13,10 +13,10 @@ end
 function Receipts.attach(row,entry,session,actor,policy)
     assert(row.evidence==nil,"receipt history reserves row.evidence")
     local evidence = identity(entry)
-    if type(policy)=="function" then
+    if policy.causes then
         local causes = {}
         for _,cause in ipairs(session:ancestry(entry.event).calls) do
-            if cause.event~=entry.event and policy(cause,actor,session,entry)==true then
+            if cause.event~=entry.event and policy.causes(cause,actor,session,entry)==true then
                 if entry.kind=="finish" and cause.event==entry.parent then
                     evidence.invocation = cause.event
                 else
@@ -26,6 +26,17 @@ function Receipts.attach(row,entry,session,actor,policy)
         end
         evidence.causes = causes
     end
+    if policy.packets then
+        local packets = {}
+        for i,opening in ipairs(session:packet_path(entry.event)) do
+            if policy.packets(opening,actor,session,entry,i==1)==true then
+                local link = identity(opening)
+                link.direct = i==1
+                packets[#packets+1] = link
+            end
+        end
+        evidence.packets = packets
+    end
     local result = {evidence=evidence}
     for key,value in pairs(row) do result[key] = value end
     return result
@@ -34,8 +45,10 @@ end
 function Receipts.publish(evidence,ref)
     evidence.occurrence = ref(evidence.occurrence,"occurrence")
     if evidence.invocation then evidence.invocation = ref(evidence.invocation,"occurrence") end
-    for _,cause in ipairs(evidence.causes or {}) do
-        cause.occurrence = ref(cause.occurrence,"occurrence")
+    for _,key in ipairs({"causes","packets"}) do
+        for _,link in ipairs(evidence[key] or {}) do
+            link.occurrence = ref(link.occurrence,"occurrence")
+        end
     end
 end
 
@@ -88,6 +101,24 @@ function Receipts.consequences(surface,state,occurrence)
             if cause.occurrence==occurrence then return true end
         end
     end)
+end
+
+-- A packet is addressable only through this participant's published links.
+-- Hidden, stale and foreign references have the same unavailable answer.
+function Receipts.packetMembers(surface,state,opening,nested)
+    assert(type(opening)=="string","expected a published packet")
+    assert(nested==nil or type(nested)=="boolean","expected a nested membership flag")
+    local visible = false
+    local rows = collect(fields(surface),state,function(evidence)
+        for _,link in ipairs(evidence.packets or {}) do
+            if link.occurrence==opening then
+                visible = true
+                return link.direct or nested
+            end
+        end
+    end)
+    if not visible then return nil,"unavailable" end
+    return rows
 end
 
 return Receipts

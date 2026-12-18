@@ -14,7 +14,7 @@ local function open(addressed)
         history=policy,entities={{id=1}},fields={{"saved","event",0}},
         definitions={
             D.fact("Start",""),D.fact("Stop",""),D.fact("Item","amount:int"),
-            D.command("Open","",{a.emit("Start"),emit}),
+            D.command("Open","",{a.emit("Start"),a.undertake({emit})}),
             D.command("Close","",{a.emit("Stop")}),
         },
     })
@@ -24,11 +24,16 @@ for _,addressed in ipairs({true,false}) do
     assert(s:submit(1,"Open",{}))
     local id=s:get(1,"saved")
     C.equal("before close",s:entry(s:position(id)).kind,"fact")
+    C.equal("active packet",#s:packet_path(id),1)
     assert(s:submit(1,"Close",{}))
     C.equal("payload gone",#s:events("Item"),0)
     C.equal("same id",s:get(1,"saved"),id)
     C.equal("identity only",s:entry(s:position(id)).kind,"identity")
-    C.recover(s)
+    for _,host in ipairs({s,C.recover(s),s:replay()}) do
+        local path,why=host:packet_path(id)
+        C.equal("retired membership",#path,0)
+        C.equal("retired evidence",why,"expired")
+    end
 end
 local total=S.History.query("Count","",{event="Transient",reduce="count"})
 local game={

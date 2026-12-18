@@ -154,14 +154,29 @@ local function occurrence(self,event,expected)
     return item
 end
 
+-- Walk retained openings from the direct owner outward. The engine
+-- resolves each hop, including deferred work. A copy has its own identity.
+local function packetPath(self,event)
+    local path={}
+    while event and event~=0 do
+        if self:entry(self:position(event)).kind=="identity" then return path,"expired" end
+        local opening=self:packet_of(event)
+        if opening==0 then break end
+        local item=self:occurrence(opening)
+        path[#path+1]=item
+        if item.kind=="copy" then break end
+        event=item.parent
+    end
+    return path
+end
+
 return function(Session)
     Session.occurrence=occurrence
+    Session.packet_path=packetPath
+    Session.explain=explain
+
     function Session:ancestry(event,expected)
         return ancestry(self,self:occurrence(event,expected))
-    end
-
-    function Session:explain(event,expected)
-        return explain(self,event,expected)
     end
 
     -- Keep the original handle-valued contract for low-level clients.
