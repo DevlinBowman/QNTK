@@ -1,8 +1,6 @@
--- Compose reusable definitions without mutating their source. Preserve
--- which transformations their authoring constructors actually performed.
+-- Derive edited declarations without mutating the originals. Track proposal
+-- insertions so the catalog can verify their origin when fragments are composed.
 local sequence=require("lua.sequence")
-local owners=setmetatable({},{__mode="k"})
-local linkers=setmetatable({},{__mode="k"})
 local M={}
 
 function M.annotate(definition,key,value)
@@ -42,49 +40,5 @@ function M.intercept(definition,step)
     return derive(definition,insert,{intercept=true,steps={step}})
 end
 M.checkInsertion=checked
-
--- A generated query can depend on definitions supplied by later fragments.
--- Specialize a fresh row per composition, including when a book is reused.
-function M.linked(row,link)
-    linkers[row]=link
-    return row
-end
-
-function M.resolve(book)
-    local byName
-    for index,row in ipairs(book.definitions) do
-        local link=linkers[row]
-        if link then
-            if not byName then
-                byName={}
-                for _,def in ipairs(book.definitions) do byName[def.name]=def end
-            end
-            book.definitions[index]=M.linked(link(byName,book.records),link)
-        end
-    end
-end
-
-function M.mark(owner,row)
-    owners[row]=owner
-    return row
-end
-
-function M.shared(row) return owners[row]~=nil end
-
-function M.append(defs,seen,row)
-    local owner=owners[row]
-    if owner then
-        if seen[row.name]==owner then return end
-        seen[row.name]=owner
-    end
-    defs[#defs+1]=row
-end
-
-function M.record(target,collection,key,row)
-    local previous=target[key]
-    if previous and owners[row] and owners[previous]==owners[row] then return end
-    assert(not previous,"duplicate record "..collection.."."..key)
-    target[key]=row
-end
 
 return M

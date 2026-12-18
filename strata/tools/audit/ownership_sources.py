@@ -5,7 +5,7 @@ from pathlib import Path
 # Paths are extensionless. Submodules inherit the closest declared owner.
 SOURCES = {
     "Catalog": "include/strata src/api/admission src/api/catalog src/api/records src/api/routes src/catalog/model lua/standard lua/symbol lua/native_text lua/records lua/standard/definitions lua/standard/symbols",
-    "Actions": "src/catalog/ability src/catalog/admit src/runtime/execute lua/standard/definition lua/standard/definition_support",
+    "Actions": "src/catalog/ability src/catalog/admit src/runtime/execute lua/standard/definition lua/standard/composition",
     "Checks": "src/catalog/error src/runtime/diagnostic lua/analysis lua/diagnostics lua/compile_reports lua/progress lua/admission lua/authoring",
     "Expressions": "src/catalog/blocks src/catalog/compile src/catalog/compiler src/catalog/instructions src/runtime/evaluate src/runtime/step lua/author",
     "Session": "src/api/session src/api/boundary src/session lua/strata lua/checkpoints",
@@ -22,7 +22,7 @@ SOURCES = {
     "Collections": "src/runtime/collections lua/sequence lua/standard/collections",
     "Targets": "src/runtime/selection lua/standard/targets",
     "Language": "lua/prose", "Authoring": "lua/standard/authoring lua/inputs lua/standard/content lua/standard/context lua/standard/input_mapper lua/standard/semantics",
-    "Outcomes": "src/catalog/grouping src/runtime/grouping lua/standard/consequences lua/standard/measurement lua/standard/outcomes lua/standard/outcome_groups lua/standard/outcome_adapters",
+    "Outcomes": "src/catalog/grouping src/runtime/grouping lua/standard/consequences lua/standard/outcomes",
     "Policies": "lua/standard/rulebook lua/standard/permission lua/standard/precedence lua/standard/redirect",
     "Program": "lua/standard/program", "Objects": "lua/standard/creation", "Visits": "lua/standard/presence",
     "Grid": "lua/standard/membership/grid lua/standard/space lua/standard/spatial",

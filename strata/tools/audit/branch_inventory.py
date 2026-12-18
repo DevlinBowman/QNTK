@@ -69,11 +69,20 @@ def check_witnesses(rows, current):
             raise ValueError(f"{test} no longer witnesses {key}")
 
 
+# Removed decisions have no current coordinates. Keep the frozen baseline
+# intact while checking for reintroduction in the relocated implementation.
+REMOVED_PATHS = {
+    "lua/standard/measurement.lua": "lua/standard/outcomes/compilation/adapters.lua",
+    "lua/standard/outcome_adapters.lua": "lua/standard/outcomes/compilation/adapters.lua",
+}
+
+
 def check_sources(rows):
     for row in rows:
         if row["status"] in REMOVED:
             # The same coordinates may now be occupied by a different expression.
-            path = ROOT / row["original"].split(":", 1)[0]
+            original = row["original"].split(":", 1)[0]
+            path = ROOT / REMOVED_PATHS.get(original, original)
             if row["current"] or row["original_source"] in map(str.strip, path.read_text().splitlines()):
                 raise ValueError(f"recheck removed decision {row['id']}")
         else:

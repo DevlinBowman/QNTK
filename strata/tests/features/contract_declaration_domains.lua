@@ -53,11 +53,10 @@ C.equal("transfer only",give:build().definitions[2].name,"Moved")
 local plan=targets.define{targets={targets.bind("job",domain:selector("Jobs",{}))},
     configure=function(input) input.payment=true end}
 C.equal("work customization",plan.fixed[1].payment,true)
-local measure=require("lua.standard.measurement").measure
-local outcomes=require("lua.standard.outcomes")
+local outcomes=require("lua.standard.outcomes.authoring.expressions")
 local call=a.discard(a.invoke("Use"))
-C.equal("discarded call",measure(call,"Signal").inputs[1].name,"Use")
-reject("expected an action",measure,a.ref(1),"Signal")
+C.equal("discarded call",outcomes.measure(call,"Signal").inputs[1].name,"Use")
+reject("expected an action",outcomes.measure,a.ref(1),"Signal")
 local captured=outcomes.capture("result",call)
 C.equal("discarded capture",captured.call.name,"Use")
 reject("expected an event expression",outcomes.occurrence,"Signal",1)

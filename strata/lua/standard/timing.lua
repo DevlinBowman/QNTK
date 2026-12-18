@@ -122,11 +122,11 @@ T.source=evidence.source
 T.activation,T.earning,T.inspect=evidence.activation,evidence.earning,evidence.inspect
 
 function T.library(profiles)
-    local support=require("lua.standard.definition_support")
+    local ownership=require("lua.standard.composition.ownership")
     local records,names={},{}
     local defs=evidence.definitions()
     for _,def in ipairs(capture.definitions()) do defs[#defs+1]=def end
-    for _,def in ipairs(defs) do support.mark(evidence,def) end
+    for _,def in ipairs(defs) do ownership.mark(evidence,def) end
     for name in pairs(profiles) do names[#names+1]=name end
     table.sort(names)
     for _,name in ipairs(names) do
@@ -136,9 +136,9 @@ function T.library(profiles)
             interruption=spec.interruption,ordering=spec.ordering,lifetime=spec.lifetime,repetition=spec.repetition}
         if spec.activation==T.Requested then
             row.query="Timing."..name..".allowed"
-            defs[#defs+1]=support.mark(spec,predicate(row.query,spec))
+            defs[#defs+1]=ownership.mark(spec,predicate(row.query,spec))
         end
-        records[name]=support.mark(spec,row)
+        records[name]=ownership.mark(spec,row)
     end
     return {definitions=defs,records={Timing=records}}
 end

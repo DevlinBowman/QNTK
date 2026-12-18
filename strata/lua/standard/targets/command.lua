@@ -52,9 +52,9 @@ return function(graph,action,spec)
         definitions=defs,records=records,procedure=proc,profile=profile,plan=plan,
         requires=checks,project=action.present,context={controller=a.actor()},
     })
-    local support=require("lua.standard.definition_support")
+    local ownership=require("lua.standard.composition.ownership")
     for _,def in ipairs(defs) do
-        if not support.shared(def) then def.declaration=action end
+        if not ownership.shared(def) then def.declaration=action end
     end
     record.proc,record.admission=proc,schema.admission
     records.Targets={[action.id]=plan:describe(record)}

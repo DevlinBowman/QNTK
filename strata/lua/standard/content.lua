@@ -59,15 +59,15 @@ end
 C.inputMapper=require("lua.standard.input_mapper")
 
 function C.measure(call,event,subject)
-    return require("lua.standard.measurement").measure(call,event,subject)
+    return require("lua.standard.outcomes.authoring.expressions").measure(call,event,subject)
 end
 
 function C.occurrence(event,position)
-    return require("lua.standard.outcomes").occurrence(event,position)
+    return require("lua.standard.outcomes.authoring.expressions").occurrence(event,position)
 end
 
 function C.capture(key,call)
-    return require("lua.standard.outcomes").capture(key,call)
+    return require("lua.standard.outcomes.authoring.expressions").capture(key,call)
 end
 
 -- Preserve nil for optional API lookups. If an expansion fails to build, include the names
@@ -89,7 +89,7 @@ end
 function C.install(book,abilities)
     if type(abilities)=="function" then abilities=expand(book,abilities) end
     local defs={}
-    local lower=require("lua.standard.measurement").compiler(book,defs)
+    local lower=require("lua.standard.outcomes.compilation.compiler")(book,defs)
     if type(abilities)=="table" and abilities.kind then abilities={abilities} end
     for _,ability in ipairs(sequence(abilities,"Abilities")) do
         assert(ability.kind=="ability","expected an ability definition")

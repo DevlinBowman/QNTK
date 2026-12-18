@@ -1,9 +1,18 @@
 -- Compose actions using a named completion. Builders run at authoring time
 -- and leave only ordinary data in the program, including inside nested loops.
 local a=require("lua.author")
+local Symbol=require("lua.symbol")
 local M={}
 local Call,Rows,Row={},{},{}
 Call.__index,Rows.__index,Row.__index=Call,Rows,Row
+
+function M.measure(call,event,subject)
+    if call.op=="drop" then call=call.inputs[1] end
+    assert(call.op=="call" and (type(event)=="string" or Symbol.is(event)),
+        "expected an action and a public occurrence")
+    assert(subject==nil or type(subject)=="string","expected a named subject argument")
+    return {op="measure",name=event,member=subject,inputs={call}}
+end
 
 function M.capture(key,call)
     if call.op=="drop" then call=call.inputs[1] end
@@ -48,7 +57,7 @@ function Call:collect(event,items,iterator)
 end
 
 function Rows:group(options)
-    return require("lua.standard.outcome_groups").new(self,options,row)
+    return require("lua.standard.outcomes.authoring.groups").new(self,options,row)
 end
 
 function Rows:join(other,options)

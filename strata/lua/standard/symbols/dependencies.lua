@@ -3,7 +3,7 @@
 local a=require("lua.author")
 local S=require("lua.symbol")
 local D=require("lua.standard.definition")
-local support=require("lua.standard.definition_support")
+local ownership=require("lua.standard.composition.ownership")
 local M={}
 
 -- A prerequisite can become a plain name when lowering an ability.
@@ -88,7 +88,7 @@ function M.resolve(graph,book)
     for _,provider in ipairs(queue) do
         local piece=materialize(provider)
         for _,def in ipairs(piece.definitions) do
-            if not support.shared(def) then
+            if not ownership.shared(def) then
                 assert(installed[def.name]==nil,"duplicate dependency "..def.name)
                 installed[def.name]=def.declaration or false
             end

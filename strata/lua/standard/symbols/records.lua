@@ -53,9 +53,10 @@ end
 -- Validate incoming programs before a late dependency changes a generated
 -- reader. Only the resolved book supplies the next set of program uses.
 function M.composed(book)
-    local support=require("lua.standard.definition_support")
-    local changed=sources.extending(book,support.checkInsertion)
-    support.resolve(book)
+    local transformations=require("lua.standard.composition.transformations")
+    local linking=require("lua.standard.composition.linking")
+    local changed=sources.extending(book,transformations.checkInsertion)
+    linking.resolve(book)
     if changed then return M.reindex(book) end
     return book
 end

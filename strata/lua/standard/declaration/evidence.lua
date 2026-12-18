@@ -29,8 +29,8 @@ function E.library()
         D.query("Declaration.push","commitment:event","event",a.history_by(pushed,"commitment",receipt)),
         D.query("Declaration.finish","commitment:event","event",a.history_by(finished,"commitment",receipt)),
     }
-    local support=require("lua.standard.definition_support")
-    for _,def in ipairs(defs) do support.mark(E,def) end
+    local ownership=require("lua.standard.composition.ownership")
+    for _,def in ipairs(defs) do ownership.mark(E,def) end
     return {definitions=defs}
 end
 

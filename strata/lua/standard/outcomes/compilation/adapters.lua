@@ -4,9 +4,8 @@ local a=require("lua.author")
 local D=require("lua.standard.definition")
 local C=require("lua.standard.consequences")
 local Symbol=require("lua.symbol")
-local M={}
 
-function M.call(action)
+local function invokeAction(action)
     local args={}
     for i,key in ipairs(D.parameters(action.params)) do args[i]=a.arg(key) end
     local call=a.invoke(action.name,unpack(args))
@@ -28,7 +27,7 @@ end
 
 -- Both capture and measurement wrap one author invocation. Reject malformed
 -- operands before looking up a declaration or building a private adapter.
-function M.invocation(index,inputs,reason)
+local function invocation(index,inputs,reason)
     local call=inputs and inputs[1]
     assert(type(call)=="table" and call.op=="call" and #inputs==1 and type(call.inputs)=="table",reason)
     Symbol.target(index.owners,call)
@@ -36,12 +35,12 @@ function M.invocation(index,inputs,reason)
 end
 
 local function capture(index,node,inputs)
-    local call=M.invocation(index,inputs,"expected one captured action")
+    local call=invocation(index,inputs,"expected one captured action")
     local action=C.action(index,call.name)
     local name=key("run",action.name)
     local receipt=a.var("capture.receipt")
     local body={
-        a.let("capture.receipt",a.opening()),M.call(action),
+        a.let("capture.receipt",a.opening()),invokeAction(action),
         a.results(action.name,"capture.child",a.anchor(),a.cursor(),{
             a.assign("capture.receipt",a.var("capture.child")),
         }),
@@ -81,6 +80,34 @@ local function field(index,node,inputs)
     return D.admit(query,{a.guard(a.is_event(fact.name,position),"expected occurrence of "..fact.name)}),inputs
 end
 
-M.handlers={capture_action=capture,captured_result=result,captured_facts=facts,
-    outcome_field=field,outcome_role=field}
-return M
+local function collect(spec)
+    local receipt,position=a.var("measure.receipt"),a.var("measure.fact")
+    local amount=a.event_arg(spec.event,position,spec.quantity)
+    local add=a.assign("measure.sum",a.add(a.var("measure.sum"),amount))
+    if spec.target then
+        local subject=a.event_arg(spec.event,position,spec.target)
+        add=a.when(a.eq(subject,a.arg(spec.subject)),{add})
+    end
+    return a.results(spec.action.name,"measure.receipt",a.anchor(),a.cursor(),{
+        a.each(a.outcomes(spec.event,receipt),"measure.fact",{add}),
+    })
+end
+
+local function measure(index,node,inputs)
+    local call=invocation(index,inputs,"expected one measured call")
+    local spec=C.resolve(index,call.name,node.name,node.member)
+    local filter=node.member and "by."..node.member or "total"
+    local action,event=spec.action.name,spec.event
+    local name=table.concat({"Measured",#action,action,#event,event,filter},".")
+    local body={a.let("measure.sum",0),invokeAction(spec.action),collect(spec)}
+    return D.procedure(name,spec.action.params,body,"int",a.var("measure.sum")),call.inputs
+end
+
+return {
+    measure=measure,
+    capture_action=capture,
+    captured_result=result,
+    captured_facts=facts,
+    outcome_field=field,
+    outcome_role=field,
+}

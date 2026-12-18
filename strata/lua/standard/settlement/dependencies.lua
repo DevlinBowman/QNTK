@@ -3,7 +3,7 @@
 local a=require("lua.author")
 local D=require("lua.standard.definition")
 local S=require("lua.symbol")
-local support=require("lua.standard.definition_support")
+local linking=require("lua.standard.composition.linking")
 local quantity=require("lua.standard.quantity")
 local sequence=require("lua.sequence")
 local M={}
@@ -163,7 +163,7 @@ function M.query(name,predicate,subject,spec)
     local function opaque(field)
         assert(spec.affected,name.." cannot infer subjects for "..field..", supply affected(since,due)")
     end
-    return support.linked(query(name,{}),function(defs,records)
+    return linking.linked(query(name,{}),function(defs,records)
         local paths,watch,reads=collect(defs,predicate,subject,explicit,opaque)
         local row={}
         for key,value in pairs(records.Settlement[name]) do row[key]=value end

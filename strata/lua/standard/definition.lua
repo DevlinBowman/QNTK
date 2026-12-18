@@ -4,7 +4,7 @@ local arguments=require("lua.authoring.arguments")
 local sequence=require("lua.sequence")
 local Symbol=require("lua.symbol")
 local D = {}
-local support=require("lua.standard.definition_support")
+local transformations=require("lua.standard.composition.transformations")
 
 D.parameters=require("lua.inputs").parameters
 
@@ -39,7 +39,7 @@ function D.invoker(definition)
     return arguments.invoker(definition.name,invoke,D.parameters(definition.params))
 end
 
-local annotate=support.annotate
+local annotate=transformations.annotate
 
 -- A proposal admits its inputs before exposing a single intervention point.
 -- Keep the split explicit even when the action contains no permission costs.
@@ -52,7 +52,7 @@ function D.proposal(name,params,checks,apply,result,value)
     return definition
 end
 
-D.admit,D.intercept=support.admit,support.intercept
+D.admit,D.intercept=transformations.admit,transformations.intercept
 
 function D.scope(definition,role)
     assert(not definition.scope and (role=="action" or role=="chain"),"invalid scope")
@@ -112,70 +112,7 @@ function D.route(family,key,definition)
     return {family=family,key=key,definition=definition}
 end
 
--- A capture can depend on a named rule supplied by an enclosing fragment.
--- Preserve registration order for all other rules, including other listeners.
-local function placeRule(rules,rule)
-    if rule.beforeRule then
-        for index,other in ipairs(rules) do
-            if other.name==rule.beforeRule then
-                table.insert(rules,index,rule)
-                return
-            end
-        end
-    end
-    rules[#rules+1]=rule
-end
-
--- A self-contained declaration supplies its own program or library. Keep
--- builders that need match-specific arguments explicit at their call sites.
-local function fragment(piece)
-    if not Symbol.is(piece) then return piece end
-    assert(piece.build,"expected executable declaration "..piece.id)
-    local built=piece:build()
-    assert(type(built)=="table" and not Symbol.is(built),"expected rulebook fragment from "..piece.id)
-    if built.name and (built.body or built.kind=="fact") and built.kind then
-        return {definitions={built}}
-    end
-    assert(built.definitions or built.rules or built.fields or built.routes or built.records or built.expose,
-        "expected rulebook fragment from "..piece.id)
-    return built
-end
-
-function D.compose(setup, ...)
-    local shared={}
-    setup=fragment(setup)
-    local output = {entities=setup.entities,seed=setup.seed,fields={},expose={},definitions={},rules={},routes={},records={}}
-    for _, entry in ipairs(arguments.pack("rulebook fragments",setup,...)) do
-        local piece=fragment(entry)
-        if piece.history then
-            assert(not output.history,"duplicate history policy")
-            output.history=piece.history
-        end
-        for _,def in ipairs(sequence(piece.definitions or {},"definitions")) do
-            support.append(output.definitions,shared,def)
-        end
-        for _, family in ipairs({"fields","routes"}) do
-            for _, item in ipairs(sequence(piece[family] or {},family)) do table.insert(output[family], item) end
-        end
-        for _,rule in ipairs(sequence(piece.rules or {},"rules")) do placeRule(output.rules,rule) end
-        for collection,rows in pairs(piece.records or {}) do
-            local target=output.records[collection] or {}
-            output.records[collection]=target
-            for key,row in pairs(rows) do
-                support.record(target,collection,key,row)
-            end
-        end
-        for name, visibility in pairs(piece.expose or {}) do
-            assert(not output.expose[name], "duplicate projection "..name)
-            output.expose[name] = visibility
-        end
-    end
-    if output.records.SymbolCatalog then
-        return require("lua.standard.symbols.records").composed(output)
-    end
-    support.resolve(output)
-    return output
-end
+D.compose=require("lua.standard.composition.fragments")
 
 function D.rule(phase, name, on, body)
     local observes=Symbol.is(on) and on or nil
