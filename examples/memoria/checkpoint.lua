@@ -6,7 +6,7 @@ local Memoria = require("memoria")
 local Strata = require("lua.strata")
 local store = Memoria.open { location = directory, format = "courier-v1" }
 local match = require("memoria.strata")(store, "tutorial")
-local fresh = Strata.open(library, require("examples.courier.game").build())
+local fresh = Strata.open(library, dofile("../../examples/strata/courier/game.lua").build())
 local resumed, info = match:load(fresh)
 if resumed then
     local request = assert(resumed:pending(1))

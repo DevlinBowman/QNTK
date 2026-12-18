@@ -16,12 +16,12 @@ cleanup() {
     rmdir "$directory"
 }
 trap cleanup EXIT
-luajit tests/files.lua "$directory" initial
+luajit tests/features/backends/files.lua "$directory" initial
 status=0
-luajit tests/files.lua "$directory" interrupt || status=$?
+luajit tests/features/backends/files.lua "$directory" interrupt || status=$?
 test "$status" = 23
-luajit tests/files.lua "$directory" resume
+luajit tests/features/backends/files.lua "$directory" resume
 case "${1-}" in
     "") ;;
-    *) luajit tests/strata.lua "$directory" "$1" "$2" ;;
+    *) luajit tests/integration/strata.lua "$directory" "$1" "$2" ;;
 esac

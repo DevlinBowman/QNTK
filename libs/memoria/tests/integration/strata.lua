@@ -5,7 +5,7 @@ package.path = root .. "/?.lua;" .. root .. "/?/init.lua;" .. package.path
 local Memoria = require("memoria")
 local checkpoint = require("memoria.strata")
 local Strata = require("lua.strata")
-local game = require("examples.courier.game").build()
+local game = dofile("../../examples/strata/courier/game.lua").build()
 
 local function storage()
     return Memoria.open { location = directory, format = "courier-v1" }

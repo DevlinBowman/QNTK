@@ -1,6 +1,6 @@
 -- Incrementally check storage damage with CRC-32/ISO-HDLC. This checksum
 -- detects accidental corruption and provides no authentication.
-local bit = jit and require("bit") or require("memoria.format.native")
+local bit = jit and require("bit") or require("memoria.format.native_bits")
 local xor, shift, band = bit.bxor, bit.rshift, bit.band
 local lookup = {}
 for i = 0, 255 do

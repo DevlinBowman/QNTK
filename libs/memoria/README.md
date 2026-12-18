@@ -2,7 +2,7 @@
 
 Memoria saves bytes under a name and retrieves the latest verified copy. Use it for a Strata checkpoint or for data your application already knows how to encode. If a write stops halfway through, the previous save is still available.
 
-[Start here](#save-and-load) · [Related records](#save-related-records) · [Strata](#save-a-strata-session) · [Recovery](#what-happens-when-a-save-fails) · [Backups and migration](#backups-and-migration) · [Streaming](#large-records) · [Backend contract](#storage-backends) · [Tests](#run-the-tests)
+[Start here](#save-and-load) · [Related records](#save-related-records) · [Strata](#save-a-strata-session) · [Recovery](#what-happens-when-a-save-fails) · [Backups and migration](#backups-and-migration) · [Streaming](#large-records) · [Backend contract](#storage-backends) · [Tests](#run-the-tests) · [Source guide](memoria/README.md)
 
 ## Save and load
 
@@ -92,12 +92,12 @@ Use `match:backup()` and `match:restore(archive, freshSession)` for checkpoint a
 
 Open the fresh session with the intended rulebook. Restore returns a separate session. The application decides whether to install it and binds new Porta participants to that session. Player views, live endpoint references, connections and UI objects stay out of the save. Choose a stable compatibility tag based on the game's actual requirements.
 
-Run [the example](examples/checkpoint.lua) twice with the same empty example directory. The first run saves a pending decision. The second opens that decision again.
+From `libs/memoria`, run [the example](../../examples/memoria/checkpoint.lua) twice with the same empty example directory. The first run saves a pending decision. The second opens that decision again.
 
 ```sh
 directory=$(mktemp -d)
-luajit examples/checkpoint.lua "$directory" ../strata ../strata/build/libstrata.dylib
-luajit examples/checkpoint.lua "$directory" ../strata ../strata/build/libstrata.dylib
+luajit ../../examples/memoria/checkpoint.lua "$directory" ../strata ../strata/build/libstrata.dylib
+luajit ../../examples/memoria/checkpoint.lua "$directory" ../strata ../strata/build/libstrata.dylib
 ```
 
 ## What happens when a save fails
@@ -146,7 +146,7 @@ local saved, issue = nextVersion:migrate("settings", "settings-v1", convertSetti
 
 The converter receives the old bytes. Return the new bytes or `nil, reason`. The old copy stays in place if conversion fails. Memoria makes no assumptions about the schema or whether two editions of a rulebook are compatible. Backup, restore and this explicit byte converter materialize a whole record.
 
-For streaming conversion during load, pass a table of source formats to `store:load_into(key, consume, migrations)`. Each entry is a function `convert(read, size, write)` that consumes the full old payload and writes the replacement. Return true or its exact byte count. The [tests](tests/migrations.lua) exercise partial reads, failed validation, writer exclusion and generation selection.
+For streaming conversion during load, pass a table of source formats to `store:load_into(key, consume, migrations)`. Each entry is a function `convert(read, size, write)` that consumes the full old payload and writes the replacement. Return true or its exact byte count. The [tests](tests/features/storage/migrations.lua) exercise partial reads, failed validation, writer exclusion and generation selection.
 
 Memoria verifies the newest intact generation under lock. A current-format record goes straight to `consume(read, size)`. A registered older format enters the same publication path as explicit migration. Before publishing, Memoria verifies the staged envelope and calls `consume(read, size, sourceFormat)` on the new payload. The consumer must accept it and consume all bytes. Hold off on installing its result until the outer load succeeds. Unknown formats fail without trying an older slot. Reopen after an uncertain acknowledgement.
 

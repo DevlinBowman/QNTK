@@ -1,6 +1,6 @@
 # Memoria storage boundaries
 
-[Public contract](../../README.md) · [Portable tests](../../tests/run.lua) · [Disk recovery](../../tests/files.lua)
+[Public contract](../../README.md) · [Portable tests](../../tests/run.lua) · [Disk recovery](../../tests/features/backends/files.lua)
 
 A caller identifies a record and supplies its value or codec. Memoria owns the storage transaction and reports what it recovered. The caller owns the meaning of the value and the decision to install it.
 
