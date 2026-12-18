@@ -27,6 +27,7 @@ def assign(groups):
 
 # A public name may serve other mechanics too. Assign its primary guarantee once.
 STANDARD = assign({
+    "Audience": "Route View",
     "Catalog": "compose Definitions Symbols",
     "Authoring": "Action Concept Parameter Options",
     "History": "History", "Objects": "Creation", "Visits": "Presence",
@@ -84,7 +85,7 @@ HOST = assign({
     "Preview": "probe probe_detailed viability clear_lookups lookup_stats",
     "Choices": "answer decline options pending pending_actor pending_kind pending_requirement pending_work try_answer try_decline",
     "Queue": "rank work work_issue work_state resolving resolving_work", "Copies": "work_control",
-    "History": "history storage field_retention retention retention_count retention_at shared_rows argument entry event event_at event_position events events_by inputs inputsAt occurrence latest explain outcomes position read recent size",
+    "History": "history storage field_retention retention retention_count retention_at shared_rows argument entry event event_at event_position events events_by inputs inputsAt occurrence latest ancestry explain outcomes position read recent size",
     "Collections": "items list_item", "Lineage": "context event_context event_work work_of",
     "Publication": "group_member",
 })

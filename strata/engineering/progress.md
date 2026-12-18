@@ -4,6 +4,12 @@
 
 **16 December 2026** · [Build and run](../README.md#run-it) · [Public API](../docs/api.md) · [Remaining design tests](audit/design-tests.md) · [Shared mechanics and overlay ownership](audit/mechanics.md)
 
+[Target discovery](audit/ownership.md#do-partial-choices-and-completed-proposals-agree) now shares ordered expansion between full probes and partial requests. [Authorized causes](../tests/features/contract_public_causes.lua) distinguish identical invocations within a revision and follow a disclosed origin into a later revision. Retention and disclosure still bound the answer.
+
+[Public routes and receipts](audit/ownership.md#can-a-viewer-recover-only-its-published-evidence) work directly through the Strata viewer and player. The standalone test covers admission, projection, repeated occurrences, stale revisions and replay. Each game still defines its selectors and disclosure rules.
+
+**17 December 2026** · [Typed action families](audit/ownership.md#can-a-rejected-action-family-be-retried) now work directly in Strata. The same catalog supports retry after failed expansion and preserves scalar constraints through replay. The [standalone example](../tests/features/contract_damage_shield.lua) exercises unshielded, partially shielded and fully shielded hits. It still supplies the bridge from a use to a rulebook call explicitly.
+
 **17 December 2026** · [Named action inputs](audit/ownership.md#can-a-builder-discard-a-named-input) now use the original declaration edges to check assembled and installed instructions. An alternate compact program that drops the predicate fails publication. The game supplies the predicate and tests its meaning.
 
 **17 December 2026** · [Detached authoring uses](audit/ownership.md#does-a-snapshot-change-a-normalized-input) can keep the original expansion check across declaration snapshots. This is opt-in and has no effect on ordinary unmarked expansions or native checkpoint encoding.

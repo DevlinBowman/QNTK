@@ -4,6 +4,18 @@
 
 Strata's Lua viewer creates an **endpoint** for one actor in one session. The host decides who controls that actor and which information to publish. The game defines legal actions. A client receives a view and submits one of its offered decisions.
 
+## Describe a public route
+
+With `local S = require("lua.standard")`, declare `S.Route "Send" {source="origin", target={input="dest", as="to"}, choice="rate"}`. Use `:candidates(session, selectors)` to combine the game’s source list, target query and optional choice list. The viewer still checks the complete command. Use `reference=true` for viewer-scoped identifiers. `S.View.incoming` indexes query matches by target.
+
+Use `route:history(key, event)` for events with the same inputs or `S.View.facts(key, event, describe)` for a custom projection. Returning nil from `describe` omits the row. Add `:withReceipts()` to opt a history field into revision evidence. Bind `local evidence = S.View.receipts(surface)` once and call `evidence(page.state, revision)` with the viewer’s freshly read state after submission. The selector returns detached visible rows and rejects a mismatched revision. It is absent when no field opts in. See the [standalone surface test](../tests/features/contract_player_surface.lua).
+
+## Follow a published cause
+
+A receipt identifies what appeared during one submission. To distinguish repeated invocations and follow their effects across a pause, use `:withReceipts{causes=allow}`. For each visible result, `allow(cause, actor, session, result)` must return true for each ancestor the viewer may learn about. Approval reveals the ancestor’s existence, opaque identity and revision. Its name and arguments stay private. A completed call can also disclose its own opening as `evidence.invocation`. Without this opt-in the field carries no causal links.
+
+`session:ancestry(event)` supplies the same retained path as `session:explain(event)` without scanning all effects. It respects chain and interrupt boundaries and skips expired payloads. The resulting `row.evidence.causes` lists approved links nearest first. Pass a link’s `occurrence`, a published fact’s occurrence or an approved invocation to `S.View.consequences(surface, page.state, occurrence)`. It returns detached rows from that viewer’s currently presented history across revisions. The [public causes test](../tests/features/contract_public_causes.lua) covers repeated calls, a triggered fact, suspension, disclosure and replay.
+
 ## Bind the player on the host
 
 ```lua

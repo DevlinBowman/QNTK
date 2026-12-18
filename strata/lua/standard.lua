@@ -9,6 +9,7 @@ local membership=require("lua.standard.membership.define")
 local D=require("lua.standard.definition")
 return {
     compose=D.compose,
+    Route=require("lua.viewer.route"),View=require("lua.viewer.view"),
     Action=families.Action,Concept=families.Concept,
     Parameter=require("lua.standard.authoring.parameter"),
     Options=require("lua.standard.authoring.options"),

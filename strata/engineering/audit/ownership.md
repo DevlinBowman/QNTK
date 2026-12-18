@@ -6,9 +6,25 @@
 
 **The public API can already answer useful questions about composed actions. The new grouping index removed a scaling failure on the original workload.** The highest remaining risks are what a viewer may learn, whether a question is evaluated at the right moment and how much work a large result requires. Adding a card handler for any of these would put the fix in the wrong place.
 
+## Do partial choices and completed proposals agree?
+
+[Target discovery](../../tests/features/contract_proposal_tree.lua) compares the same ordered inputs through lazy expansion and complete enumeration. Both preserve dependent choices and discard a dead end. A deferred declaration still uses its admission query. A complete proposal goes to the viewer for command probing.
+
+## Can a viewer recover only its published evidence?
+
+[Authorized ancestry](../../tests/features/contract_public_causes.lua) links repeated equal effects to their own invocation and originating fact. An earlier cause remains identifiable after answering a prompt. A second viewer receives no links, and replay allocates fresh references. The game decides which relationships may be disclosed. The selector can answer only from retained, presented evidence.
+
+[Player surfaces](../../tests/features/contract_player_surface.lua) exercise `S.Route` and `S.View` through a Strata endpoint alone. A rejected proposal disappears before selection. Two equal occurrences remain distinct within the accepted revision. A second viewer reading replay sees public history and no private rows. The game supplies the disclosure policy and the caller must select the correct viewer’s published state.
+
+## Can a rejected action family be retried?
+
+[Typed applications](../../tests/features/contract_action_family.lua) check direct binding against the same inherited integer limits and scalar alternatives as construction and admission. A failure in the second build, assembly, verification or lowering leaves earlier roles and reverse references intact. Retry uses the original scope. The transaction covers Strata registration and linking. Arbitrary changes a callback makes outside that work remain with its author.
+
+[Attack and Shield](../../tests/features/contract_damage_shield.lua) follow an individual Damage application through amendment, completion, restore and replay. The example covers one target and one optional intervention. The game still supplies the rule body and its invocation.
+
 ## Can a builder discard a named input?
 
-[Application fields](../../lua/standard/symbols/fields.lua) use the owner's declaration edges to require an instruction for each nominal reference under a checked application. QNTK requests this for composed actions. [Repeated restrictions](../../../tests/integration/restrictions.lua) exercise omission, foreign owners, changed guards, parent assembly and a skipped branch. Live, restored and replayed sessions identify the surviving application and the individual declaration references.
+[Application fields](../../lua/standard/symbols/fields.lua) use the owner's declaration edges to require an instruction for each nominal reference under a checked application. Strata requests this for composed actions, including those authored through QNTK. [Repeated restrictions](../../../tests/integration/restrictions.lua) exercise omission, foreign owners, changed guards, parent assembly and a skipped branch. Live, restored and replayed sessions identify the surviving application and the individual declaration references.
 
 A separate [compact program](../../tests/features/contract_application_fields.lua) previously dropped the only guard. Inspection rejected actor 2 while replay admitted the same actor. The ordered compiler walk now checks both bodies for the named links. This verifies presence in executable code. The game must still establish reachability and correctness of a custom predicate. Plain configuration data and arithmetic can still disappear inside an arbitrary Lua callback.
 

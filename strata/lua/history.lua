@@ -70,7 +70,7 @@ local function belongs(session,context,root,event)
 end
 
 local function explain(session,event,expected)
-    local trace=ancestry(session,session:occurrence(event,expected))
+    local trace=session:ancestry(event,expected)
     trace.effects,trace.amendments={},{}
     -- A failed after rule leaves the earlier body completion intact.
     if trace.occurrence.kind=="unavailable" then trace.failure=trace.occurrence end
@@ -128,7 +128,32 @@ local function application(session,row,symbol)
     return applicationSource.edge(node,row.before,symbol)
 end
 
+local function occurrence(self,event,expected)
+    local row=evidence(self,event,expected)
+    local item={event=event,kind=row.kind,name=row.name,actor=row.actor,revision=row.revision}
+    if row.parent~=0 then item.parent=self:event(row.parent) end
+    if row.reference~=0 then item.reference=self:event(row.reference) end
+    if self.signatures:hasInputs(row) then item.inputs,item.symbol,item.result=self:inputs(row,"occurrence") end
+    if row.kind=="begin" or row.kind=="finish" or row.kind=="fact" then item.application=application(self,row,item.symbol) end
+    if row.kind=="begin" and row.member~="" then item.scope=row.member end
+    if row.kind=="write" or row.kind=="create" or row.kind=="remove" then item.subject=row.subject end
+    if row.kind=="amend" or row.kind=="retarget" then item.parameter=row.member end
+    if row.kind=="write" or item.parameter then item.before,item.after=self.signatures:change(self,row) end
+    if row.kind=="denied" or row.kind=="veto" or row.kind=="unavailable" then item.reason=row.member end
+    if row.kind=="veto" then item.source=row.subject end
+    if row.kind=="handoff" then item.before,item.after=row.args[1],row.args[2] end
+    if row.kind=="answer" then item.value=row.args[1] end
+    if row.kind=="answer" or row.kind=="decline" then item.forced=row.member=="forced" end
+    if row.kind=="resolve" or row.kind=="cancel" or row.kind=="withdraw" then item.depth=row.before end
+    return item
+end
+
 return function(Session)
+    Session.occurrence=occurrence
+    function Session:ancestry(event,expected)
+        return ancestry(self,self:occurrence(event,expected))
+    end
+
     function Session:explain(event,expected)
         return explain(self,event,expected)
     end
@@ -138,26 +163,6 @@ return function(Session)
         local row=evidence(self,event,expected)
         local inputs,id=self:inputs(row,true)
         return inputs,row.name,id
-    end
-
-    function Session:occurrence(event,expected)
-        local row=evidence(self,event,expected)
-        local item={event=event,kind=row.kind,name=row.name,actor=row.actor,revision=row.revision}
-        if row.parent~=0 then item.parent=self:event(row.parent) end
-        if row.reference~=0 then item.reference=self:event(row.reference) end
-        if self.signatures:hasInputs(row) then item.inputs,item.symbol,item.result=self:inputs(row,"occurrence") end
-        if row.kind=="begin" or row.kind=="finish" or row.kind=="fact" then item.application=application(self,row,item.symbol) end
-        if row.kind=="begin" and row.member~="" then item.scope=row.member end
-        if row.kind=="write" or row.kind=="create" or row.kind=="remove" then item.subject=row.subject end
-        if row.kind=="amend" or row.kind=="retarget" then item.parameter=row.member end
-        if row.kind=="write" or item.parameter then item.before,item.after=self.signatures:change(self,row) end
-        if row.kind=="denied" or row.kind=="veto" or row.kind=="unavailable" then item.reason=row.member end
-        if row.kind=="veto" then item.source=row.subject end
-        if row.kind=="handoff" then item.before,item.after=row.args[1],row.args[2] end
-        if row.kind=="answer" then item.value=row.args[1] end
-        if row.kind=="answer" or row.kind=="decline" then item.forced=row.member=="forced" end
-        if row.kind=="resolve" or row.kind=="cancel" or row.kind=="withdraw" then item.depth=row.before end
-        return item
     end
 
     -- The existing tail merge reads one handle, regardless of the total history length.
