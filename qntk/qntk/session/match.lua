@@ -118,14 +118,18 @@ function Match:controls()
         return page.issued,page.result and "finished" or nil
     end
     local participant = Porta.controls(read,function(send) return submit(self,send) end)
+    local function history(method)
+        return function(_,...)
+            local binding = rawget(self,"binding")
+            if not binding then return nil,"unavailable" end
+            return binding:history(method,...)
+        end
+    end
     local controls = {
         undo=function() return self:undo() end,
         restart=function() return self:restart() end,
-        consequences=function(_,occurrence)
-            local binding = rawget(self,"binding")
-            if not binding then return nil,"unavailable" end
-            return binding:consequences(occurrence)
-        end,
+        consequences=history("consequences"),
+        packetMembers=history("packetMembers"),
     }
     return setmetatable(controls,{__index=function(_,key)
         local binding = rawget(self,"binding")

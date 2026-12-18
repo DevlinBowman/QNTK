@@ -6,7 +6,7 @@ local D = require("lua.standard.definition")
 local function rules()
     return {entities={{id=1}},definitions={
         D.command("Start","",{
-            a.may("bid",a.prompt("amount",a.ref(1),0,100000),{a.emit("Bid",a.var("bid"))}),
+            a.undertake({a.may("bid",a.prompt("amount",a.ref(1),0,100000),{a.emit("Bid",a.var("bid"))})}),
         }),
         D.fact("Bid","amount:int"),
     }}
@@ -14,7 +14,7 @@ end
 
 local bids = Q.View.facts("bids","Bid",function(entry)
     return {amount=entry.inputs.amount}
-end):withReceipts{causes=function(cause) return cause.name=="Start" end}
+end):withReceipts{packets=function() return true end,causes=function(cause) return cause.name=="Start" end}
 local game = {
     rules=rules,undo=true,save={name="auction",format="auction-v1"},
     surface={
@@ -50,11 +50,15 @@ assert(preview.bids[1].amount==42 and result.view==preview)
 assert(match.session:save()==saved and #ui.view.bids==0)
 local ok,_,receipt = ui:answer(42,current)
 assert(ok and receipt.evidence.bids[1].amount==42 and not ui.range)
+local packet = receipt.evidence.bids[1].evidence.packets[1].occurrence
+assert(ui:packetMembers(packet).bids[1].amount==42)
 local cause = receipt.evidence.bids[1].evidence.causes[1]
 assert(cause.revision==1 and type(cause.occurrence)=="string")
 assert(ui:consequences(cause.occurrence).bids[1].amount==42)
 assert(ui:undo() and ui.range and not ui:previewAnswer(42,current))
+assert(not ui:packetMembers(packet))
 assert(not ui:answer(42,current) and ui:answer(0))
+assert(not ui:packetMembers(packet))
 assert(ui.view.bids[1].amount==0)
 assert(#ui:consequences(cause.occurrence).bids==0)
 match:close()

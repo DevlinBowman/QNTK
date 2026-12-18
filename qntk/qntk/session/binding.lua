@@ -54,8 +54,8 @@ function Binding.open(session,game)
         players=humans(game.players or 1),
     }
     local binding = {session=session,host=host,evidence=evidence}
-    function binding:consequences(occurrence)
-        return View.consequences(surface,self.page.issued.state,occurrence)
+    function binding:history(method,...)
+        return View[method](surface,self.page.issued.state,...)
     end
     local ok,page = pcall(Binding.read,binding,game)
     opening=false
