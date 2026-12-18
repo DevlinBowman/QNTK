@@ -6,6 +6,7 @@ for _, name in ipairs({"lua.strata", "lua.standard", "porta", "forma", "memoria"
     assert(not package.loaded[name], "eager dependency: "..name)
 end
 assert(Q.Action == require("lua.standard").Action)
+assert(Q.Rule == require("lua.standard").Rule)
 assert(Q.strata == require("lua.strata"))
 assert(Q.porta == require("porta"))
 assert(Q.forma == require("forma"))

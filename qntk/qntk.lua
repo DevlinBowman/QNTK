@@ -14,7 +14,7 @@ local modules = {
     strata="lua.strata",porta="porta",forma="forma",memoria="memoria",
 }
 local spatial = {Grid="matchGrid",Offset="offset",Offsets="offsets"}
-local authoring = {View=true,Action=true,Concept=true,Parameter=true,Options=true}
+local authoring = {View=true,Rule=true,Action=true,Concept=true,Parameter=true,Options=true}
 local qntk = setmetatable({},{__index=function(api,key)
     if authoring[key] then return require("lua.standard")[key] end
     if spatial[key] then return require("lua.standard").Space[spatial[key]] end

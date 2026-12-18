@@ -6,6 +6,10 @@
 
 **The public API can already answer useful questions about composed actions. The new grouping index removed a scaling failure on the original workload.** The highest remaining risks are what a viewer may learn, whether a question is evaluated at the right moment and how much work a large result requires. Adding a card handler for any of these would put the fix in the wrong place.
 
+## Conditional facts
+
+The operation owns execution. A rule owns its predicate, field selection and emitted fact declaration. The [entry rule test](../../tests/features/authoring/actions/contract_entry_rules.lua) checks the actual application across rejection, repeated compilation, restore and replay. [Chess](../../../../examples/chess/rules/capture.lua) uses the same mechanism for ordinary and off-destination displacement. The [Inspector check](../../../../inspector/tests/outcomes.lua) follows the transfer and the earlier movement independently. Coverage is limited to ordinary single-body operations and direct argument or field projections.
+
 ## Packet identity
 
 **18 December 2026** · [Public contract](../../docs/symbols.md#packet-identity) · [Native ownership](../../src/runtime/context.cpp) · [Checked statement groups](../../lua/authoring/packets.lua)

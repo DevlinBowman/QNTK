@@ -11,6 +11,7 @@ local D=require("lua.standard.definition")
 return {
     -- Define and compose a rulebook
     Action=families.Action,
+    Rule=require("lua.standard.authoring.rule").define,
     Concept=families.Concept,
     Parameter=require("lua.standard.authoring.parameter"),
     Options=require("lua.standard.authoring.options"),

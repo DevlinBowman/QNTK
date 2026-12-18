@@ -29,7 +29,7 @@ def assign(groups):
 STANDARD = assign({
     "Audience": "Route View",
     "Catalog": "compose Definitions Symbols",
-    "Authoring": "Action Concept Parameter Options",
+    "Authoring": "Action Concept Parameter Options Rule",
     "History": "History", "Objects": "Creation", "Visits": "Presence",
     "Containers": "Zone transfer Prefabs.deal", "Relations": "Relationship Attachment",
     "Grid": "Space.grid Space.neighbors Space.traversal Space.range Space.within",

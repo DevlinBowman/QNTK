@@ -6,7 +6,41 @@ local Symbol=require("lua.symbol")
 local D = {}
 local transformations=require("lua.standard.composition.transformations")
 
-D.parameters=require("lua.inputs").parameters
+local inputs=require("lua.inputs")
+local unpackValues=table.unpack or rawget(_G,"unpack")
+D.parameters=inputs.parameters
+
+-- Splice complete lists into a body without adding a runtime boundary.
+-- Keep the original instructions, including all checked application links.
+function D.steps(...)
+    local body={}
+    local function append(step)
+        assert(type(step)=="table" and type(step.op)=="string","expected a program step")
+        for key in pairs(step) do
+            assert(type(key)~="number","unexpected list entry on a program step")
+        end
+        body[#body+1]=step
+    end
+    for _,part in ipairs(arguments.pack("step groups",...)) do
+        if type(part)=="table" and part.op then append(part)
+        else
+            for _,step in ipairs(sequence(part,"program steps")) do append(step) end
+        end
+    end
+    return body
+end
+
+-- A fact's own signature determines the operand order for either form.
+local function publication(write,fact,fields)
+    assert(fact.kind=="fact" and type(fields)=="table","expected a fact and named inputs")
+    local owner=Symbol.primary(fact,"Fact")
+    assert(not fact.declaration or owner,"mismatched fact declaration "..fact.name)
+    local values=inputs.pack(D.parameters(fact.params),fields,fact.name.." input")
+    return write(owner or fact.name,unpackValues(values))
+end
+
+function D.emit(fact,fields) return publication(a.emit,fact,fields) end
+function D.publish(fact,fields) return publication(a.publish,fact,fields) end
 
 local function callable(kind, name, params, body, result, value)
     local steps = {}

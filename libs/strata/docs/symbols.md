@@ -33,6 +33,29 @@ local delivery = graph:action(Deliver, {
 
 The [complete game](../../../examples/strata/courier/game.lua) supplies the concept predicates, fields, transfer procedure and public commands. It adds a second action with different authority, publishes separate facts and awards credit only for delivery.
 
+## Compose instructions and publish named fields
+
+Use `D.invoker(definition)` to call a query or procedure from its actual declaration. With `D = require("lua.standard.definition")`, a fact also supplies the order for its named inputs.
+
+```lua
+local Sent = D.fact("Sent","source:ref destination:ref")
+local sent = D.publish(Sent,{destination=target,source=origin})
+local body = D.steps(a.let("sent",sent), extraSteps, finishStep)
+```
+
+`D.publish` returns the expression for the emitted event. Use `D.emit` for a statement when no later step needs its handle. Both require every declared field and reject unknown names. A typed fact keeps its declaration. [The standalone example](../tests/features/authoring/actions/contract_named_publication.lua) checks two same-typed inputs in different positions, a false value and replay.
+
+`D.steps` accepts individual instructions and dense instruction lists in order. It preserves existing application links and introduces no execution boundary. Use a declared operation or application for a distinct traceable action.
+
+## Conditional facts
+
+`S.Rule "Replacement" {on=Replace, when=hasStock, publish="Replaced", fields={old=stock}}` declares a Rule and exposes its Fact as `Replacement.publish` when assigned to `Replacement`. Supply the Rule in `graph:compile`'s `rules` list. The [warehouse example](../tests/features/authoring/actions/contract_entry_rules.lua) includes two rules, a query used only in a condition and a command supplied by a provider.
+
+- `on` names an Operation or Action by its declaration handle. Use an ordinary procedure or command with a single body and no previously bound declaration scope. Proposals and reduced implementations need their own timing decisions.
+- `when` is a Strata predicate over the operation's inputs and live state. Rules execute in list order at the beginning of the body. Emitting a fact can run its reactions before the next rule. A later rejection rolls back the transaction.
+- `fields` maps output names to argument reads (`a.arg`) or field reads (`a.get`). The operation signature and game fields supply the types. The compiler orders the names deterministically. Consume inputs by name.
+- `publish` names the generated fact. Use the handle with `D.rule("after", ...)`. Follow `session:occurrence(session:packet_of(event)).application` to find the emitting operation and the rule that supplied this use.
+
 ## Constants from a declaration
 
 Use `a.constant(scale,"price")` to keep a reference to the declaration that supplied a fixed integer or boolean. Reading `scale.price` directly supplies just its value. Both compile to the same native literal.

@@ -1,5 +1,9 @@
 # What works in Strata
 
+[Named fact inputs and instruction lists](../docs/symbols.md#compose-instructions-and-publish-named-fields) use existing signatures and checked instructions. [Chess](../../../examples/chess/rules/play.lua) composes the move this way. Its v6 query definitions can be shared by callers while still lacking a catalog owner. A shared definition alone does not establish application identity.
+
+[Conditional facts](audit/ownership.md#conditional-facts) let a game declare what an operation publishes before changing state. The catalog derives the output signature and records the checked application. Computed output types and intervention timing remain outside this constructor.
+
 **18 December 2026** · [Packet traversal](audit/ownership.md#packet-identity) now covers opt-in player disclosure and a Quali ability with two Discard roles. [Compound declarations](../tests/features/payment/costs/contract_compound.lua) carry the payment plan's declaration through generated checks and let queued work retain the settled price across copies and restore.
 
 **18 December 2026** · [Packet identity](audit/ownership.md#packet-identity) covers two standalone scenarios. Both required kernel support for a missing execution boundary. One exercises inline, delegated and repeated applications. The second checks nested ownership against direct results and a reaction. Both use the same catalog evidence and journal. No card-specific handlers were added.

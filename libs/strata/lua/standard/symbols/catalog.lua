@@ -177,6 +177,7 @@ function Catalog:compile(book,policy)
     if self.costs then game=require("lua.standard.payment.library").install(game,self) end
     local assembly=records.assembly(self)
     game=assembly:resolve(game)
+    require("lua.standard.authoring.rule").compile(assembly,game)
     return compose(game,{records=records.publish(assembly,game)})
 end
 

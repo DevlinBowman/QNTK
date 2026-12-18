@@ -36,11 +36,24 @@ function M.provide(graph,primary,build,...)
     end
 end
 
+-- A conditional declaration can be the only consumer of a query or
+-- operation. Follow its expressions before the operation body is assembled.
+local function expressions(def,request)
+    if not S.is(def,"Rule") then return def.body or {} end
+    request(def.on)
+    local values={def.when}
+    local fields=def.fields or {}
+    for _,name in ipairs(require("lua.standard.symbols.order")(fields)) do
+        values[#values+1]=fields[name]
+    end
+    return values
+end
+
 local function references(book,request)
     for _,group in ipairs({book.definitions or {},book.rules or {}}) do
         for _,def in ipairs(group) do
             if def.observes then request(def.observes) end
-            a.visit(def.body or {},function(token)
+            a.visit(expressions(def,request),function(token)
                 if S.addressesProgram(token) or token.programOwner then request(S.target(nil,token)) end
                 if token.member then request(S.replacement(token)) end
             end)
