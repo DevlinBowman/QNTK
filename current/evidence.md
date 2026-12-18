@@ -2,6 +2,15 @@
 
 [Current direction](README.md) · [Work](work.md)
 
+## Declaration and composition checks
+
+- **Packet identity** · [Repeated declarations](../libs/strata/tests/features/timing/execution/contract_repeated_declarations.lua) retain independent requests through reverse-order resolution. [Discard](../libs/strata/tests/features/payment/costs/contract_discard_roles.lua) uses the same operation for a cost and a later effect. [The inspector index](../tests/integration/applications.lua) counts each grouped execution once and includes directly queued uses.
+
+- **Case 16** · [Action roles](../libs/strata/tests/features/authoring/actions/contract_declared_roles.lua) follow optional and explicit zero costs through a conditional reward, refusal, restore and replay. [The inspector](../inspector/tests/relay.lua) also follows the declared setup value, the actual bound rate and its journal entry.
+- **Case 20** · [Independent choices](../tests/integration/independent_choices.lua) pairs two valid movement uses with four replacements. An invalid use and an invalid replacement both fail before publication. [Strata alone](../libs/strata/tests/features/player/decisions/contract_player_surface.lua) excludes one dependent pair. [Forma alone](../libs/forma/tests/features/input/actions.lua) skips sole continuations and keeps distinct branches selectable.
+- **Case 22** · [An isolated rulebook](../examples/relay/tests/damage.lua) compares direct damage, an embedded strike and a named strike. Full prevention produces no destruction. Redirected overkill rewards only the actual loss. A later hit cannot reuse that receipt.
+- **Case 18** · [Relay](../examples/relay/tests/run.lua) compares byte-identical saved histories after list and grouped input. A private interrupt precedes shutdown, then a restored optional response changes the final recipient. The same controls and public histories drive a headless Forma screen.
+
 ## Composition outputs
 
 **December 17, 2026 · Case 15.** On ff1d00c a delivery builder returned a refusing guard and a score update. Both an assembler returning just the update and a book installing just the update allowed the score to become 7. The guard had no named input.
@@ -44,7 +53,7 @@ The native Strata suite passed all 350 checks. These examples do not establish t
 - Two additional in-memory probes reversed the list and removed explicit selection. The grant moved with the advance to the first site. In automatic mode the overlapping move disappeared and the unique slide remained legal.
 - The QNTK working tree passed `./tools/check.sh integration`. A standard v2 checkpoint recorded before the change after e2–e4, a7–a6, e4–e5, d7–d5, e5–d6 and b8–c6 matched fresh play, restore and replay byte for byte. A trial extra field on the standard pawn changed the catalog fingerprint. The fifty-move rule remains [chess policy](../examples/chess/rules/clock.lua).
 
-The example uses an isolated in-memory save and QNTK selection. Standard chess keeps its existing UI and move signature. One player choice can select a movement or a promotion. Defining both on the same piece fails at assembly. A custom board UI and simultaneous independent choices remain untested.
+The example uses an isolated in-memory save and QNTK selection. Standard chess keeps its existing UI and move signature. The later [combined case](#declaration-and-composition-checks) exercises both inputs on one piece.
 
 ## Bound scalar inputs
 
@@ -95,7 +104,7 @@ The isolated `./tools/check.sh all` run passed 350 Strata tests, the ownership i
 
 Case 10 closes a startup failure left open by the earlier manual conversion. [QNTK](../docs/quickstart.md#upgrading-saved-games) uses the game's declared source rules and converter. [Memoria](../libs/memoria/README.md#backups-and-migration) selects the format, stages the conversion under lock and verifies it. The destination rules restore the staged bytes and QNTK binds the first playable page before publication.
 
-The isolated integration suite passed. [Chess](../examples/chess/tests/migration.lua) upgrades an en passant sequence, reopens the same generation and saves the next move. [Courier](../qntk/tests/migrations.lua) preserves a suspended decision and tests refusal, incompatible output, preparation failure and uncertain publication. [Storage tests](../libs/memoria/tests/migrations.lua) check full reads, locking and generation safety on Lua and LuaJIT. The desktop callbacks ran twice headlessly against a copied v1 disk save. Only the first launch advanced the generation.
+The isolated integration suite passed. [Chess](../examples/chess/tests/migration.lua) upgrades an en passant sequence, reopens the same generation and saves the next move. [Courier](../qntk/tests/migrations.lua) preserves a suspended decision and tests refusal, incompatible output, preparation failure and uncertain publication. [Storage tests](../libs/memoria/tests/features/storage/migrations.lua) check full reads, locking and generation safety on Lua and LuaJIT. The desktop callbacks ran twice headlessly against a copied v1 disk save. Only the first launch advanced the generation.
 
 ## December 17, 2026 · Participant outcomes
 

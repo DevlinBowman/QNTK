@@ -28,15 +28,17 @@ See [the first pass](evidence.md#movement-and-argument-reliability) for verified
 | --- | --- | --- | --- |
 | 14 | Consequences follow the selected use | A two-file king leap leaves the corner untouched. A real castle moves the right rook. Exercise competing uses, both sides, undo, restore and replay. | Verified for Travel and Castle on both sides, including rollback |
 | 15 | Account for supplied values and contributions | Reject an unused optional 7, a discarded choice value and a dropped guard. Accept absence and bound transformations. | [Verified for executable outputs](evidence.md#composition-outputs) including nested and repeated slots, parent contributions and compact programs. Opaque setup data and execution order remain open |
-| 16 | Discoverable public contracts | From the declaration, find an input's domain, defaults, roles, compatibility, result and where dynamic legality is checked. | Input descriptions available. Result contracts and cross-field restrictions remain open |
+| 16 | Discoverable public contracts | From the declaration, find an input's domain, defaults, roles, compatibility, result and where dynamic legality is checked. | [Verified for typed action families and named setup checks](evidence.md#declaration-and-composition-checks) |
 | 17 | Choice semantics reach the screen | Preview the rook's two choices and a pawn in the same book. Preserve labels, receipts, selection and history. | Verified through the input model, inspector, receipts and restore. Native drawing not reviewed |
-| 18 | Reusable alternatives | Verify the common selection and consequence contract in an unrelated game. | Open |
+| 18 | Reusable alternatives | Verify the common selection and consequence contract in an unrelated game. | [Verified in Relay](evidence.md#declaration-and-composition-checks) |
 | 19 | Register content once | Introduce a Scout. Identify explicit position and endgame policy separately from derived identities and lookups. | Open |
-| 20 | Independent decisions | Combine movement and promotion choices, preserve only legal combinations and resolve each separately. | Open |
+| 20 | Independent decisions | Combine movement and promotion choices, preserve only legal combinations and resolve each separately. | [Verified on both sides](evidence.md#declaration-and-composition-checks) |
 | 21 | Useful conflict diagnostics | Report owner, role, position and offending field or competing uses. Distinguish an unavailable move from ambiguity. | [Verified across composition, publication, native checks and history](evidence.md#application-diagnostics) for repeated actions, competing bindings, field writes and chess assembly. Runtime conflicts outside chess and unbound fragments remain open |
-| 22 | Extract a result-dependent composition | Follow the exact strike through prevention, redirection, death and reward before and after extraction. | Open |
+| 22 | Extract a result-dependent composition | Follow the exact strike through prevention, redirection, death and reward before and after extraction. | [Verified in Strata alone](evidence.md#declaration-and-composition-checks) |
 
 ## Other open work
+
+[Packet identity](vocabulary/packet.md) · [Strata now follows](../libs/strata/engineering/audit/ownership.md#packet-identity) a declared use through targeting and queued resolution, including interruptions, copies and two work items from one use. [Discard in two roles](../libs/strata/tests/features/payment/costs/contract_discard_roles.lua) now proves independent results and exact payment evidence in standalone Strata. Next, verify the full Quali composition and the limits of player-visible traversal.
 
 | Next question | First proof to seek |
 | --- | --- |

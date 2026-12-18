@@ -40,6 +40,8 @@ These groups organize the vocabulary by purpose. A Concept may belong to multipl
 
 ### Occurrences
 
+A [Packet](packet.md) identifies one undertaking of an authored behavior. One application can run repeatedly and each undertaking can produce several occurrences.
+
 **What happened in the game?** An Occurrence is a first-class runtime object. The author can specify what counts as an Event or a Consequence. The system gives each Occurrence its own identity and links it to the play that produced it.
 
 - **Event** — A distinguishable happening in the game.

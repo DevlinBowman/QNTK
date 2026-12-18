@@ -13,9 +13,11 @@ Start here when picking up work across libraries. This directory lives in the QN
 
 ## Where to resume
 
+**Strata packets** · Follow the [packet contract and acceptance order](vocabulary/packet.md) from an authored application to each execution. [Implementation evidence](../libs/strata/engineering/audit/ownership.md#packet-identity) distinguishes retained boundaries from open cases.
+
 **[QNTK Inspector](../inspector/README.md)** · Use the running chess rebound to check live motion editing. Games must also run independently of the inspector.
 
-**17 December 2026** · Read the [reliability review](reliability.md) and [first pass results](evidence.md#movement-and-argument-reliability). The [output checks](evidence.md#composition-outputs) follow executable contributions through parent assembly and publication. Next, distinguish the roles of setup values from executable results in public contracts. The [work list](work.md#reliability-pass) distinguishes tested behavior from broader guarantees.
+[Declaration and composition checks](evidence.md#declaration-and-composition-checks) cover typed setup and result roles, independent chess choices, result-dependent strikes and the [Relay example](../examples/relay/README.md). The [work list](work.md#reliability-pass) keeps the separate Scout registration question open.
 
 ## How to keep this useful
 
