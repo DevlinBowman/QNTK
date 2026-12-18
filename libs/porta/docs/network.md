@@ -18,13 +18,13 @@ local participant = Network.participant(link, {
 })
 ```
 
-Call `participant:update()` from the connection loop. The [participant](../porta/lan/participant.lua) creates a client on entry to play and retires it on return to the lobby. Close with `leave()` for a deliberate departure. For an interrupted match, establish another admitted link and pass it to `participant:recover(link)`. The original host must still hold that seat. See [recovery policy](hosting.md).
+Call `participant:update()` from the connection loop. The [participant](../porta/network/lan/participant.lua) creates a client on entry to play and retires it on return to the lobby. Close with `leave()` for a deliberate departure. For an interrupted match, establish another admitted link and pass it to `participant:recover(link)`. The original host must still hold that seat. See [recovery policy](hosting.md).
 
 The [link](../porta/network/client.lua) serves one request at a time. It queues change and status messages during an exchange and delivers them on update. The [server](../porta/network/server.lua) binds each peer to a seat and handles heartbeat messages.
 
 ## Run a host
 
-Use `Network.worker(options)` when the application supplies its own worker loop. Call `worker:tick()` and finish with `worker:close()`, or use `worker:run(stopping, wait)`. See the [worker](../porta/lan/worker.lua) and [host](../porta/lan/host.lua) for the callback contracts.
+Use `Network.worker(options)` when the application supplies its own worker loop. Call `worker:tick()` and finish with `worker:close()`, or use `worker:run(stopping, wait)`. See the [worker](../porta/network/lan/worker.lua) and [host](../porta/network/lan/host.lua) for the callback contracts.
 
 | Input | Responsibility |
 | --- | --- |
@@ -34,10 +34,10 @@ Use `Network.worker(options)` when the application supplies its own worker loop.
 | `command()` | Return a trusted local assign, unseat or start instruction, or nil. |
 | `report(reason)`, optional `publish(roster)` | Report a failure or publish a detached roster. |
 
-The worker checks at most eight admissions and eight commands per tick. A [staged start](../porta/lan/start.lua) releases partial bindings on failure. The application owns the transport and decides which member a connection represents.
+The worker checks at most eight admissions and eight commands per tick. A [staged start](../porta/network/lan/start.lua) releases partial bindings on failure. The application owns the transport and decides which member a connection represents.
 
 ## Discover hosts
 
 `Network.discovery.announce` takes a clock, codec, send callback, public id, name, port and capacity. Call `update(players)` to advertise occupancy. A browser created with `Network.discovery.browse` takes a clock, codec and receive callback. Call `update()` before reading `servers()`.
 
-The [discovery test](../tests/network/discovery.lua) demonstrates cadence, invalid packets, source addresses, bounded intake and expiry without a network. Discovery supplies presence only. Joining a game still requires admission.
+The [discovery test](../tests/features/network/discovery.lua) demonstrates cadence, invalid packets, source addresses, bounded intake and expiry without a network. Discovery supplies presence only. Joining a game still requires admission.

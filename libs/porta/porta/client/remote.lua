@@ -1,9 +1,9 @@
 -- Keep the screen's client stable while the trusted application replaces a
 -- failed transport. Only a full checkpoint can end a disconnection.
-local Connection = require("porta.client.connection")
+local Connection = require("porta.client.delivery.connection")
 local facade = require("porta.client.facade")
-local validate = require("porta.client.response")
-local Projection = require("porta.client.projection")
+local validate = require("porta.client.delivery.response")
+local Projection = require("porta.client.delivery.projection")
 local Data = require("porta.data")
 local Remote = {}
 Remote.__index = Remote

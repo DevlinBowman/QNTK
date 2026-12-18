@@ -1,7 +1,7 @@
 -- Offer the same decisions to local, remote and recorded clients. The live
 -- connection and page tickets stay private even when a UI retains old rows.
-local Issued = require("porta.client.issued")
-local Page = require("porta.client.page")
+local Issued = require("porta.client.decisions.issued")
+local Page = require("porta.client.decisions.page")
 
 local function projections(client)
     function client:view()

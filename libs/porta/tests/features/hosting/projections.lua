@@ -11,7 +11,7 @@ function Patch.apply(base, change)
     return Data.copy(change.next)
 end
 local Porta = require("porta")
-local provider, counts = require("tests.game")()
+local provider, counts = require("tests.support.provider")()
 local host = Porta.create { provider = provider, patch = Patch,
     policy = { checkpoint = 2, reconnect = { grace = 10 } },
     players = { Porta.human(), Porta.bot(function(page) return page.rows[1] end) } }

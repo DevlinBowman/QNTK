@@ -1,7 +1,7 @@
 -- Observe the declared participant through reads, handoff and revocation
 -- without causing gameplay, polling a provider or exposing a decision.
 local Porta = require("porta")
-local provider, counts = require("tests.game")()
+local provider, counts = require("tests.support.provider")()
 local host = Porta.create { provider = provider, players = {
     left = Porta.human(), right = Porta.bot(function(page) return page.rows[1] end),
     audience = Porta.spectator(),

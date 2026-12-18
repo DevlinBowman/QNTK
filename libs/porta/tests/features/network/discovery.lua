@@ -1,5 +1,5 @@
 -- Test discovery timing and isolation with opaque in-memory datagram IDs.
-local Discovery = require("porta.lan.discovery")
+local Discovery = require("porta.network.lan.discovery")
 local Data = require("porta.data")
 local records, Codec = {}, {}
 function Codec.encode(value)

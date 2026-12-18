@@ -1,7 +1,7 @@
 -- Build a replaceable decision list from Forma's existing control kit. Only
 -- this optional module imports Forma. Drawing never reads or advances a game.
 local F = require("forma")
-local Menu = require("porta.client.menu")
+local Menu = require("porta.client.decisions.menu")
 local lifetime = require("porta.forma.lifetime")
 
 local function label(row)

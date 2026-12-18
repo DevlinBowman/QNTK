@@ -1,7 +1,7 @@
 -- Drive host time deterministically and verify the boundaries between
 -- presence, admission, explicit departure, grace and controller replacement.
 local Porta = require("porta")
-local game = require("tests.game")
+local game = require("tests.support.provider")
 
 local function fixture(policy, fallback)
     local provider, counts = game()

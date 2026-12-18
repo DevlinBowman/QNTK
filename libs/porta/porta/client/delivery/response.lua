@@ -1,7 +1,7 @@
 -- Check correlation and freshness before a reply can change client state.
 -- A retry may recover an older receipt without reopening that decision.
-local Projection = require("porta.client.projection")
-local Changes = require("porta.client.changes")
+local Projection = require("porta.client.delivery.projection")
+local Changes = require("porta.client.delivery.changes")
 
 local function decision(link, response, data)
     local state = type(data) == "table" and data.state

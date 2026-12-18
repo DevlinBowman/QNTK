@@ -1,7 +1,7 @@
 -- Coordinate a trusted LAN roster, isolated rooms and admitted network peers.
 -- Staging commands enter exclusively through the local host interface.
 local Server = require("porta.network.server")
-local Start = require("porta.lan.start")
+local Start = require("porta.network.lan.start")
 local Data = require("porta.data")
 local Host = {}
 Host.__index = Host

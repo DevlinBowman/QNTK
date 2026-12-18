@@ -1,5 +1,5 @@
 -- Expose just the participant-facing operations of a bound connection.
-local Connection = require("porta.client.connection")
+local Connection = require("porta.client.delivery.connection")
 local facade = require("porta.client.facade")
 
 return function(exchange, options)

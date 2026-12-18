@@ -81,8 +81,7 @@ local function numeric(check)
     host:close()
 end
 
-return function(fixture,check)
-    controls(fixture,check)
-    issuedChoices(fixture,check)
-    numeric(check)
-end
+local session = require("tests.support.session")
+controls(session.fixture, session.check)
+issuedChoices(session.fixture, session.check)
+numeric(session.check)

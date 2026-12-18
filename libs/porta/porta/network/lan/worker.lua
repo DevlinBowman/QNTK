@@ -1,6 +1,6 @@
 -- Run bounded admission, game delivery, discovery and local commands on the
 -- worker's loop. The owner supplies already admitted channels and the stop signal.
-local Host = require("porta.lan.host")
+local Host = require("porta.network.lan.host")
 local Worker = {}
 Worker.__index = Worker
 

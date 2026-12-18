@@ -104,4 +104,4 @@ end
 
 Inject the same codec as `patch` on the server and client. Its `diff(before, after)` returns detached operations and its `apply(before, operations)` returns a detached decision. Porta keeps one baseline per attachment. A mismatched base or failed application requests one fresh checkpoint. Change notifications still travel separately from request/reply exchanges.
 
-See the [room tests](../tests/hosting/rooms.lua) for staged starts and the [projection test](../tests/hosting/projections.lua) for recovery after a missed baseline.
+See the [room tests](../tests/features/hosting/rooms.lua) for staged starts and the [projection test](../tests/features/hosting/projections.lua) for recovery after a missed baseline.

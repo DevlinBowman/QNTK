@@ -4,7 +4,7 @@ Porta runs a game session and gives each participant a client. A player can insp
 
 The game supplies the rules and decides what each participant may see. Porta binds participants to those views, drives controllers and handles delivery. An optional Forma component turns published decisions into controls.
 
-[Start a session](#start-a-session) · [Make a decision](#make-a-decision) · [Follow changes](#follow-changes) · [Use Forma](#use-forma) · [Manage participants](#manage-participants) · [Host and recover](docs/hosting.md) · [LAN hosting and discovery](docs/network.md) · [Record or connect](#record-or-connect) · [Other games](#other-games) · [Run the checks](#run-the-checks) · [Design principles](engineering/goal/README.md)
+[Start a session](#start-a-session) · [Make a decision](#make-a-decision) · [Follow changes](#follow-changes) · [Use Forma](#use-forma) · [Manage participants](#manage-participants) · [Host and recover](docs/hosting.md) · [LAN hosting and discovery](docs/network.md) · [Record or connect](#record-or-connect) · [Other games](#other-games) · [Run the checks](#run-the-checks) · [Source guide](porta/README.md) · [Design principles](engineering/goal/README.md)
 
 ## Start a session
 
@@ -24,7 +24,7 @@ local client = host:client(1)
 
 The trusted application keeps `host`. Give the screen only `client`. The two array positions in this example are the game's actor identities. A game that already supplies `player(seat)` can pass that game directly and use named seats. Porta maintains one endpoint per participant. It never needs a second list of legal actions.
 
-See the [Strata integration test](tests/strata.lua) for a complete session with protected attempts, alternative prices and a pending prompt.
+See the [Strata integration test](tests/integration/strata.lua) for a complete session with protected attempts, alternative prices and a pending prompt.
 
 ## Make a decision
 
@@ -57,9 +57,9 @@ After a successful submission or a stale view, read again. When delivery is unce
 
 ## Bind a restricted participant
 
-`Porta.controls(read, commit)` supplies the [screen contract](porta/client/controls.lua) for a provider. The host retains the page. Its `read()` callback returns the **same current page** until replacement, a page and a reason to suspend input, or nil and a reason to retire it. Retained controls resolve the current publication on each call.
+`Porta.controls(read, commit)` supplies the [screen contract](porta/client/decisions/controls.lua) for a provider. The host retains the page. Its `read()` callback returns the **same current page** until replacement, a page and a reason to suspend input, or nil and a reason to retire it. Retained controls resolve the current publication on each call.
 
-Use `controls:actions()`, `:accepts(row)`, `:canPreview(row)`, `:choices(row)`, `:preview(row)`, `:previewAnswer(value, decision)`, `:play(row)` and `:answer(value, decision)`. The preview returns the projected view, nil and the complete response. Pass the displayed `controls.decision` for delayed numeric responses. The optional trusted `commit(send)` runs the submission once and may coordinate persistence before returning. By default a successful submission returns true, nil and the receipt. See the [provider-only tests](tests/controls.lua).
+Use `controls:actions()`, `:accepts(row)`, `:canPreview(row)`, `:choices(row)`, `:preview(row)`, `:previewAnswer(value, decision)`, `:play(row)` and `:answer(value, decision)`. The preview returns the projected view, nil and the complete response. Pass the displayed `controls.decision` for delayed numeric responses. The optional trusted `commit(send)` runs the submission once and may coordinate persistence before returning. By default a successful submission returns true, nil and the receipt. See the [provider-only tests](tests/features/client/controls.lua).
 
 ## Follow changes
 
@@ -98,7 +98,7 @@ Pass input events to the [Forma control router](../forma/forma/standard/controls
 
 Calling `decisions:input(ui)` ties the subscription to the mounted visit. If the screen already routes input through a shared kit, pass `ui = ui` to the component for the same unmount cleanup. Without either hook, call `decisions:disconnect()` when removing the component. The application keeps ownership of the client.
 
-Supply an existing `kit` to reuse the application's styling. Optional `label(row)`, `preview(result, reason)`, `accepted(receipt)` and `waiting` customize feedback. A `control(kind, row, invoke, id)` function can return a replacement Forma widget for an individual interaction. Returning nil keeps the default. The [headless example](tests/forma.lua) replaces a single target control.
+Supply an existing `kit` to reuse the application's styling. Optional `label(row)`, `preview(result, reason)`, `accepted(receipt)` and `waiting` customize feedback. A `control(kind, row, invoke, id)` function can return a replacement Forma widget for an individual interaction. Returning nil keeps the default. The [headless example](tests/integration/forma/controls.lua) replaces a single target control.
 
 ## Manage participants
 
@@ -124,7 +124,7 @@ local playback = Porta.replay(events)
 
 `host:record(seat)` creates a fresh local binding, revoking its local predecessor. A reserved seat must be recovered or explicitly reassigned. It records both exchanges and incoming changes. During playback, call `playback:advance()` at the point where another participant acted. It delivers one recorded change and returns false when the next step needs client input or the recording is exhausted.
 
-See the [playback test](tests/forma_sync.lua) for a screen driven by recorded decisions.
+See the [playback test](tests/integration/forma/synchronization.lua) for a screen driven by recorded decisions.
 
 For a remote binding, use `host:bind(seat, sendChange)` as the exchange. Forward each notice to the corresponding `client:notify(change)` on the client update loop. A notice carries version, kind, binding, generation and the attachment epoch after reconnection. Old and duplicate generations return false. A wrong binding returns `nil, "wrong binding"`. The request/reply stream below needs a separate delivery path for notices. A transport without one can still refresh explicitly.
 
@@ -138,7 +138,7 @@ The optional [stream adapter](porta/transport/stream.lua) frames messages on an 
 
 ## Other games
 
-Use `Porta.create { provider = provider, players = players }` for a non-Strata game. [A small independent provider](tests/game.lua) demonstrates the contract. Its `read(seat)` returns a page with public `state` and authoritative `choices`, `preview` and `submit` methods. The provider must validate inputs and publish only authorized fields. The host keeps the live page private.
+Use `Porta.create { provider = provider, players = players }` for a non-Strata game. [A small independent provider](tests/support/provider.lua) demonstrates the contract. Its `read(seat)` returns a page with public `state` and authoritative `choices`, `preview` and `submit` methods. The provider must validate inputs and publish only authorized fields. The host keeps the live page private.
 
 For an existing local UI with named operations, `Porta.scope(session, names)` exposes only the listed functions that exist and revokes access on close. That adapter expects the session to already return detached records.
 
@@ -148,13 +148,13 @@ Run these from this directory. All checks are headless.
 
 | Command | Coverage |
 | --- | --- |
-| `luajit tests/run.lua` or `lua tests/run.lua` | Standalone provider, isolation, lifecycle, retries, recording and reordered previews |
-| `luajit tests/participants.lua` or `lua tests/participants.lua` | Controller identity, inspection and binding revocation |
-| `luajit tests/sync.lua` or `lua tests/sync.lua` | Seat isolation, spectator updates, delayed delivery, dropped receipts and playback |
-| `luajit tests/forma_sync.lua` | The same Forma screen with local, delayed and recorded decisions, including unmount |
-| `luajit tests/strata.lua ../strata ../strata/build/libstrata.dylib` | Real player endpoints, alternative prices, protected attempts, prompts, ranges and replay |
-| `luajit tests/forma.lua` | Custom controls, expansion, idle rendering and disposal |
-| `luajit tests/hosting/policies.lua` and `luajit tests/hosting/recovery.lua` | Host policies, interrupted submissions, retry scheduling and seat recovery |
-| `luajit tests/hosting/rooms.lua` and `luajit tests/hosting/projections.lua` | Isolated rooms, projection repair and rejoin |
-| `luajit tests/hosting/forma.lua` | Recovery without replacing a mounted panel |
-| `luajit tests/network/discovery.lua` | Discovery, expiry and intake limits with simulated datagrams |
+| `luajit tests/run.lua` or `lua tests/run.lua` | All standalone checks, including authority, client delivery, hosting, discovery and recording |
+| `luajit tests/features/authority/participants.lua` or `lua tests/features/authority/participants.lua` | Controller identity, inspection and binding revocation |
+| `luajit tests/features/client/synchronization.lua` or `lua tests/features/client/synchronization.lua` | Seat isolation, spectator updates, delayed delivery, dropped receipts and playback |
+| `luajit tests/integration/forma/synchronization.lua` | The same Forma screen with local, delayed and recorded decisions, including unmount |
+| `luajit tests/integration/strata.lua ../strata ../strata/build/libstrata.dylib` | Real player endpoints, alternative prices, protected attempts, prompts, ranges and replay |
+| `luajit tests/integration/forma/controls.lua` | Custom controls, expansion, idle rendering and disposal |
+| `luajit tests/features/hosting/policies.lua` and `luajit tests/features/hosting/recovery.lua` | Host policies, interrupted submissions, retry scheduling and seat recovery |
+| `luajit tests/features/hosting/rooms.lua` and `luajit tests/features/hosting/projections.lua` | Isolated rooms, projection repair and rejoin |
+| `luajit tests/integration/forma/recovery.lua` | Recovery without replacing a mounted panel |
+| `luajit tests/features/network/discovery.lua` | Discovery, expiry and intake limits with simulated datagrams |

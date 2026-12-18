@@ -1,7 +1,7 @@
 -- Exercise loss on either side of admission and recovery on a new transport.
 -- The client keeps its owner and listeners, never its old decision authority.
 local Porta = require("porta")
-local game = require("tests.game")
+local game = require("tests.support.provider")
 
 local function fixture()
     local provider, counts = game()

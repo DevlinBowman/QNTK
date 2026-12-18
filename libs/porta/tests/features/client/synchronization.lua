@@ -1,7 +1,7 @@
 -- Challenge a single seat's change feed with external commits, reordered
 -- delivery, interrupted receipts and revoked controllers, without graphics.
 local Porta = require("porta")
-local game = require("tests.game")
+local game = require("tests.support.provider")
 
 local function fixture(diagnostic)
     local provider, counts = game()

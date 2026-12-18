@@ -2,12 +2,12 @@
 love = {}
 package.path = package.path .. ";../forma/?.lua"
 local F = require("forma")
-local fixture = require("tests.text.fixture")
+local fixture = require("tests.support.graphics.text")
 local g, font = fixture.graphics(), fixture.font(12)
 g.getFont = function() return font end
 local Porta = require("porta")
 local controls = require("porta.forma")
-local provider, counts = require("tests.game")()
+local provider, counts = require("tests.support.provider")()
 local session = Porta.create { provider = provider, players = { Porta.human() } }
 local kit, ui = F.controls { font = font }, F.new()
 local custom = 0

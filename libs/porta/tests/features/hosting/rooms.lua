@@ -1,7 +1,7 @@
 -- Check isolated sessions, public and private presence, staged admission,
 -- lobby role transfer and return to a waiting room after a terminal departure.
 local Porta = require("porta")
-local game = require("tests.game")
+local game = require("tests.support.provider")
 
 local function fixture()
     local now, games, opened, events = 0, {}, {}, {}

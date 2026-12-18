@@ -3,11 +3,11 @@
 love = {}
 package.path = package.path .. ";../forma/?.lua"
 local F = require("forma")
-local fixture = require("tests.text.fixture")
+local fixture = require("tests.support.graphics.text")
 local graphics, font = fixture.graphics(), fixture.font(12)
 graphics.getFont = function() return font end
 local Porta = require("porta")
-local provider, counts = require("tests.game")()
+local provider, counts = require("tests.support.provider")()
 local host = Porta.create { provider = provider, players = { Porta.human() },
     policy = { reconnect = { grace = 30 } } }
 local exchange, _, handle = host:bind(1)

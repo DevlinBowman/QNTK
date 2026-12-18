@@ -1,9 +1,9 @@
 -- Correlate replies with one bound connection. Keep an uncertain submission
 -- intact until its original receipt is recovered or the connection is closed.
 local Data = require("porta.data")
-local Changes = require("porta.client.changes")
-local Projection = require("porta.client.projection")
-local validate = require("porta.client.response")
+local Changes = require("porta.client.delivery.changes")
+local Projection = require("porta.client.delivery.projection")
+local validate = require("porta.client.delivery.response")
 local Connection = {}
 Connection.__index = Connection
 
