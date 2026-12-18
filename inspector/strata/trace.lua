@@ -4,6 +4,7 @@ local Rows = require("inspector.inspection.rows")
 local Relationships = require("inspector.strata.relationships")
 local Outcomes = require("inspector.strata.outcomes")
 local Declarations = require("inspector.strata.declarations")
+local Packets = require("inspector.strata.packets")
 local Trace = {}
 Trace.__index = Trace
 
@@ -14,7 +15,7 @@ local function insert(groups,key,position)
 end
 
 function Trace.new(session,catalog)
-    return setmetatable({session=session,catalog=catalog,applications={},children={},changes={},facts={},labels={},size=0},Trace)
+    return setmetatable({session=session,catalog=catalog,applications={},members={},children={},changes={},facts={},labels={},size=0},Trace)
 end
 
 function Trace:index()
@@ -23,21 +24,12 @@ function Trace:index()
     if size==self.size then return end
     local expired = s:storage().expired
     if size<self.size or expired~=self.expired then
-        self.children,self.changes,self.facts,self.applications,self.size = {},{},{},{},0
+        self.children,self.changes,self.facts,self.applications,self.members,self.size = {},{},{},{},{},0
     end
     local through = math.min(size,self.size+512)
     for pos=self.size+1,through do
         local row = s:entry(pos)
-        -- One entry per execution, including inline groups and queued uses.
-        local event = s:event(pos)
-        if s:packet_of(event)==event then
-            local app = s:occurrence(event).application
-            if app then
-                local sites = self.applications[app.owner] or {}
-                self.applications[app.owner] = sites
-                insert(sites,app.site,pos)
-            end
-        end
+        Packets.index(self,pos,row,insert)
         if row.kind=="fact" and row.parent~=0 then
             Outcomes.index(self,pos,row.parent)
             if s:entry(row.parent).kind~="begin" then insert(self.children,row.parent,pos) end
@@ -103,12 +95,14 @@ local function details(self,path,offset,depth)
     local rows = Rows.new(title,offset)
     if row.kind=="identity" then
         rows:add("Expired","Payload retired")
+    elseif key=="Members" then return Packets.members(self,pos,offset)
     elseif key then
         local data = key=="Explanation" and explain(self,pos) or s:occurrence(s:event(pos))
         local links = Relationships.occurrence(self,data,path,depth)
         return Rows.tree(title.." / "..key,data,path,offset,depth+2,links)
     else
         local item = s:occurrence(s:event(pos))
+        Packets.links(self,rows,pos,item)
         local app = item.application
         if app then rows:add("Application",app.owner.." / "..app.site,Declarations.link(app.owner,app.site)) end
         Outcomes.append(self,rows,row.kind=="finish" and row.parent or pos)

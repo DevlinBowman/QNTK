@@ -79,7 +79,12 @@ local function declaration()
     assert(label:find("begin Reactor"))
     follow(label)
     assert(browser.tab=="trace" and field("Application")=="Concept.Grid / systems.1")
-    follow("Application","definition")
+    follow("Members")
+    local member
+    for _,row in ipairs(page().rows) do
+        if row.label:find("write energy") then member=row.label end
+    end
+    follow(assert(member),"Packet","Application","definition")
     assert(browser.tab=="strata" and field("id")=="Action.Reactor")
     home()
 end
