@@ -36,6 +36,24 @@ C.equal("partial probe omitted",child.probe,nil)
 local leaf=child.expand()[1]
 C.equal("fully bound",leaf.command,"Join.play")
 C.list("submission order",leaf.args,{2,1})
+-- The same declaration drives complete proposals and each lazy prefix.
+local function complete(inputs)
+    return T.discover(s,1,inputs,function(bindings,args) return {data=bindings,args=args} end)
+end
+local flat=complete(record.inputs)
+C.equal("same dead end",#flat,1)
+C.list("same complete proposal",flat[1].args,leaf.args)
+local roles={record.inputs[1],record.inputs[2],
+    {name="third",values=function(args) return {args[2],args[1]} end},
+    {name="price",values=function(args) return args[3]==1 and {0,7} or {3} end},
+}
+local offers=complete(roles)
+C.equal("dependent prices",#offers,3)
+C.list("zero price",offers[1].args,{2,1,1,0})
+C.list("alternate price",offers[2].args,{2,1,1,7})
+C.list("other target",offers[3].args,{2,1,2,3})
+C.equal("named choice",offers[1].data.price,0)
+C.rejects("duplicate input",complete,{roles[1],roles[1]})
 for _,bad in ipairs({0,-1,false,"1"}) do
     local bindings={lead=2,other=bad}
     local result=T.check(s,1,record,{},bindings)

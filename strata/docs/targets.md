@@ -4,6 +4,14 @@
 
 A selector describes which values are eligible. A target binds a particular value to a pending operation. A selection can also ask for a value later, when an effect actually runs.
 
+## Discover dependent inputs
+
+`S.Targets.candidate` exposes one level of an installed target declaration at a time. Expanding a prefix asks for the next input. A deferred declaration can be directly playable while still accepting additional inputs. The client chooses how to present these possibilities.
+
+For an ordinary command that must be probed with all its arguments, use `S.Targets.discover(session, actor, inputs, offer)`. Each ordered input has a name and either a query or a `values(args)` callback. Both receive the preceding values in declaration order. The callback returns a dense list. The `offer(bindings, args)` callback builds a proposal from named and positional values. Strata’s viewer probes the resulting complete commands when disclosure is legal.
+
+`S.Route` supplies the common source, target and optional alternative convention. Both forms use the [same traversal](../lua/standard/targets/discovery.lua). The [proposal test](../tests/features/contract_proposal_tree.lua) compares complete and expandable results and adds a third target and dependent prices.
+
 ## A complete targeted command
 
 In the [courier example](../examples/courier/dispatch.lua), a dispatcher selects a parcel and a destination. The second selector excludes the parcel’s present location.

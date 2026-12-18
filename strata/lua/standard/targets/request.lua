@@ -1,6 +1,8 @@
 -- Resolve named proposals once for probes, play and viewer expansion. Defer
 -- only a completely absent group, never discard a later supplied input.
 local sequence=require("lua.sequence")
+local Discovery=require("lua.standard.targets.discovery")
+local unpackValues=table.unpack or rawget(_G,"unpack")
 local T={}
 
 local function pack(session,actor,record,base,bindings)
@@ -9,7 +11,7 @@ local function pack(session,actor,record,base,bindings)
             if not record.inputNames[key] then return nil,{name=key,reason="unknown input"} end
         end
     end
-    local args={unpack(sequence(base,"base arguments"))}
+    local args={unpackValues(sequence(base,"base arguments"))}
     for i,input in ipairs(record.inputs) do
         local value=bindings and bindings[input.name]
         if input.kind=="optional_ref" and value~=nil and (type(value)~="number" or value<=0) then
@@ -39,7 +41,7 @@ end
 function T.choices(session,actor,record,base,bindings)
     local args,input=pack(session,actor,record,base,bindings)
     if not args or not input then return nil,{} end
-    return input.name,session:query_items(actor,input.query,args)
+    return input.name,Discovery.options(session,actor,input,args)
 end
 
 function T.project(session,actor,record,base,proposals)
@@ -99,32 +101,41 @@ local function describe(spec,input,id)
 end
 
 function T.candidate(session,actor,record,base,spec)
-    local function node(bindings,data)
+    local function resolve(bindings,data)
         local route,args,input=T.request(session,actor,record,base,bindings)
         local candidate={command=(route or record.route)..".play",label=spec.label,
             args=args,data=data,references=spec.references}
         if route then candidate.probe={query=route..".allowed",args=args} end
-        if not input then return candidate end
-        if route then candidate.direct=true end
-        local items=session:query_items(actor,input.query,args)
-        if #items==0 then return nil end
-        candidate.expand=function()
-            local out={}
-            for _,id in ipairs(items) do
-                local nextInputs={}
-                for k,v in pairs(bindings) do nextInputs[k]=v end
-                nextInputs[input.name]=id
-                local detail=describe(spec,input,id)
-                detail.input=input.name
-                if input.payment then detail.payment=true end
-                local child=node(nextInputs,detail)
-                if child then out[#out+1]=child end
-            end
-            return out
-        end
-        return candidate
+        if input and route then candidate.direct=true end
+        return candidate,input,args
     end
-    return node({},spec.data)
+    local function detail(input,id)
+        local data=describe(spec,input,id)
+        data.input=input.name
+        if input.payment then data.payment=true end
+        return data
+    end
+    return Discovery.walk(session,actor,resolve,detail,spec.data)
+end
+
+-- Complete proposals have no deferred declaration. The viewer probes the
+-- full command, including guards evaluated after its effects.
+function T.discover(session,actor,inputs,offer)
+    local record={inputs=sequence(inputs,"proposal inputs"),inputNames={}}
+    for _,input in ipairs(inputs) do
+        assert(type(input.name)=="string" and input.name~="","expected an input name")
+        assert(not record.inputNames[input.name],"duplicate input "..input.name)
+        assert((input.query~=nil)~=(input.values~=nil),"supply a query or values")
+        record.inputNames[input.name]=true
+    end
+    local function resolve(bindings)
+        local args,input=pack(session,actor,record,{},bindings)
+        assert(args,input and input.reason)
+        if input then return nil,input,args end
+        local proposal=assert(offer(bindings,args),"expected a complete proposal")
+        return proposal
+    end
+    return Discovery.walk(session,actor,resolve)
 end
 
 function T.inspect(session,schema,work,describe)
