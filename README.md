@@ -4,7 +4,7 @@
 
 [Start a game](docs/quickstart.md) · [Framework intent](INTENT.md) · [Input](docs/input.md) · [Identity](docs/identity.md) · [Chess benchmark](docs/chess-benchmark.md)
 
-The [QNTK framework](qntk/README.md) connects the four standalone libraries under [libs/](libs/). Follow the [public API](qntk/qntk.lua) into match setup, interaction bindings or the desktop adapter.
+The [QNTK framework](qntk/README.md) connects the four standalone libraries under [libs/](libs/README.md). Follow the [public API](qntk/qntk.lua) into match setup, interaction bindings or the desktop adapter.
 
 | Library | Start here | Engineering |
 | --- | --- | --- |
@@ -12,6 +12,8 @@ The [QNTK framework](qntk/README.md) connects the four standalone libraries unde
 | [Forma](libs/forma/README.md) | [Mount an interface](libs/forma/docs/using-components.md), [use controls](libs/forma/docs/standard-library.md) or [draw a board](libs/forma/docs/pixel-arena.md) | [Design goals](libs/forma/engineering/goal/README.md) · [Evidence](libs/forma/engineering/progress.md) |
 | [Porta](libs/porta/README.md) | [Bind a player](libs/porta/README.md#start-a-session), [host rooms](libs/porta/docs/hosting.md) or [attach a transport](libs/porta/docs/network.md) | [Session design](libs/porta/engineering/goal/README.md) |
 | [Memoria](libs/memoria/README.md) | [Save a record](libs/memoria/README.md#save-and-load), [group related changes](libs/memoria/README.md#save-related-records) or [restore a match](libs/memoria/README.md#save-a-strata-session) | [Storage design](libs/memoria/engineering/goal/README.md) |
+
+See [all examples](examples/README.md) for playable games, library demonstrations and their launch commands.
 
 ## Play chess with all four libraries
 
@@ -22,6 +24,8 @@ Run [two-player chess](examples/chess/README.md) from the QNTK root with LÖVE 1
 ```
 
 After [linking the launcher](docs/quickstart.md#use-qntk-from-any-game), run `qntk .` from the game directory or `qntk dev .` to open [QNTK Inspector](inspector/README.md) alongside the game on macOS. Pick a piece to inspect its UI, follow rule execution or tune a motion.
+
+Try [Relay](examples/relay/README.md) for a smaller two-player game with variable costs, interrupts, private responses and an editable trial opening. Run `./bin/qntk test examples/relay` for the headless playthrough.
 
 Try e2 to e4. [The game declaration](examples/chess/game.lua) connects chess to the [framework](qntk/qntk.lua). Use `./bin/qntk test examples/chess` to exercise it without a window.
 

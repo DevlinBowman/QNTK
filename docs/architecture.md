@@ -21,7 +21,7 @@ The [framework](../qntk/qntk.lua) coordinates independent local matches. Each ma
 
 ## Removing the façade
 
-Run the [chess opening](../examples/chess/tests/standalone.lua) with only Strata and the game on the Lua path. Strata generates candidates, probes legality, projects history and selects the visible evidence for a revision. [Porta](../libs/porta/tests/run.lua) checks the identity and contents of issued choices against an independent provider. [Forma](../libs/forma/tests/standard/actions.lua) operates a picker with plain items, a publication callback and synthetic input. Memoria runs its [storage checks](../libs/memoria/tests/run.sh) without a game engine.
+Run the [chess opening](../examples/chess/tests/standalone.lua) with only Strata and the game on the Lua path. Strata generates candidates, probes legality, projects history and selects the visible evidence for a revision. [Porta](../libs/porta/tests/run.lua) checks the identity and contents of issued choices against an independent provider. [Forma](../libs/forma/tests/features/input/actions.lua) operates a picker with plain items, a publication callback and synthetic input. Memoria runs its [storage checks](../libs/memoria/tests/run.sh) without a game engine.
 
 When combined, QNTK binds the active Porta page to the screen and gives Forma the lifetime of that decision. It passes the submitting participant’s published view to Strata for evidence and coordinates publication with the Memoria checkpoint. If saving fails, it rebinds the prior Strata fork before the screen can act again.
 
@@ -51,17 +51,17 @@ See [the identity contract](identity.md) for the owner and lifetime of every ref
 
 1. The game supplies a [Strata player surface](../libs/strata/docs/players.md). The host binds the actor. The endpoint determines which actions, answers and previews that viewer can receive.
 2. The [Porta provider](../libs/porta/porta/providers/strata.lua) adapts that endpoint. [Porta](../libs/porta/README.md#make-a-decision) ties requests to a participant and retires obsolete decisions. Seat identity and the current actor can differ.
-3. A [Forma control](../libs/porta/README.md#use-forma) presents a published choice. A [custom control](../libs/porta/tests/forma.lua) can use the same invocation. Drawing, hovering or skipping an animation cannot advance the match.
+3. A [Forma control](../libs/porta/README.md#use-forma) presents a published choice. A [custom control](../libs/porta/tests/integration/forma/controls.lua) can use the same invocation. Drawing, hovering or skipping an animation cannot advance the match.
 4. The provider validates the submission against the current authority. Use a fresh decision after a rejection or a handoff. An uncertain delivery follows [Porta's receipt recovery](../libs/porta/docs/hosting.md). Creating a new submission can repeat an action.
 
-The host retains live pages, rule evidence and storage handles. Screens receive scoped operations and detached public data. An external game can supply [its own provider](../libs/porta/tests/game.lua) without importing Strata.
+The host retains live pages, rule evidence and storage handles. Screens receive scoped operations and detached public data. An external game can supply [its own provider](../libs/porta/tests/support/provider.lua) without importing Strata.
 
 ## What survives an interruption?
 
 | Situation | Owner and evidence | What to do |
 | --- | --- | --- |
 | An actor changes while a screen is open | [Porta notifications](../libs/porta/README.md#follow-changes) | Retire the old interaction and read the new view for the same participant. |
-| A reply is lost while the host stays alive | [Porta attachment and receipt](../libs/porta/tests/hosting/recovery.lua) | Rejoin the same binding while permitted and resolve the outstanding request. |
+| A reply is lost while the host stays alive | [Porta attachment and receipt](../libs/porta/tests/features/hosting/recovery.lua) | Rejoin the same binding while permitted and resolve the outstanding request. |
 | A client misses a projection update | [Porta projection checkpoint](../libs/porta/docs/hosting.md#private-projection-changes) | Refresh the private display baseline. It cannot recreate the match. |
 | The host exits during a choice | [Strata checkpoint](../libs/strata/docs/lua.md) and [Memoria record](../libs/memoria/README.md#save-a-strata-session) | Load into a compatible fresh session. The local match binds fresh participants. Custom hosts own their replacement policy. |
 | A write is interrupted | [Memoria recovery](../libs/memoria/README.md#what-happens-when-a-save-fails) | Read the most recent valid generation and handle any reported degradation. |

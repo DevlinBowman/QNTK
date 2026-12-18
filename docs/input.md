@@ -13,7 +13,7 @@ The standard LÖVE adapter routes physical input through [one profile](../libs/f
 
 The first directional input establishes focus at the game's home region when nothing is focused. Pressing accept there can also start a selection. A gold outline shows navigation focus by default. Supply `indicator={draw=function(region) ... end}` on the input profile to paint it using the same focused region. The same control that began a held action must release it. Movement repeats after a delay. Button activation never repeats.
 
-Forma exposes this behavior independently through `F.screen(layout, profile, publication)` and `F.bindEvents(love, currentScreen)`. The optional publication callback returns an identity that changes when held input must expire. QNTK supplies the active decision when binding match controls. See the [standalone picker](../libs/forma/tests/standard/actions.lua).
+Forma exposes this behavior independently through `F.screen(layout, profile, publication)` and `F.bindEvents(love, currentScreen)`. The optional publication callback returns an identity that changes when held input must expire. QNTK supplies the active decision when binding match controls. See the [standalone picker](../libs/forma/tests/features/input/actions.lua).
 
 ## Customize mappings
 

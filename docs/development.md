@@ -24,9 +24,9 @@ The default native build is local to `libs/strata/build/`. Set `QNTK_BUILD_DIR` 
 ## Source and documentation
 
 - [QNTK](../qntk/README.md) owns match orchestration, interaction bindings and the optional desktop lifecycle. Keep framework tests in [its test directory](../qntk/tests/).
-- The four standalone directories under `libs/` contain their own implementations, tests and examples. Keep API and detailed design changes beside the code that owns them. Strata's [implementation guide](../libs/strata/engineering/goal/implementation-guide.md) and [ownership inventory](../libs/strata/engineering/audit/ownership.md) apply within their stated scope.
+- The four standalone directories under `libs/` contain their own implementations and tests. Keep API and detailed design changes beside the code that owns them. Strata's [implementation guide](../libs/strata/engineering/goal/implementation-guide.md) and [ownership inventory](../libs/strata/engineering/audit/ownership.md) apply within their stated scope.
 - Put cross-library behavior in [architecture](architecture.md). Link to the owning reference for fields, methods and error semantics. Keep the root README as a route into the project.
-- Keep playable, cross-library examples in `examples/` with their own launch instructions and headless tests.
+- Keep all examples in [examples/](../examples/README.md). Group library demonstrations by library and give cross-library games their own directories.
 - Use `tests/integration/` for checks across multiple libraries. A change to a shared interaction should have a headless case showing its successful result and what happens on interruption or rejection.
 - Use `tools/` for repository checks. Library-specific tooling stays local. Strata's [offline reference](../libs/strata/tools/api_map/README.md) is generated from the checked-in task map and public exports.
 
@@ -44,6 +44,6 @@ The game checkout retains its Strata rulebook and comparison fixtures, Forma mig
 
 ## Limits of the current evidence
 
-The integration test restores a pending choice through Memoria's memory backend. [Disk continuation](../libs/memoria/tests/strata.lua) and [interrupted publication](../libs/memoria/tests/files.lua) have separate tests. A live host reconnect and a process restart make different promises. A complete application restart with a real remote participant remains an integration question.
+The integration test restores a pending choice through Memoria's memory backend. [Disk continuation](../libs/memoria/tests/integration/strata.lua) and [interrupted publication](../libs/memoria/tests/features/backends/files.lua) have separate tests. A live host reconnect and a process restart make different promises. A complete application restart with a real remote participant remains an integration question.
 
 The runner uses headless graphics and simulated datagrams. Native rendering, real network transport, a full game migration and cross-platform release compatibility require separate evidence. The repository currently contains development sources only.

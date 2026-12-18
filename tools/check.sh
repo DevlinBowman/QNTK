@@ -37,16 +37,14 @@ check_strata() {
 }
 
 check_forma() {
-    (cd libs/forma && export LUA_PATH="$standalone_path" && lua tests/run.lua && luajit tests/run.lua)
+    (cd libs/forma && export LUA_PATH="$standalone_path" && lua tests/run.lua --examples && luajit tests/run.lua --examples)
 }
 
 check_porta() {
     cd "$root/libs/porta"
     export LUA_PATH="$standalone_path"
     for runtime in lua luajit; do
-        for suite in run participants sync hosting/policies hosting/recovery hosting/rooms hosting/projections network/discovery; do
-            "$runtime" "tests/$suite.lua"
-        done
+        "$runtime" tests/run.lua
     done
 }
 
@@ -54,6 +52,8 @@ check_qntk() (
     cd qntk
     export LUA_PATH="$standalone_path"
     luajit tests/package.lua
+    # Only the match fixtures need the checkout’s Courier rulebook.
+    export LUA_PATH="$standalone_path;../?.lua"
     luajit tests/matches.lua "$library"
     luajit tests/decisions.lua "$library"
     luajit tests/migrations.lua "$library"
@@ -67,6 +67,10 @@ check_inspector() {
     luajit inspector/tests/window.lua
     luajit inspector/tests/connection.lua
     (
+        cd examples/relay
+        LUA_PATH="$root/qntk/?.lua;$root/?.lua;./?.lua;./?/init.lua;;" luajit "$root/inspector/tests/relay.lua" "$library"
+    )
+    (
         cd examples/chess
         LUA_PATH="$root/inspector/launch/?.lua;$root/qntk/?.lua;$root/?.lua;./?.lua;./?/init.lua;;" \
             QNTK_STRATA="$library" luajit "$root/inspector/tests/launch.lua"
@@ -76,16 +80,21 @@ check_inspector() {
 
 check_integration() {
     (
+        cd examples/relay
+        LUA_PATH="../../libs/strata/?.lua;../../libs/strata/?/init.lua;./?.lua" luajit tests/damage.lua "$library"
+        LUA_PATH="$root/qntk/?.lua;$root/?.lua;./?.lua;./?/init.lua;;" QNTK_STRATA="$library" luajit tests/run.lua
+    )
+    (
         cd examples/chess
         LUA_PATH="../../libs/strata/?.lua;../../libs/strata/?/init.lua;./?.lua" luajit tests/standalone.lua "$library"
     )
     check_inspector
     (
         cd libs/porta
-        luajit tests/strata.lua ../strata "$library"
-        luajit tests/forma.lua
-        luajit tests/forma_sync.lua
-        luajit tests/hosting/forma.lua
+        luajit tests/integration/strata.lua ../strata "$library"
+        luajit tests/integration/forma/controls.lua
+        luajit tests/integration/forma/synchronization.lua
+        luajit tests/integration/forma/recovery.lua
     )
     luajit tests/integration/continuation.lua "$library"
     check_qntk
@@ -98,6 +107,7 @@ check_integration() {
     luajit tests/integration/inputs.lua "$library"
     luajit tests/integration/pawn.lua "$library"
     luajit tests/integration/movers.lua "$library"
+    luajit tests/integration/independent_choices.lua "$library"
     luajit tests/integration/scalars.lua "$library"
     for mode in automatic manual guard unsupported; do
         luajit tests/integration/castling.lua "$library" "$mode"
