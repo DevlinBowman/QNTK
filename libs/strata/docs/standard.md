@@ -1,6 +1,6 @@
 # Strata standard library
 
-[Documentation](README.md) · [Complete rulebook example](../examples/inventory.lua) · [Public C contract](api.md) · [Projection tests](../tests/features/space/grid/inventory.lua)
+[Documentation](README.md) · [Complete rulebook example](../../../examples/strata/inventory.lua) · [Public C contract](api.md) · [Projection tests](../tests/features/space/grid/inventory.lua)
 
 Quali examples in this reference describe an external game. Its rules and comparisons live in the game checkout.
 
@@ -8,11 +8,11 @@ Use `require("lua.standard")` to build fragments for a game. Compose each fragme
 
 **Inventory example.** The examples on this page use the library to define a pack, a gear slot and a two-round loan. The library supplies ordered collections, relationships, transfers and deadlines. The game chooses what each collection holds, how long a loan lasts and where an item goes when it expires.
 
-[Declare targets and selections](targets.md) to derive command routes, candidate queries, suspension and revalidation from the same bindings. The [courier example](../examples/courier/dispatch.lua) uses this public API without a separate input compiler.
+[Declare targets and selections](targets.md) to derive command routes, candidate queries, suspension and revalidation from the same bindings. The [courier example](../../../examples/strata/courier/dispatch.lua) uses this public API without a separate input compiler.
 
 ## Composing declarations
 
-The [courier game](../tests/features/examples/couriers.lua) deals six parcels among three seats. Two couriers on the map can respond. A private choice decides which parcel changes hands. The courier leaves the map on scoring, before the result is decided. One roster supplies all three decisions.
+The [courier game](../tests/features/match/participants/couriers.lua) deals six parcels among three seats. Two couriers on the map can respond. A private choice decides which parcel changes hands. The courier leaves the map on scoring, before the result is decided. One roster supplies all three decisions.
 
 | Pass this declaration | To this consumer | What follows |
 | --- | --- | --- |
@@ -676,9 +676,11 @@ Use a `Payment.All` plan or a named `Payment.Any` fragment. Compose the named fr
 
 The coordinator freezes the actor, source and origin identities before charging. It applies optional `represent` steps, publishes `Declaration.committed`, runs `settle`, and tests `viable` once. Only a viable declaration runs `prepare` and enters timing admission. The push precedes the first targeting prompt. A rulebook with multiple input routes can share one trusted `Declaration.commit` implementation through `Declaration.route`. These split routes must supply their own complete preflight checks.
 
-For a trusted explanation, call `S.Declaration.outcome(session, actor, work)`. The top-level status belongs to the work. The nested `declaration.status` describes admission, so a declaration can be admitted and its work later invalidated. The result also includes controller changes, the first reported issue if any, and the earning receipt for a reaction. A copy keeps its own work identity. This information belongs to the host. Choose which facts a player may see before publishing a view.
+For a trusted explanation, call `S.Declaration.outcome(session, actor, work)`. The top-level `packet` identifies the undertaking that scheduled this work. The top-level status belongs to the work. The nested `declaration.status` describes admission, so a declaration can be admitted and its work later invalidated. The result also includes controller changes, the first reported issue if any, and the earning receipt for a reaction. A copy keeps its own work identity. This information belongs to the host. Choose which facts a player may see before publishing a view.
 
-Read `S.Declaration.inspect(session, actor, "work", work)` or look up the same commitment by `"payment"` or `"request"`. Queries use the indexed links `Declaration.by.work`, `Declaration.by.payment` and `Declaration.by.request`. Zero is an absent link. The trusted report omits absent payment and work identities.
+Read `S.Declaration.inspect(session, actor, "work", work)` or look up the same commitment by `"payment"` or `"request"`. Queries use the indexed links `Declaration.by.work`, `Declaration.by.payment` and `Declaration.by.request`. Zero is an absent link. Inspection follows these same queries, including amendments and refusals. The report includes the commitment’s `packet` and omits absent payment and work identities. Use `declaration.request` for request lookup. A command can execute multiple requests, so its invocation handle cannot identify an individual request. Only the exact push links work to its commitment. Other members of the packet and copies cannot claim a payment by proximity.
+
+[Discard in two roles](../tests/features/payment/costs/contract_discard_roles.lua) uses one operation to pay for a declaration and again during resolution. The checked cost groups the debit with its payment line. Read each return value from its own completion. Only the line’s `debit` identifies the result that satisfied the obligation.
 
 | Status | Meaning |
 | --- | --- |
@@ -1174,7 +1176,7 @@ Save this as `inventory-host.lua` in the Strata directory. After [building the l
 
 ```lua
 local S = require("lua.strata")
-local game = require("examples.inventory")
+local game = dofile("../../examples/strata/inventory.lua")
 local s = S.open(arg[1], game)
 
 assert(s:submit(1, "Store", {3, 2, 2}))
@@ -1444,7 +1446,7 @@ local equip = L.transfer("Equip", pack, gear, {public=true})
 local book = L.compose(setup, grid, pack, gear, equip)
 ```
 
-The setup supplies entities, the Hero and Item predicates and the commands that can initiate play. The short example grants any admitted Ability permission to equip between eligible owners. The [complete example](../examples/inventory.lua) also requires that both endpoints belong to the actor.
+The setup supplies entities, the Hero and Item predicates and the commands that can initiate play. The short example grants any admitted Ability permission to equip between eligible owners. The [complete example](../../../examples/strata/inventory.lua) also requires that both endpoints belong to the actor.
 
 Each instance is identified by a definition and an owner reference. The same Layout can serve many packs. A shared battlefield can use one owner entity. Each Zone defaults to its own exclusion group. Give multiple declarations the same group to enforce a single location across all those fields and owners. Relationships permit several owners unless given an exclusion group. Capacity limits the outgoing list per owner. A zero or omitted capacity uses the native list limit of 65,536.
 
@@ -1550,7 +1552,7 @@ Query `.active`, `.remaining` (ticks) and `.uses` by subject. A firing advances 
 
 Use `L.Time.schedule("Waiver",{event="Used",key="desk",queued=true})` when each occurrence consumes one distinct grant. This policy generates `.enqueue(subject)` in place of `.start`. It takes one grant per matching occurrence, oldest first. An interval other than one is invalid. The indexed `.enqueued(subject,origin)` facts retain the source of every registration. The next source is available through `.origin(subject)` or zero when inactive. The default renewable schedule also supports this query.
 
-`.cancel` clears the whole outstanding registration for that subject and identifies its oldest source. An individual firing identifies exactly which registration paid. See the [recurring inspection example](handbook/loops.md) and [queued grants test](../tests/features/examples/handbook_loop.lua).
+`.cancel` clears the whole outstanding registration for that subject and identifies its oldest source. An individual firing identifies exactly which registration paid. See the [recurring inspection example](handbook/loops.md) and [queued grants test](../tests/features/match/scheduling/handbook_loop.lua).
 
 ## Cost and boundaries
 

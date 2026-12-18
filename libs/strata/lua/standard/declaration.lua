@@ -14,6 +14,7 @@ local terms={source=true,origin=true,payment=true,represent=true,settle=true,via
     prepare=true,work=true,admitted=true,stopped=true,cancelled=true,withdrawn=true}
 local requestTerms={profiles=true,timing=true,timingArgs=true,params=true,requires=true}
 local context={
+    request=a.var("declaration.request"),
     actor=a.var("declaration.actor"),source=a.var("declaration.source"),
     origin=a.var("declaration.origin"),payment=a.var("declaration.payment"),
     commitment=a.var("declaration.commitment"),
@@ -56,6 +57,7 @@ end
 
 local function payment(spec)
     local steps={
+        a.let("declaration.request",a.packet_anchor()),
         a.let("declaration.actor",a.id(a.actor())),
         a.let("declaration.source",a.id(assert(spec.source))),
         a.let("declaration.origin",a.id(spec.origin or spec.source)),
@@ -63,14 +65,14 @@ local function payment(spec)
     }
     if spec.payment then
         assert(spec.payment.capture,"expected a payment plan with a receipt")
-        local pay=spec.payment.capture("declaration.payment")
+        local pay=spec.payment.capture("declaration.payment",context.request)
         if spec.paymentWhen~=nil then pay={a.when(spec.paymentWhen,pay)} end
         append(steps,pay)
     end
     append(steps,spec.represent)
     local c=context
     steps[#steps+1]=a.let("declaration.commitment",
-        a.publish("Declaration.committed",a.anchor(),c.actor,c.source,c.origin,c.payment))
+        a.publish("Declaration.committed",c.request,c.actor,c.source,c.origin,c.payment))
     return steps
 end
 
@@ -95,7 +97,7 @@ function M.commit(spec)
     ready[#ready+1]=admission(spec)
     steps[#steps+1]=a.when(a.var("declaration.viable"),ready)
     steps[#steps+1]=a.when(a.negate(a.var("declaration.viable")),finish(spec,"stopped"))
-    return {a.when(true,steps)}
+    return {a.undertake(steps)}
 end
 
 local function requested(request)

@@ -16,14 +16,15 @@ end
 
 function E.library()
     local receipt=a.arg("commitment")
-    local entry=a.history_by(pushed,"work",a.arg("work"))
+    local entry=a.var("push")
+    local byWork=D.guarded_query("Declaration.by.work","work:event","event",a.is_event(pushed,entry),
+        a.event_arg(pushed,entry,"commitment"),a.opening())
     local defs={
         D.fact(committed,"request:event actor:id source:id origin:id payment:event"),
         D.fact(pushed,"commitment:event work:event"),
         D.fact(finished,"commitment:event work:event outcome:int"),
         index("request"),index("payment"),
-        D.guarded_query("Declaration.by.work","work:event","event",a.is_event(pushed,entry),
-            a.event_arg(pushed,entry,"commitment"),a.opening()),
+        D.admit(byWork,{a.let("push",a.history_by(pushed,"work",a.arg("work")))}),
         D.guarded_query("Declaration.payment","commitment:event","event",a.is_event(committed,receipt),
             a.event_arg(committed,receipt,"payment"),a.opening()),
         D.query("Declaration.push","commitment:event","event",a.history_by(pushed,"commitment",receipt)),
@@ -34,15 +35,18 @@ function E.library()
     return {definitions=defs}
 end
 
+-- A rule can amend or refuse any lookup. Follow the resulting commitment
+-- in both directions, even when it names different work from the input.
 function E.inspect(s,actor,field,key)
     assert(field=="work" or field=="request" or field=="payment","unknown declaration lookup")
     local id=s:query(actor,"Declaration.by."..field,{key})
-    if id==0 then return nil end
+    if id==0 then return end
     local inputs=s:inputsAt(id,committed)
     local push=s:query(actor,"Declaration.push",{id})
     local finish=s:query(actor,"Declaration.finish",{id})
     local result={request=inputs.request,actor=inputs.actor,source=inputs.source,origin=inputs.origin,
-        commitment=id,payment=inputs.payment~=0 and inputs.payment or nil,status="committed"}
+        commitment=id,payment=inputs.payment~=0 and inputs.payment or nil,
+        packet=s:packet_of(id),status="committed"}
     if push~=0 then
         result.push=push
         result.work=s:inputsAt(push,pushed).work
@@ -71,6 +75,7 @@ function E.outcome(session,actor,work)
     if session:defines("Timing.earning") then
         result.earning=require("lua.standard.timing.reactions.evidence").inspect(session,actor,work)
     end
+    result.packet=session:packet_of(work)
     return result
 end
 return E

@@ -84,7 +84,7 @@ end
 
 local function mark(event,term,role)
     local app=term.application
-    if app then event.sourceUse={owner=app.owner.id,site=app.site,role=role} end
+    if app then require("lua.standard.symbols.fields").generated(event,app,role) end
 end
 
 function R.adjustment(term,supplier,base,amount,contributors,uses,name,quote)
@@ -98,6 +98,7 @@ end
 
 function R.debit(term,supplier,item,n,invoke)
     local steps={a.let("supplierId",a.id(supplier)),a.let("subjectId",a.id(item))}
+    mark(invoke,term,"operation")
     local reference=a.opening()
     if term.returnsDebit then
         steps[#steps+1]=a.let("debit",invoke)
@@ -110,6 +111,11 @@ function R.debit(term,supplier,item,n,invoke)
     mark(line,term,"debit")
     steps[#steps+1]=a.assign("payment.last",line)
     steps[#steps+1]=a.assign("payment.count",a.add(count,1))
+    if term.application then
+        local group=a.undertake(steps)
+        mark(group,term)
+        return {group}
+    end
     return steps
 end
 
@@ -123,7 +129,7 @@ function R.commit(steps,spec,spend,debits)
     steps[#steps+1]=a.let("payment.last",a.opening())
     steps[#steps+1]=a.let("payment.count",0)
     steps[#steps+1]=a.let("payment.receipt",a.opening())
-    spend[#spend+1]=a.assign("payment.receipt",a.publish("Payment.opened",payer,source,a.anchor()))
+    spend[#spend+1]=a.assign("payment.receipt",a.publish("Payment.opened",payer,source,a.var("payment.cause")))
     if spec.method then spend[#spend+1]=a.emit("Payment.method",receipt,a.id(spec.method)) end
     for _,step in ipairs(debits) do spend[#spend+1]=step end
     steps[#steps+1]=a.atomic(spend)

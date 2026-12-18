@@ -31,7 +31,7 @@ local delivery = graph:action(Deliver, {
 })
 ```
 
-The [complete game](../examples/courier/game.lua) supplies the concept predicates, fields, transfer procedure and public commands. It adds a second action with different authority, publishes separate facts and awards credit only for delivery.
+The [complete game](../../../examples/strata/courier/game.lua) supplies the concept predicates, fields, transfer procedure and public commands. It adds a second action with different authority, publishes separate facts and awards credit only for delivery.
 
 ## Constants from a declaration
 
@@ -198,3 +198,61 @@ Run the [headless example checks](../tests/features/authoring/catalog/symbols.lu
 ```sh
 luajit tests/features/authoring/catalog/symbols.lua build/settlement/libstrata.dylib
 ```
+
+## Packet identity
+
+Use the event from the occurrence you care about. A packet identifies a particular execution. Its application identifies the authored use shared by all executions at that site.
+
+```lua
+local opening = session:packet_of(event)
+if opening ~= 0 then
+    local packet = session:occurrence(opening)
+    local use = packet.application
+    if use then
+        local definition = S.describe(session, use.owner).applications[use.site]
+        assert(definition.definition == use.definition)
+    end
+end
+```
+
+A linked direct call or fact can supply its own opening. For checked inline statements or several contributions that run together, Strata records one packet opening in the same journal. An iteration or repeated output starts a fresh undertaking. The marker owns contributions without creating a procedure, a local scope, an action or a transaction. A skipped branch has no opening inside it.
+
+Trusted rules use `a.packet_of(event)`. Host inspection exposes the same handle through `session:context(event).packet` and `session:ancestry(event).packet`. Compare handles in the same session history. Zero means no retained packet in scope. Viewer policy still governs disclosure.
+
+### Opening a request
+
+Use `a.undertake(steps)` in a mutable operation body for one explicit undertaking scoped to those steps. Queries and attached rules cannot open these groups. Each execution has its own opening. A checked use supplies the site when available. Within the steps, `a.packet_anchor()` reads the current packet. `a.anchor()` still identifies the invocation. A loop can run two undertakings in one invocation.
+
+Standard declarations already supply this boundary. See [repeated requests](../tests/features/timing/execution/contract_repeated_declarations.lua). Lookup by the first request must still return the first work item after another request has run. A skipped request leaves surrounding statements alone.
+
+### Deferred execution
+
+A standard declaration uses its request opening. At resolution, cancellation or withdrawal, Strata follows the exact work taken from the queue. A checked queue use keeps its application site. An enqueue with no enclosing use supplies its own opening. A copy opens independently and retains the original as provenance.
+
+| Question about a delivered fact | Trusted lookup |
+| --- | --- |
+| Which undertaking scheduled it? | `session:packet_of(fact)` unless a nearer application owns the fact |
+| Which pending item was consumed? | `session:work_of(fact)` |
+| Which chain ran this step? | `session:context(fact).chain` |
+| Which commitment and payment belong to that item? | `S.Declaration.inspect(session, actor, "work", work)` |
+
+[Two items from one use](../tests/features/queue/control/contract_queue_packets.lua) share the packet and settle independently. [A declared item and its copy](../tests/features/timing/execution/contract_deferred_packets.lua) settle in either order. A fresh chain resets action scope but can still execute the same work. Reactions and interrupts gain no membership by causation. A handoff changes control without transferring the original packet to the command that issued the handoff.
+
+The compiler groups contiguous checked statement outputs. Separate branches or programs need an explicit relationship to join them. A payment receipt still supplies the relationship between a particular obligation and its debit. See [repeated applications](../tests/features/authoring/actions/contract_packets.lua) and [nested calls](../tests/features/history/causes/contract_packet_membership.lua).
+
+## Declare input and output roles
+
+[The quote example](../tests/features/authoring/actions/contract_declared_roles.lua) uses `P = S.Parameter`. Wrap a scalar checker with `P.role("setup", check)` for a construction value or `P.role("cost", check)` for an executable price. Ordinary executable scalars default to `argument`. A setup value stays on the owner's declaration and cannot be requested as an executable slot. `P.optional` retains role, bounds and default information.
+
+An action family can supply a contract alongside its checks and builder.
+
+```lua
+contract = {
+    requires = {withinLimit=function(use) return use.fee+(use.extra or 0)<=use.limit end},
+    outputs = {affordable="requirement",pay="contribution",paid="result",limit="setup"},
+}
+```
+
+Named setup checks run in key order against detached, normalized inputs. Derived actions inherit them. Every named output must be returned. A requirement is a guard, a setup output is a scalar, and a contribution or result is an instruction. The role describes the intended use. The normal assembler checks retained instructions and the compiler checks their types where they execute. Price labels alone never spend a resource. A game supplies the debit operation.
+
+Read `tool:describe()` before assembly and `S.Symbols.describe(session,id).contract.interface` for opted-in actions after publication. The interface lists input constraints, output roles and setup check names. The enclosing declaration's `applications[site]` supplies the actual values and read sites. For possible public consequences use `C.describe(book,{semantics=true,occurrences=true})`. For actual consequences use `C.capture` in an ability or `session:outcomes` on the retained completion. A builder's returned expression alone does not prove that an effect occurred.

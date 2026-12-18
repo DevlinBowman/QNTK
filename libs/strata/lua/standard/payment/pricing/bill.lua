@@ -105,7 +105,7 @@ local function plan(self,costs,ctx)
         local active=false
         for _,cost in ipairs(self.costs) do active=a.either(active,self.spec.active(cost)) end
         local capture=plan.capture
-        plan.capture=function(key) return {a.when(active,capture(key))} end
+        plan.capture=function(key,cause) return {a.when(active,capture(key,cause))} end
         plan.apply=plan.capture()
     end
     return plan

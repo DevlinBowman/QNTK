@@ -90,6 +90,8 @@ local function run(interrupt,expected,urgent)
     local work=s:pending(1).work
     local d=inspect(s,"work",work)
     assert(d.status=="targeting" and not d.finish and d.origin==1 and d.source==3)
+    assert(d.packet==d.request and d.packet==s:packet_of(work))
+    assert(s:packet_of(s:work_state(work).request)==d.packet)
     local bill=S.Payment.inspect(s,1,d.payment)
     assert(bill.cause==d.request and bill.lines[1].amount==3 and s:get(1,"fuel")==1)
     assert(s:position(bill.committed)<s:position(d.commitment) and s:position(d.commitment)<s:position(d.push))
@@ -99,12 +101,16 @@ local function run(interrupt,expected,urgent)
     local actor=interrupt=="Delegate" and 2 or 1
     assert(s:answer(actor,s:pending(actor),4))
     local final=inspect(s,"payment",d.payment)
+    assert(final.packet==d.packet and s:packet_of(final.finish)==d.packet)
+    local state=s:work_state(work)
+    assert(state.transition==0 or s:packet_of(state.transition)==d.packet)
     assert(final.status==expected and final.work==work and final.commitment==d.commitment)
     assert(#s:events("Declaration.finished")==1 and #s:events("Payment.committed")==1)
     if expected=="admitted" then
         if not urgent then
             assert(s:get(4,"fuel")==3 and s:submit(2,"Round.pass",{}) and s:submit(1,"Round.pass",{}))
         end
+        assert(s:packet_of(s:events("Spend")[2])==d.packet)
         assert(#s:events("Sent")==1 and s:get(4,"fuel")==2 and #s:events("Spend")==2)
         assert(#s:events("Payment.Spend.paid")==1 and inspect(s,"work",work).status=="admitted")
     else

@@ -56,6 +56,8 @@ for method=3,4 do
     assert(q.name=="destination" and #bills==2)
     local d=S.Declaration.inspect(branch,1,"work",q.work)
     assert(d.status=="targeting" and d.payment==bills[1])
+    assert(branch:packet_of(bills[1])==d.request and d.packet==d.request)
+    assert(branch:packet_of(bills[2])==0)
     assert(not S.Declaration.inspect(branch,1,"payment",bills[2]))
     local op=P.inspect(branch,1,d.payment).lines[1].operation
     assert(op==(method==3 and "Coin" or "Ticket"))

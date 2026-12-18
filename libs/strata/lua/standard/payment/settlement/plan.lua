@@ -79,8 +79,9 @@ end
 -- The declaration can retain the exact receipt across later prompts. Build
 -- a private copy of the commit tail so ordinary uses of the plan stay unchanged.
 local function plan(checks,steps,commit,receipt,required)
-    local function build(key)
+    local function build(key,cause)
         local body,tail={unpackValues(steps)},{unpackValues(commit)}
+        table.insert(tail,1,a.let("payment.cause",cause or a.anchor()))
         if key then tail[#tail+1]=a.assign(key,receipt) end
         body[#body+1]=a.when(required,{a.mandatory(tail)})
         return {a.when(true,body)}
