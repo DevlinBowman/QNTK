@@ -1,6 +1,7 @@
 -- Check signed coordinate pairs before a catalog allocates any points.
 -- Authoring tools can use the same checks without creating a board.
 local sequence=require("lua.sequence")
+local args=require("lua.authoring.arguments")
 local M={}
 
 local function integer(value)
@@ -24,4 +25,20 @@ function M.validate(points,label)
     end
 end
 
-return M
+function M.check(pair,path)
+    local x,y = M.pair(pair,path)
+    return {x,y}
+end
+
+function M.Offset(dx,dy)
+    return M.check({dx,dy},"Offset")
+end
+
+function M.Offsets(name)
+    return args.call(name,function(points)
+        M.validate(points,name)
+        return require("lua.standard.symbols").define("Pattern",name,{offsets=points})
+    end)
+end
+
+return args.exports("S.Space.",M)

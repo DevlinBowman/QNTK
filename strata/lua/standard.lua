@@ -1,4 +1,6 @@
 -- Assemble reusable rulebook declarations at authoring time. The resulting game runs through the native API.
+local families=require("lua.standard.authoring.definition")
+local points=require("lua.standard.space.patterns.offsets")
 local continuation=require("lua.standard.time.continuation")
 local pattern=require("lua.standard.space.pattern")
 local offsets=require("lua.standard.space.offset_range")
@@ -7,6 +9,9 @@ local membership=require("lua.standard.membership.define")
 local D=require("lua.standard.definition")
 return {
     compose=D.compose,
+    Action=families.Action,Concept=families.Concept,
+    Parameter=require("lua.standard.authoring.parameter"),
+    Options=require("lua.standard.authoring.options"),
     Definitions=require("lua.standard.definitions"),
     Takeback=require("lua.standard.takeback"),
     History=require("lua.standard.history"),
@@ -45,7 +50,8 @@ return {
     Attachment=require("lua.standard.membership.attachment"),
     Relationship={define=membership.relationship},
     transfer=require("lua.standard.membership.operations").transfer,
-    Space={traversal=require("lua.standard.space.traversal"),offsetRange=offsets.define,contains=offsets.contains,
+    Space={matchGrid=require("lua.standard.space.patterns.grid"),offset=points.Offset,offsets=points.Offsets,
+        traversal=require("lua.standard.space.traversal"),offsetRange=offsets.define,contains=offsets.contains,
         movement=require("lua.standard.space.movement"),range=range.range,within=range.within,
         neighbors=require("lua.standard.space.neighbors"),patterns=require("lua.standard.space.patterns"),grid=require("lua.standard.space.grid"),pattern=pattern.define,
         project=pattern.project,at=pattern.at,displacement=pattern.displacement},

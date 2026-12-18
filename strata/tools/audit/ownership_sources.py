@@ -21,7 +21,7 @@ SOURCES = {
     "Queue": "src/runtime/work src/runtime/work_history src/runtime/work_links src/runtime/pending lua/standard/pending lua/standard/pending_actions lua/standard/prefabs",
     "Collections": "src/runtime/collections lua/sequence lua/standard/collections",
     "Targets": "src/runtime/selection lua/standard/targets",
-    "Language": "lua/prose", "Authoring": "lua/inputs lua/standard/content lua/standard/context lua/standard/input_mapper lua/standard/semantics",
+    "Language": "lua/prose", "Authoring": "lua/standard/authoring lua/inputs lua/standard/content lua/standard/context lua/standard/input_mapper lua/standard/semantics",
     "Outcomes": "src/catalog/grouping src/runtime/grouping lua/standard/consequences lua/standard/measurement lua/standard/outcomes lua/standard/outcome_groups lua/standard/outcome_adapters",
     "Policies": "lua/standard/rulebook lua/standard/permission lua/standard/precedence lua/standard/redirect",
     "Program": "lua/standard/program", "Objects": "lua/standard/creation", "Visits": "lua/standard/presence",

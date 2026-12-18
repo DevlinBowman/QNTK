@@ -16,6 +16,7 @@ Lua builds definitions before play. The native catalog checks signatures, types 
 
 - **State and identity** · Declare fields, seed entities and distinguish a live reference from an identity that survives retirement. `st_field` `st_entity` `a.id` `a.live` [Example](../../tests/features/world.lua)
 - **Concepts and relationships** · Define eligible objects and relative roles such as an enemy of a particular player. `R.concept` `R.relation` `S.Selection.selector` [Example](../../tests/features/rulebook.lua)
+- **Typed actions** · Declare related actions, validate their inputs and follow an attack through a shield rule. `S.Action` `S.Concept` `S.Parameter.integer` `S.Symbols.explain` [Example](../../tests/features/contract_damage_shield.lua)
 - **Commands and actions** · Separate an external request from the shared action that enforces requirements and publishes consequences. `D.command` `R.action` `D.fact` `D.rule` [Example](../../tests/features/rulebook.lua)
 - **Ability vocabulary** · Inspect exported signatures and known requirements with semantics enabled. Check the ability package before play. `D.export` `C.describe` `C.check` `C.install` [Example](../../tests/features/semantics.lua)
 - **Composition and dispatch** · Combine declarations once and route a typed key to a declared operation. Keep game policies in the rulebook. `S.compose` `D.route` `a.dispatch` [Example](../../tests/features/dispatch.lua)

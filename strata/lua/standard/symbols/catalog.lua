@@ -5,6 +5,7 @@ local ordered=require("lua.standard.symbols.order")
 
 local direct={call=true,publish=true,emit=true}
 local dependencies=require("lua.standard.symbols.dependencies")
+local transaction=require("lua.standard.symbols.transaction")
 local Catalog={provide=dependencies.provide,resolve=dependencies.resolve}
 Catalog.declare=require("lua.standard.symbols.declaration")
 
@@ -30,6 +31,10 @@ function Catalog:use(owner,site,target,details)
     self:declare(target)
     details=applications.details(self,owner,site,details)
     local to,from=self.nodes[owner.id].uses,self.users[target.id]
+    if self.expanding then
+        transaction.append(self.expanding,to)
+        transaction.append(self.expanding,from)
+    end
     to[#to+1]={id=target.id,site=site,details=details}
     local pending=self.declaring
     if pending and not pending.lengths[from] then pending.lengths[from]=#from end

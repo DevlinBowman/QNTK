@@ -14,9 +14,12 @@ local function scalar(kind,value)
     return kind==type(value) and (kind=="string" or kind=="boolean")
 end
 
+local constrain=require("lua.symbol.constraint")
+
 return function(id,contract,supplied,recorded)
     local schema,allowed=contract.literals or {},contract.expressions or {}
     assert(type(supplied)=="table",id.." expected application values")
+    local constraints=contract.literalConstraints or {}
     local values={}
     for key,kind in pairs(schema) do
         local value=supplied[key]
@@ -26,6 +29,7 @@ return function(id,contract,supplied,recorded)
             values[key]={expression=op}
         elseif not omitted then
             assert(scalar(kind,value),id.."."..key.." expected "..kind)
+            if constraints[key] then constrain(constraints[key],value,id.."."..key) end
             values[key]=value
         end
     end

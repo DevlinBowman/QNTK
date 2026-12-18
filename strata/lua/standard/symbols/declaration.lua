@@ -1,7 +1,9 @@
 -- Reserve identities while following recursive contracts. Roll back every
 -- incoming edge and new identity if a nested contract fails to link.
+local transaction=require("lua.standard.symbols.transaction")
 local function reserve(graph,symbol)
     local id=symbol.id
+    if graph.expanding then transaction.declare(graph.expanding,graph,id) end
     local node={id=id,name=symbol.name,kind=symbol.kind,uses={}}
     graph.nodes[id],graph.ids[id],graph.users[id]=node,symbol,{}
     table.insert(graph.declaring,symbol)

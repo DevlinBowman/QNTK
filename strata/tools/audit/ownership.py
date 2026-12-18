@@ -28,10 +28,11 @@ def assign(groups):
 # A public name may serve other mechanics too. Assign its primary guarantee once.
 STANDARD = assign({
     "Catalog": "compose Definitions Symbols",
+    "Authoring": "Action Concept Parameter Options",
     "History": "History", "Objects": "Creation", "Visits": "Presence",
     "Containers": "Zone transfer Prefabs.deal", "Relations": "Relationship Attachment",
     "Grid": "Space.grid Space.neighbors Space.traversal Space.range Space.within",
-    "Pattern": "Space.at Space.contains Space.displacement Space.offsetRange Space.pattern Space.patterns Space.project",
+    "Pattern": "Space.matchGrid Space.offset Space.offsets Space.at Space.contains Space.displacement Space.offsetRange Space.pattern Space.patterns Space.project",
     "Movement": "Space.movement", "Corrections": "Takeback",
     "Players": "Participants", "Victory": "Match Prefabs.lastStanding Prefabs.scoreVictory",
     "Turns": "Time.clock Time.choice Time.preview Time.transition",
