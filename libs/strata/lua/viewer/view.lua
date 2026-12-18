@@ -1,5 +1,6 @@
 -- Assemble public projections from native queries and events. The game
 -- decides which groups and additional event fields are safe to disclose.
+local unpackValues = table.unpack or rawget(_G,"unpack")
 local Receipts = require("lua.viewer.receipts")
 local View = {receipts=Receipts.bind,consequences=Receipts.consequences}
 
@@ -21,7 +22,9 @@ function View.locator(fields)
             for i,key in ipairs(keys) do path[i] = read(key) end
             return path
         end
-        return read(fields.source),read(fields.target),fields.choice and read(fields.choice)
+        local path = {read(fields.source),read(fields.target)}
+        for _,key in ipairs(fields.choices or {fields.choice}) do path[#path+1] = read(key) end
+        return unpackValues(path)
     end
 end
 

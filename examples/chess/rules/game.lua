@@ -37,20 +37,20 @@ end
 
 local function move()
     local body = {
-        a.invoke("ValidateMove",source,target,Choice.input),
+        Choice.validate(),
         a.let("piece",get(source,"kind")),a.let("unit",get(source,"unit")),
         a.let("step",a.opening()),
         set(board,"quiet",a.add(get(board,"quiet"),1)),
         resetClock(board,source,target),
     }
-    local promotion = Choice.promotion(body)
-    Movers.apply(body,Choice.input)
+    local promotion = Choice.promotion
+    Movers.apply(body,Choice.movement)
     body[#body+1] = a.when(a.lt(0,get(target,"unit")),{Capture.record(source,target,target,a.var("step"))})
     body[#body+1] = a.invoke("Transfer",source,target)
     body[#body+1] = a.when(a.lt(0,promotion),{set(target,"kind",promotion)})
     body[#body+1] = a.guard(a.negate(a.invoke("InCheck",side)),"king in check")
     body[#body+1] = set(board,"turn",a.sub(3,side))
-    body[#body+1] = Choice.record(promotion)
+    body[#body+1] = Choice.record()
     return D.command("Move",Choice.params,body)
 end
 

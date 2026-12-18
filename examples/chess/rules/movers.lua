@@ -27,7 +27,6 @@ end
 for code,piece in ipairs(catalog.items()) do
     if piece.chooseMovement then
         assert(piece.movement,piece.name.." needs movement choices")
-        assert(not piece.promotion,piece.name.." needs separate movement and promotion choices")
     end
     if piece.movement then register(code,piece) end
 end

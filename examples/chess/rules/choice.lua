@@ -1,48 +1,53 @@
--- A Move has one public choice. Its source determines whether the
--- choice selects a movement use or a promotion. Record the actual upgrade.
+-- Movement use and replacement are independent inputs to one Move.
+-- Standard chess needs only promotion and keeps its original signature.
 local a = require("lua.author")
 local D = require("lua.standard.definition")
 local Movers = require("rules.movers")
 local Promotion = require("rules.promotion")
 local source,target = a.arg("source"),a.arg("target")
-local field = Movers.manual and "option" or "promotion"
-local input = a.arg(field)
-local coords = "source:ref target:ref "
-local M = {field=field,input=input,params=coords..field..":int"}
+local option,promotion = a.arg("option"),a.arg("promotion")
+local coords = "source:ref target:ref"
+local M = {fields={},selectors={},params=coords,movement=option,promotion=promotion}
+
+local function choice(name,selector)
+    M.fields[#M.fields+1] = name
+    M.selectors[name] = selector
+    M.params = M.params.." "..name..":int"
+end
+
+if Movers.manual then
+    choice("option",function(_,_,from,_,view)
+        return Movers.options(math.abs(view.board[from])) or {0}
+    end)
+end
+choice("promotion",function(session,_,from,to,view)
+    return Promotion.options(math.abs(view.board[from]),session:get(to,"rank"))
+end)
 
 function M.valid()
-    local promotion = Promotion.valid(a.get(source,"kind"),a.get(target,"rank"),input)
-    return Movers.validChoice(input,promotion)
+    local valid = Promotion.valid(a.get(source,"kind"),a.get(target,"rank"),promotion)
+    if not Movers.manual then return valid end
+    return a.both(Movers.validChoice(option,a.eq(option,0)),valid)
 end
 
-function M.options(kind,rank)
-    return Movers.options(kind) or Promotion.options(kind,rank)
+function M.validate()
+    if Movers.manual then return a.invoke("ValidateMove",source,target,option,promotion) end
+    return a.invoke("ValidateMove",source,target,promotion)
 end
 
--- The same owner that selects the argument domain supplies its public
--- meaning. The numeric key alone cannot tell a move from a replacement.
 function M.describe(row,kind,application)
-    if not Movers.manual then return end
-    row.movement = Movers.describe(kind,row.option,application)
-    row.promotion = row.movement and 0 or row.option
-end
-
-function M.promotion(body)
-    if not Movers.manual then return input end
-    body[#body+1] = a.let("promotion",0)
-    body[#body+1] = a.when(a.negate(Movers.manual),{a.assign("promotion",input)})
-    return a.var("promotion")
+    if Movers.manual then row.movement = Movers.describe(kind,row.option,application) end
 end
 
 function M.fact()
-    local params = coords.."promotion:int piece:int unit:int step:event"
+    local params = coords.." promotion:int piece:int unit:int step:event"
     if Movers.manual then params = params.." option:int" end
     return D.fact("Moved",params)
 end
 
-function M.record(promotion)
+function M.record()
     local piece,unit,step = a.var("piece"),a.var("unit"),a.var("step")
-    if Movers.manual then return a.emit("Moved",source,target,promotion,piece,unit,step,input) end
+    if Movers.manual then return a.emit("Moved",source,target,promotion,piece,unit,step,option) end
     return a.emit("Moved",source,target,promotion,piece,unit,step)
 end
 

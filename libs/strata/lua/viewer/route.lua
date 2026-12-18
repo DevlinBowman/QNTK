@@ -12,7 +12,7 @@ local function mapping(spec)
     local fields,inputs,references = {},{},{}
     local used = {}
     for role in pairs(spec) do
-        assert(role=="source" or role=="target" or role=="choice","unknown route role "..tostring(role))
+        assert(role=="source" or role=="target" or role=="choice" or role=="choices","unknown route role "..tostring(role))
     end
     local function add(role,value)
         if type(value)=="string" then value = {input=value} end
@@ -26,30 +26,52 @@ local function mapping(spec)
         used[key] = true
         local public = name(value.as or key)
         assert(not inputs[public],"duplicate public field "..public)
-        inputs[public],fields[role] = key,public
+        inputs[public] = key
         if value.reference then references[#references+1] = public end
+        return public
     end
-    add("source",spec.source)
-    add("target",spec.target)
-    if spec.choice~=nil then add("choice",spec.choice) end
+    fields.source = add("source",spec.source)
+    fields.target = add("target",spec.target)
+    if spec.choices~=nil then
+        assert(spec.choice==nil,"use either choice or choices")
+        fields.choices = {}
+        for i,value in ipairs(require("lua.sequence")(spec.choices,"choice fields")) do
+            fields.choices[i] = add(i,value)
+        end
+        assert(#fields.choices>0,"expected choice fields")
+    elseif spec.choice~=nil then fields.choice = add("choice",spec.choice) end
     return fields,inputs,references
 end
 
 -- These are complete proposals. The viewer still probes each command,
 -- including guards that depend on its effects.
-local function candidates(route,session,spec,source,target,choice)
+local function candidates(route,session,spec,fields,mapping)
     assert(type(spec.sources)=="function","expected a source selector")
     assert(spec.targets,"expected a target query")
-    if choice then assert(type(spec.choices)=="function","expected a choice selector")
-    else assert(spec.choices==nil,"route has no choice input") end
+    local choices = fields.choices or {fields.choice}
+    local selectors = {}
+    if fields.choices and type(spec.choices)=="table" then
+        local expected = {}
+        for _,key in ipairs(choices) do expected[key]=true end
+        for key in pairs(spec.choices) do assert(expected[key],"unknown choice selector "..tostring(key)) end
+    end
+    if #choices==0 then assert(spec.choices==nil,"route has no choice input") end
+    for i,key in ipairs(choices) do
+        local fn = spec.choices
+        if fields.choices then fn = type(fn)=="table" and fn[key] end
+        assert(type(fn)=="function","expected a choice selector for "..key)
+        selectors[i] = fn
+    end
     return function(view,actor)
         local inputs = {
-            {name=source,values=function() return spec.sources(session,actor,view) end},
-            {name=target,query=spec.targets},
+            {name=mapping[fields.source],values=function() return spec.sources(session,actor,view) end},
+            {name=mapping[fields.target],query=spec.targets},
         }
-        if choice then
-            inputs[3] = {name=choice,values=function(args)
-                return spec.choices(session,actor,args[1],args[2],view)
+        for i,key in ipairs(choices) do
+            local selectValue = selectors[i]
+            inputs[#inputs+1] = {name=mapping[key],values=function(args)
+                if fields.choice then return selectValue(session,actor,args[1],args[2],view) end
+                return selectValue(session,actor,args[1],args[2],view,args)
             end}
         end
         return Targets.discover(session,actor,inputs,function(values) return route:offer(values) end)
@@ -76,7 +98,7 @@ local function routeFor(command)
             return {command=command,args=args,data=self:project(args),references=references}
         end
         function route:candidates(session,selectors)
-            return candidates(self,session,selectors,inputs[fields.source],inputs[fields.target],inputs[fields.choice])
+            return candidates(self,session,selectors,fields,inputs)
         end
         function route:history(key,event,extend)
             return View.history(self,references,key,event,extend)

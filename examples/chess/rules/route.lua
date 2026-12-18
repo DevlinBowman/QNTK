@@ -4,5 +4,5 @@ local S = require("lua.standard")
 return S.Route "Move" {
     source = {input="source",as="from"},
     target = {input="target",as="to"},
-    choice = require("rules.choice").field,
+    choices = require("rules.choice").fields,
 }

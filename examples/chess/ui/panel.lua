@@ -10,6 +10,12 @@ local light, muted, gold = {1,.96,.85}, {.65,.76,.72}, {1,.79,.4}
 local dark = {.066,.14,.145}
 local text = require("ui.text")
 
+local choices = require("rules.route"):fields().choices
+local function movementChoice(selection)
+    local branch = selection.cursor[selection.order[1]]
+    return choices[branch.depth-2]=="option"
+end
+
 local function status(input)
     local match = input.match
     local view = match.view
@@ -35,9 +41,8 @@ local function status(input)
     local hint = total..(total==1 and " legal move" or " legal moves")
     if match.result=="Checkmate" then hint = B.playerNames[3-view.turn].." wins"
     elseif match.result then hint = "Game drawn"
-    elseif input.move.choices then
-        local first = input.move.choices[input.move.order[1]].data
-        hint = first.movement and "Choose move" or "Promote to"
+    elseif input.move.order then
+        hint = movementChoice(input.move) and "Choose move" or "Promote to"
     elseif view.check then hint = "In check  ·  "..hint end
     text(hint,12,0,152,view.check and markers.coral or gold,240)
 end
@@ -81,7 +86,7 @@ local function inspector(input)
 end
 
 local function notation(move)
-    local suffix = move.movement and " "..move.movement or B.letter(move.promotion)
+    local suffix = (move.movement and " "..move.movement or "")..B.letter(move.promotion)
     return B.name(move.from).." – "..B.name(move.to)..suffix
 end
 
@@ -104,13 +109,13 @@ local function header(input,region)
     g.rectangle("fill",0,381,240,1)
     g.rectangle("fill",0,302,240,1)
     status(input)
-    if input.move.choices then
+    if input.move.order then
         for i,kind in ipairs(input.move.order) do
             local x = (i-1)*62
             g.setColor(gold)
             g.rectangle("fill",x,183,54,41,6)
-            local move = input.move.choices[kind].data
-            if move.movement then text(move.movement,12,x+4,197,dark,46)
+            local move = input.move.cursor[kind].sample.data
+            if movementChoice(input.move) then text(move.movement,12,x+4,197,dark,46)
             else text(B.letter(kind),16,x+19,195,dark) end
             region(Keys.promotion(kind),x,183,54,41,"action")
         end

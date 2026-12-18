@@ -24,7 +24,7 @@ local id = B.id
 local function rejected(match,from,to,choice)
     local s = match.session
     local before = s:save()
-    assert(not s:submit(match.seat,"Move",{from,to,choice}))
+    assert(not s:submit(match.seat,"Move",{from,to,choice,0}))
     assert(s:save()==before)
 end
 
@@ -146,7 +146,7 @@ local function promotion()
     assert(selection:activate(id("a7")) and selection:activate(id("a8")))
     assert(selection:activate(B.rook))
     local move = match.view.moves[1]
-    assert(move.option==B.rook and move.promotion==B.rook and move.site=="movement.1")
+    assert(move.option==0 and move.promotion==B.rook and move.site=="movement.1")
     match:close()
 end
 

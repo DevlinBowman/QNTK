@@ -49,12 +49,8 @@ local function sources(session,actor,view)
     return session:find("side",actor)
 end
 
-local function choices(session,_,from,to,view)
-    return Choice.options(math.abs(view.board[from]),session:get(to,"rank"))
-end
-
 local function proposals(session)
-    local candidates = Move:candidates(session,{sources=sources,targets="Destinations",choices=choices})
+    local candidates = Move:candidates(session,{sources=sources,targets="Destinations",choices=Choice.selectors})
     return function(view,actor)
         local rows = candidates(view,actor)
         for _,row in ipairs(rows) do

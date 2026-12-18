@@ -254,7 +254,9 @@ spec.movement = {
 
 `Travel` uses the rook's existing attack lines, including blockers. The advance has no `through` condition, so it can jump over a blocker. Only the advance offers the reply. [The move choice](../examples/chess/rules/choice.lua) uses the list position as the option. Strata checks each proposal and records the actual application. Reordering a list can change the meaning of saved inputs. Give rule variants their own save format.
 
-The standard chess command keeps its `promotion` argument. A rulebook with selectable movement uses `option` for its one public choice. The source determines which choices apply. History still records the actual promotion separately. A piece requiring both independent choices is rejected during assembly.
+Standard chess keeps the three inputs `source, target, promotion`. A variant with selectable movement uses `source, target, option, promotion`. Zero means automatic movement or no promotion in the respective slot. [The combined variant](../tests/integration/independent_choices.lua) selects the movement and replacement independently on both sides. Each full proposal passes through the original Move checks. Give older experimental variants with a different command signature their own save format.
+
+Use `choices={"option","promotion"}` on a Strata route for ordered alternatives. Supply selectors keyed by the public names. Each receives the session, actor, source, target, view and preceding argument list. The compact Forma picker skips a stage with only one continuation. Explicit paths preserve every selection. [Strata's role guide](../libs/strata/docs/symbols.md#declare-input-and-output-roles) describes the separate construction, application and outcome contracts.
 
 ### Attach behavior to the selected move
 

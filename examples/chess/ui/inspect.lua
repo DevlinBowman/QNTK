@@ -15,7 +15,8 @@ local function preview(move)
     local title = "Preview   "..B.name(move.from).." – "..B.name(move.id)
     local detail = move.check and "Gives check" or "Ready to play"
     if move.movement then
-        detail = move.movement..(move.check and " · check" or "")
+        local upgrade = move.promotion>0 and " · "..names[move.promotion] or ""
+        detail = move.movement..upgrade..(move.check and " · check" or "")
     elseif move.promotion>0 then
         detail = "Promote to "..names[move.promotion]..(move.check and " · check" or "")
     end
