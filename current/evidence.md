@@ -2,6 +2,18 @@
 
 [Current direction](README.md) · [Work](work.md)
 
+## Composition outputs
+
+**December 17, 2026 · Case 15.** On ff1d00c a delivery builder returned a refusing guard and a score update. Both an assembler returning just the update and a book installing just the update allowed the score to become 7. The guard had no named input.
+
+The [QNTK test](../tests/integration/outputs.lua) and [direct Strata test](../strata/tests/features/contract_application_fields.lua) now exercise the same contract. Each returned instruction position binds to the producer. The existing expansion checks and installed instruction walk follow those bindings alongside argument reads. No game-specific field list or persistent result log is involved.
+
+- Dropping a guard during assembly, losing a parent-added step at publication, omitting a compact instruction and reusing one guard for two positions all fail.
+- Two catalogs can share one owner, one action and identical site names. A permissive output from one cannot replace a refusal from the other. Changing an instruction and replacing its reference still reports the original slot.
+- Wrapping contributions, adding another program and reopening under both tested history modes preserve successful and refused behavior. Rejection leaves the save unchanged. Chess opening and e2–e4 checkpoint bytes matched ff1d00c and restored identically.
+
+**Boundary.** Checked presence does not establish ordering, reachability, exact execution count or semantic equivalence. Plain Lua metadata has no inferred executable obligation. Keep those policies explicit until the relevant definitions can express them.
+
 ## Application diagnostics
 
 **December 17, 2026 · Case 21.** The original builder message named a site, but the structured report omitted it. A native error on a field write had no call edge. Both paths now resolve the registered application. The author supplies no second list of sources.
@@ -10,7 +22,7 @@
 - [Binding conflicts](../strata/tests/features/contract_applications.lua) identify the attempted claim and the existing one. A failed claim leaves the original binding intact. Nested expansion keeps the inner failure and the calling sites. [Chess](../tests/integration/castling.lua) checks the owner, movement site and action when a misspelled contribution fails during assembly.
 - With the same native library and current chess declarations, pre-change and updated Lua produced identical checkpoint bytes at the opening (17,371 bytes) and after e2–e4 (27,835 bytes). Both earlier checkpoints restored and saved identically. This compares two generated positions, independent of player storage.
 
-**Boundary.** This covers checks that have an application to identify. A free-standing fragment or an invalid declaration before a use exists can lack a site. A generic assembler can still silently discard a contribution outside Strata's checked arguments. Case 15 remains open. Participant disclosure and live rule refusals have separate contracts.
+**Boundary.** This covers checks that have an application to identify. A free-standing fragment or an invalid declaration before a use exists can lack a site. See [composition outputs](#composition-outputs) for the extension beyond checked arguments. Participant disclosure and live rule refusals have separate contracts.
 
 ## Movement and argument reliability
 
@@ -39,6 +51,35 @@ The example uses an isolated in-memory save and QNTK selection. Standard chess k
 **December 17, 2026 · Case 12.** A probe declared `amount=7` but emitted a hard-coded `Charge(3)`. The catalog held 7, the occurrence held 3 and there was no operand read. The [application checks](../tests/integration/applications.lua) now reject the hard-coded call, a copied bare number and a bound read that only reached an unused result. Computing `7 - 4` from the bound amount succeeds. Inspection, restore and replay keep both values.
 
 The check uses the existing literal schema and scalar read paths for checked applications that emit Strata instructions. [Setup arithmetic](../tests/integration/authoring.lua) still works with plain numbers. Executable builders that copied a literal from the use need to [bind the operand](../docs/authoring.md#keep-the-argument-attached-to-its-use). A field with no literal contract and no declaration reference remains outside this guarantee.
+
+## Live motion tuning
+
+**December 17, 2026.** The [developer domain](developer.md) includes a motion editor and a macOS companion. Run `./tools/check.sh developer` for the headless checks.
+
+The [capture tests](../examples/chess/tests/capture.lua) check the victim, movement evidence, publication, undo, replay and failed king safety. [Migration](../examples/chess/tests/migration.lua) recovers the en passant victim from v1, v2 and v3 matches. The frozen v3 reader produced the same checkpoint bytes as the previous rulebook after five moves ending in en passant.
+
+The [outcome navigation test](../tests/developer/outcomes.lua) opens both ends of a move and follows the same nested capture to its square and movement step. [Selection](../tests/developer/selection.lua) exercises two named motions on one visit, a recent play and explicit replay of the other motion. These checks run headlessly.
+
+- [Motion](../tests/developer/motion.lua) uses the same bounce twice in a leap. Lua 5.5 and LuaJIT check independent uses, invalid edits, reset, stale visits and a Memoria preset conflict on the memory backend.
+- [Chess](../tests/developer/chess.lua) drives a rejected drop through the mounted board. An in-flight bounce kept its original height of 6. The next reached 12 and reset returned to 6. The neighboring square, match checkpoint and public decision stayed unchanged.
+- A LuaJIT probe with a fresh temporary disk store saved impact amount 0.3 and landing height 12. A new store recovered both values, published an empty reset and refused a stale writer.
+- The full headless chess suite passed through a temporary SDK root containing the launcher, QNTK runtime and its four library directories, with no developer directory. This exercised source loading. Release packaging still needs its own check.
+
+The macOS [companion](developer.md#open-the-companion-window) uses the same session. The [headless launcher](../tests/developer/launch.lua) checks picking, changing a value, reopening and losing the peer. [Panel checks](../tests/developer/window.lua) exercise real Forma slider capture, typed input, folding and reset. The [transport check](../tests/developer/connection.lua) exercises partial frames, a stalled reader and a separate LuaJIT child on macOS.
+
+A temporary chess game and its companion launched in native LÖVE. The companion reported ready and displayed the initial session. The two-process headless check then exercised the complete input path from a simulated Option-click on e2 through a numeric entry in the companion to height 12 in the game. A separate disk check recovered height 12 in a fresh inspector.
+
+The [loop check](../tests/developer/loop.lua) arms the inspector before one rejected drop. Successive passes start at the same pose and reach landing heights of 6, 12 and 6. Stop and restart preserve the checkpoint and decision. Closing the companion stops preview and advancing the match discards the capture. Panel tests check pending and accepted values during a continuous drag and require Return for a typed draft.
+
+The [inspection checks](../tests/developer/inspection.lua) use the live chess board to verify the e2 label, parent and sibling navigation, overlay counts, screen coordinates, participant data, playback nodes and unchanged match. The [panel fixture](../tests/developer/window.lua) updates a value without remounting its control. In a self-closing native test both Cocoa views returned true for `acceptsFirstMouse:`. The temporary game used F2 and a simulated click to select e2 and rendered all three tabs. No physical pointer input was sent.
+
+The [Strata companion check](../tests/developer/strata.lua) follows a picked square, a typed reference, declarations, catalog records, a nested validation call, effects and a field write through the host channel. It compares the checkpoint and decision before and after browsing and rejects a stale navigation request after undo. The [live lookup contract](../strata/tests/features/contract_search.lua) covers retirement, independent forks, creation and restore. The panel fixture exercises resizing, history navigation and both new tabs headlessly. The earlier native check covered the original three tabs.
+
+The [linked inspection check](../tests/developer/focus.lua) uses a simulated pointer on the in-memory chess fixture. It maps object #3 to a1, reveals e8 in the continuous object list, rejects an old hover and follows links across UI and Strata. The [panel test](../tests/developer/tree.lua) exercises linked highlights, scroll restoration and ancestor navigation under Lua 5.5 and LuaJIT. A single temporary native LÖVE window rendered detached views of the call tree, object list, occurrence fields and motion controls. The layout refinements after that visual review were checked headlessly.
+
+The [scroll test](../tests/developer/scroll.lua) moves through 1,000 rows by wheel and scrollbar, opens the last row, returns to the same position, and checks stale range requests. The [chess inspector](../tests/developer/strata.lua) checks the names of both players and reaches h8 in the same list as a1.
+
+This covers one mounted visit. Scrubbing, shared edits, project writeback and a packaged distribution remain open.
 
 ## Named inputs in composed actions
 

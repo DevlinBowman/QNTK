@@ -13,7 +13,9 @@ Start here when picking up work across libraries. This directory lives in the QN
 
 ## Where to resume
 
-**17 December 2026** · Read the [reliability review](reliability.md) and [first pass results](evidence.md#movement-and-argument-reliability). Next, follow a structured contribution from its definition through an enclosing composition into the installed Strata program. The [work list](work.md#reliability-pass) distinguishes tested behavior from broader guarantees.
+**Developer tools** · [Live inspection and tuning](developer.md) is a separate QNTK workstream. Use the running chess rebound as the first acceptance case. The game must still run with the entire developer domain absent.
+
+**17 December 2026** · Read the [reliability review](reliability.md) and [first pass results](evidence.md#movement-and-argument-reliability). The [output checks](evidence.md#composition-outputs) follow executable contributions through parent assembly and publication. Next, distinguish the roles of setup values from executable results in public contracts. The [work list](work.md#reliability-pass) distinguishes tested behavior from broader guarantees.
 
 ## How to keep this useful
 

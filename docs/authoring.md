@@ -94,6 +94,27 @@ A builder runs during setup. The example applies offsets to a fixed origin. [Che
 
 A custom check takes `(value, path)`, returns the accepted value and raises an error for invalid input. Keep checks deterministic. A constructor normalizes a value once. Strata checks the resulting use against its original expansion, including when copied out of a concept. To change a use, construct a fresh one. The optional `assemble(part, use, derive)` step wraps a builder result before lowering so a parent can add consequences at that same application site. An action builder receives `(use, context, derive)` and returns data or expressions for Strata to lower. The [authoring tests](../tests/integration/authoring.lua) demonstrate inspection of two applications.
 
+## Keep every executable contribution
+
+Return one result. A record or list can contain as many instructions as the action needs. QNTK passes those instructions through Strata's checked application scope. You can give a parent the following result and assemble it without declaring the outputs again.
+
+```lua
+local function build(_, context)
+    return {
+        checks = {a.guard(context.allowed, "not permitted")},
+        update = a.set(a.actor(), "score", 7),
+    }
+end
+
+local function assemble(part)
+    return {part.checks[1], a.when(true, {part.update})}
+end
+```
+
+Returning only `part.update` fails at assembly and identifies `output.checks.1`. Keeping both and then installing only the update fails at publication. Each returned position has its own identity, even when two guards are equal. Reuse the supplied instructions and wrap them to add conditions. A newly constructed lookalike cannot stand in for the original. Return several contributions in one table because extra Lua return values are rejected.
+
+This checks presence in the installed program. The game still determines when a guard applies, how often an effect runs and which order matters. Keep rule-significant predicates and effects as Strata expressions or steps. Raw Lua numbers, booleans and strings can be setup data. Strata cannot infer their intended role from a field name. Validate game-specific fields at the consuming boundary. See [the repeated guard and compact body tests](../tests/integration/outputs.lua).
+
 ## Inspect an input before building
 
 Use `Chess.Move.Advance:describe().inputs` in the chess project. Its `distance` entry exposes the integer bounds, optionality and literal type. Its `requires.choices[1]` is the original condition declaration. Changing this returned description cannot edit the constructor. `Chess.Piece:describe().inputs.relative.default` is false. `Q.Parameter.describe(check)` exposes the same information for a single validator. A custom check with no declared metadata reports `kind="custom"`. The description does not predict arbitrary Lua results or live legality.
@@ -175,7 +196,7 @@ local Move = Q.Route "Move" {
 
 On the trusted host, `Move:offer {source=15, target=31, promotion=0}` creates a complete candidate. Unlisted inputs stay in the command arguments. For viewer-scoped entities mark the mapping with `reference=true` so Strata translates it. `Move:project(inputs)` only selects and renames fields on the host. It cannot grant visibility or translate private identities by itself.
 
-On the screen, `Move:selection(controls)` indexes rows with this command name. After selecting an ambiguous destination, `selection.order` holds the issued keys in presentation order and `selection.choices[key]` retains the original row. A single legal continuation is direct. A custom route label or different interaction can use the lower-level selection API.
+On the screen, `Move:selection(controls)` indexes rows with this command name. After selecting an ambiguous destination, `selection.order` holds the issued keys in presentation order and `selection.choices[key]` retains the original row. A single legal continuation is direct. A custom route label or different interaction can use [the lower-level selection API](input.md).
 
 For dependent targets, call `controls:choices(row)` on an expandable row. Traverse the returned `branch.routes` in the same decision. Pass the exact chosen leaf to `controls:preview(leaf)` or `controls:play(leaf)`. The [courier test](../tests/integration/authoring.lua) follows a parcel to a depot and checks recovery. Branches can contain attempts that fail later guards. Chess uses complete command probes for mobility, mate and stalemate.
 

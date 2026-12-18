@@ -6,17 +6,31 @@ Choose the QNTK checkout you want to use. The launcher resolves its libraries an
 
 ## Try the included game
 
-From the QNTK root, run these commands separately.
+From the QNTK root, run `./bin/qntk examples/chess`. The launcher builds Strata if it is missing. Use `./bin/qntk test examples/chess` for a headless check.
+
+## Use qntk from any game
+
+Link the launcher once from the SDK root to a directory on your shell's command path. For example, if `~/bin` is on your path, run the following.
 
 ```sh
-./bin/qntk build
-./bin/qntk test examples/chess
-./bin/qntk run examples/chess
+mkdir -p "$HOME/bin"
+ln -s "$PWD/bin/qntk" "$HOME/bin/qntk"
 ```
 
-The first run builds a missing engine. Run `build` again after changing native sources. For a game in another directory, run `/path/to/QNTK/bin/qntk run /path/to/game` or run the same launcher without the directory from the game root. The launcher sets the Lua search path and native library for that process. It starts LÖVE with your game directory or LuaJIT with your game's `tests/run.lua`.
+From the directory containing your game's `main.lua`, choose a command.
 
-Keep the game in its own repository. Point its launch script or development tooling at one tested SDK checkout. Use a separate native build directory per checkout. A toolkit upgrade should be a deliberate dependency change. See [verification and versioning](development.md#using-a-tested-checkout).
+| Command | What it does |
+| --- | --- |
+| `qntk .` | Start the current game in LÖVE. Equivalent to `qntk run .`. |
+| `qntk dev .` | Open the game and [developer tools](../current/developer.md#inspect-a-running-game) on macOS. |
+| `qntk test` | Run the game's `tests/run.lua` with LuaJIT. |
+| `qntk build` | Rebuild Strata after a native source change. Works from any directory. |
+
+The link selects the SDK checkout. The directory selects the game. For example, `qntk examples/chess` works from the SDK root. Prefix a directory that shares a command name with `./`, as in `qntk ./test`.
+
+The launcher sets the Lua search path and native library for that process, then starts LÖVE with the game directory. Plain `love .` still works for standalone LÖVE games. A QNTK game needs the SDK on its Lua search path so that `require("qntk")` can load.
+
+Keep each game in its own repository and use a separate native build directory per checkout. To select a particular revision for one game, call `/path/to/QNTK/bin/qntk .` directly. See [verification and versioning](development.md#using-a-tested-checkout).
 
 ## What belongs in the game
 
@@ -99,7 +113,7 @@ Unknown formats return `nil, "format", detail`. A failed read, conversion or pre
 
 ### Decisions and controls
 
-Read `decision`, `view`, `seat`, `routes`, `request`, `answers`, `result` and `canUndo` from the match. Pass an original current route or answer to `:preview(row)` for a projected view or `:play(row)` to act. Use `:undo()` and `:restart()` for explicit replacement. Mutations return true on success or `nil, reason` on refusal. Read the current rows again after a change or rollback.
+Read `decision`, `revision`, `view`, `seat`, `routes`, `request`, `answers`, `result` and `canUndo` from the match. Pass an original current route or answer to `:preview(row)` for a projected view or `:play(row)` to act. Use `:undo()` and `:restart()` for explicit replacement. Mutations return true on success or `nil, reason` on refusal. Read the current rows again after a change or rollback.
 
 Use `match:controls()` for a local screen. It exposes those operations and the current public decision. The trusted host retains `match.session`, `match.host` and `match:close()`. Bypassing the match to mutate these handles bypasses its checkpoint and turn policy. For a row with `more`, call `:choices(row)` and use the returned `routes` within this decision. An expandable row is also submittable when marked `direct`. Use the standalone APIs for custom lifecycles, network clients, bots or numeric ranges.
 
@@ -125,8 +139,12 @@ In the [courier example](../tests/integration/framework.lua) the game makes depo
 
 ### qntk.run(app) and qntk.screen(layout)
 
-Call `run` once from a LÖVE entry point. It installs load, draw, mouse movement, mouse focus, left-click, Escape and quit callbacks. The optional `background` is a LÖVE color. The screen factory receives scoped controls and returns a layout with `width`, `height`, Forma `body`, optional origin `x` and `y`, and an optional `underlay()` painter.
+Call `run` once from a LÖVE entry point. It installs the window lifecycle, update, keyboard, mouse, gamepad, disconnect, focus and touch callbacks. Configure [shared input intents](input.md) in the optional application input profile. The optional `background` is a LÖVE color. The screen factory receives scoped controls and returns a layout with `width`, `height`, Forma `body`, optional origin `x` and `y`, and an optional `underlay()` painter.
 
-The layout's optional `input` object can implement `:point(id)`, `:activate(id)` and `:clear()`. IDs come from Forma's action regions. Leaving the window sends a nil point. Escape clears selection. Drawing and hit testing share one scaled coordinate system.
+The layout’s optional `input` object can implement `:point(id)`, `:activate(id, intent)` and `:clear()`. All devices address the same Forma action regions. Escape, B and right click cancel selection. Drawing and hit testing share one scaled coordinate system.
 
-For a custom event loop, use `qntk.screen(layout)` and forward `:draw()`, `:point(x,y)`, `:press(x,y)`, `:leave()` and `:cancel()`. Call `:close()` on the screen and match at shutdown. Requiring QNTK alone installs no callbacks. The lazy fields `qntk.strata`, `qntk.porta`, `qntk.forma` and `qntk.memoria` resolve to the underlying libraries.
+For looping animation, assign a Forma clip to a named part of the layout, as in the [chess screen](../examples/chess/ui/screen.lua). The optional `animations` table maps each part name to a clip. QNTK starts playback at mount, advances the Forma player on update and retires playback with the mounted part. An optional layout function `animationRate()` returns the rate for Forma’s default motion clock. Return `0` to pause and `1` to resume from the same pose.
+
+For motion triggered by an interaction, the screen passes `layout.playback(root, player, viewport, playMotion)` a function that plays a named attachment. Call `playMotion(owner, name, use, present)` with a mounted Forma visit, the attachment name and the recipe inputs including the visual target. The function resolves the current recipe and returns the Forma run. Keep the optional `present(run)` callback limited to presenting that run. The [chess pickup](../examples/chess/ui/pickup.lua) uses it to draw the travelling piece. The [inspector](../current/developer.md#what-loops) can repeat that presentation independently of the original action.
+
+For a custom event loop, use `qntk.screen(layout)` and forward `:update(dt)`, `:draw()`, `:point(x,y)`, `:press(x,y)`, `:leave()` and `:cancel()`. Call `:close()` on the screen and match at shutdown. Requiring QNTK alone installs no callbacks. The lazy fields `qntk.strata`, `qntk.porta`, `qntk.forma` and `qntk.memoria` resolve to the underlying libraries.

@@ -27,7 +27,7 @@ See [the first pass](evidence.md#movement-and-argument-reliability) for verified
 | Order | Guarantee | Acceptance case | State |
 | --- | --- | --- | --- |
 | 14 | Consequences follow the selected use | A two-file king leap leaves the corner untouched. A real castle moves the right rook. Exercise competing uses, both sides, undo, restore and replay. | Verified for Travel and Castle on both sides, including rollback |
-| 15 | Account for supplied values and contributions | Reject an unused optional 7, a discarded choice value and a dropped guard. Accept absence and bound transformations. | Verified for integer and boolean literal obligations and chess movement contributions. Custom and nested values remain open |
+| 15 | Account for supplied values and contributions | Reject an unused optional 7, a discarded choice value and a dropped guard. Accept absence and bound transformations. | [Verified for executable outputs](evidence.md#composition-outputs) including nested and repeated slots, parent contributions and compact programs. Opaque setup data and execution order remain open |
 | 16 | Discoverable public contracts | From the declaration, find an input's domain, defaults, roles, compatibility, result and where dynamic legality is checked. | Input descriptions available. Result contracts and cross-field restrictions remain open |
 | 17 | Choice semantics reach the screen | Preview the rook's two choices and a pawn in the same book. Preserve labels, receipts, selection and history. | Verified through the input model, inspector, receipts and restore. Native drawing not reviewed |
 | 18 | Reusable alternatives | Verify the common selection and consequence contract in an unrelated game. | Open |
@@ -42,6 +42,17 @@ See [the first pass](evidence.md#movement-and-argument-reliability) for verified
 | --- | --- |
 | Can optional, dynamic and nested arguments share the same evidence? | Follow a value through a named cost, a modifier and a later effect. Confirm public quote, trusted debit, copies and retained outcomes agree. |
 | Which branches contain at least one executable completion? | Use the late refusal fixture and a game where the absence of legal replies ends play. Preserve the cost difference between exploring and proving a complete move. |
+
+## Developer tools
+
+Track the independent [developer domain](developer.md) alongside the rule work above.
+
+| Next question | First proof to seek |
+| --- | --- |
+| Can we compare a specific pose before and after an edit? | Scrub the [captured loop](developer.md#what-loops) without a second gameplay submission. |
+| Can an author deliberately change scope? | Show the declaration and every affected use before promoting a single mounted edit to a shared motion. Verify the other squares retain their own overrides. |
+| Can the author keep an edit across builds? | Show affected uses and a diff. Apply the approved value to its declared project configuration, reject stale writes and reopen without a developer override. |
+| Can the production artifact omit the whole domain? | Build from production dependencies with developer sources and local presets absent. Verify the game runs without tool modules, callbacks or a companion connection. |
 
 ## Ongoing checks
 

@@ -12,6 +12,7 @@ From the QNTK root, use `./tools/check.sh` for the full headless suite. Select a
 | `forma` | Component, layout, input, playback, resource and geometry suites with recorded graphics | Lua and LuaJIT |
 | `porta` | Independent provider, participants, delivery, rooms, recovery, projections and simulated discovery | Lua and LuaJIT |
 | `memoria` | Portable records, filesystem locking, interrupted writes and recovery | Lua and LuaJIT |
+| `developer` | [Detached developer tools](../current/developer.md), motion overrides, local presets and headless chess pickup | Native build tools, Lua and LuaJIT |
 | `integration` | Build Strata, run Memoria including a disk checkpoint, exercise Porta's adapters and check [a pending decision](../tests/integration/continuation.lua) and [external chess](chess-benchmark.md) plus the [framework contract](../tests/integration/framework.lua) | Native build tools, Lua, LuaJIT and Python 3 |
 | `docs` | Check local Markdown file paths | Python 3 |
 

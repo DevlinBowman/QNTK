@@ -1,6 +1,6 @@
 # Identity and consistency across QNTK
 
-[Framework intent](../INTENT.md) · [Architecture](architecture.md)
+[Framework intent](../INTENT.md) · [Input API](input.md) · [Architecture](architecture.md)
 
 ## One meaning from declaration through execution
 
@@ -35,6 +35,6 @@ A square can survive a turn. Its available actions change. If a player selects e
 
 ## Evidence and limits
 
-[Framework checks](../tests/integration/framework.lua) exercise independent matches, recovery, prompts and answer substitution. [Identity checks](../examples/chess/tests/identity.lua) cover typed alternatives, equivalent-looking rows, stale actions and cross-device intent.
+[Framework checks](../tests/integration/framework.lua) exercise independent matches, recovery, prompts and answer substitution. [Identity checks](../examples/chess/tests/identity.lua) cover typed alternatives, equivalent-looking rows, stale actions and cross-device intent. [Device checks](../examples/chess/tests/devices.lua) compare serialized results and exercise held input and handoff.
 
 Device ownership currently applies to one local screen and one active gesture. Logical IDs needed across a restart belong in the game definition and checkpoint. Process-local decisions, live rows, focus, device handles and gestures are transient. The framework does not infer permanent entity identity or migrate identifiers between rulebook versions.

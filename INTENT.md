@@ -6,6 +6,18 @@ QNTK is a unified development framework built from four independently usable lib
 
 Use [current direction](current/README.md) to find the active priorities, acceptance cases and verification evidence across libraries.
 
+## Compose concepts by reference
+
+**A developer can name a whole behavior, use it as a part of another behavior and still address each part independently.** A concept matters as soon as the author gives it meaning, even if it appears once or shares its entire implementation with another concept.
+
+Apply [Strata’s design principles](strata/engineering/goal/implementation-guide.md) across QNTK. Preserve the relationships between the declaration, each use, the player's choice and what the rules actually did. The developer should be able to change one part without rebuilding the connections around it. Use the [composition review](docs/architecture.md#review-a-composition) for changes at any layer.
+
+## Identity is a framework contract
+
+A thing declared once retains its meaning through selection, preview, input, execution and recovery. Every boundary must identify the owner, lifetime and permitted translation of each reference. A stable game object may receive new permissions on every turn. Old permissions must expire even when undo restores an identical position.
+
+The [identity and consistency contract](docs/identity.md) defines the guarantees and the tests that must accompany changes. [Input bindings](docs/input.md) apply them across devices.
+
 ## Dependency direction
 
 Applications may use QNTK or any library directly. QNTK depends on the libraries through their public contracts. A library must remain usable without QNTK or its siblings. Optional adapters load only the dependencies they connect.
@@ -26,7 +38,7 @@ Applications may use QNTK or any library directly. QNTK depends on the libraries
 - Give the screen the current participant's published data and scoped operations. Keep authority, storage and private views with the host.
 - Keep a working position through failed saves and failed replacement. Surface errors to the caller. Releasing a match must retire its participants.
 - Allow multiple headless matches. Window callbacks belong to an explicitly selected application adapter. Loading the toolkit alone must never start an application.
-- Keep library-specific behavior in its existing owner. Check existing adapters before adding a convenience. Introduce shared behavior when separate games can use the same contract.
+- Keep library-specific behavior in its existing owner. Check existing adapters before adding a convenience. Use a second game to verify that a shared mechanism works independently of the first game's policy.
 
 ## How we evaluate changes
 

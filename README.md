@@ -2,7 +2,7 @@
 
 **Quanta Software Development Toolkit** coordinates Strata, Porta, Forma and Memoria for local games. A game supplies its rules, public information and interface. QNTK handles setup, turns, saves and the desktop lifecycle. Each library also has a standalone entry point.
 
-[Start a game](docs/quickstart.md) · [Framework intent](INTENT.md) · [Chess benchmark](docs/chess-benchmark.md)
+[Start a game](docs/quickstart.md) · [Framework intent](INTENT.md) · [Input](docs/input.md) · [Identity](docs/identity.md) · [Chess benchmark](docs/chess-benchmark.md)
 
 | Library | Start here | Engineering |
 | --- | --- | --- |
@@ -16,8 +16,10 @@
 Run [two-player chess](examples/chess/README.md) from the QNTK root with LÖVE 11.x. The launcher builds Strata on first use if needed.
 
 ```sh
-./bin/qntk run examples/chess
+./bin/qntk examples/chess
 ```
+
+After [linking the launcher](docs/quickstart.md#use-qntk-from-any-game), run `qntk .` from the game directory or `qntk dev .` for the macOS inspector.
 
 Try e2 to e4. [The game declaration](examples/chess/game.lua) connects chess to the [framework](qntk.lua). Use `./bin/qntk test examples/chess` to exercise it without a window.
 

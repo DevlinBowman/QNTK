@@ -19,6 +19,28 @@ For example, a screen can replace a list of destinations with a board. The board
 
 The [framework](../qntk.lua) coordinates independent local matches. Each match owns its session and bindings. The optional desktop adapter installs LÖVE callbacks only when explicitly run. A headless host can omit Forma. A tool can use Forma and Memoria with no rules engine. An application may substitute its own provider or storage backend through the existing contracts.
 
+## Review a composition
+
+Use [Strata’s composition and ownership chapters](../strata/engineering/goal/engine-design.md#iii-expressive-completeness-and-composability) as design criteria for every QNTK layer. The following questions guide development. See the [chess benchmark](chess-benchmark.md#promotion-as-a-composition-test) for current coverage and gaps.
+
+Start with the author's vocabulary. In [Strata’s Giant Scorpion example](../strata/engineering/goal/implementation-guide.md#3-giant-scorpion-is-the-reference-case), an ability uses an Attack with Seeking. Removing Seeking should change targeting even if the printed title stays the same. Another ability can reuse Seeking without inheriting the first ability's timing or cost.
+
+Keep the definition, each use inside a parent, its binding to a particular instance and each invocation distinguishable. Preserve the order and number of uses, even when two uses supply identical arguments. Each can have its own result. Follow the owner's references between them. An input binding, a participant's permission and a recorded consequence have different lifetimes.
+
+| Review question | What a change must preserve |
+| --- | --- |
+| How does an author combine parts? | Define named roles, types, defaults and constraints once. Bind each use by reference. A convenience should expose the same parts and allow individual overrides through the ordinary API. |
+| How does a player act? | Resolve a device intent against a Forma target in the current scope. For a game choice, retain the exact option Porta issued to that participant. Strata rechecks legality at execution. |
+| What can someone ask? | Derive inspection, eligibility and preview from the same declarations and authorized evidence. State when values are captured or rechecked. Keep queries free of gameplay effects. |
+| What happened and why? | Connect the request to the decision and actual outcomes, including rejection or replacement. Preserve the relationships needed after recovery through the owner's retained evidence. Respect disclosure at every step. |
+| What can change independently? | Let a developer replace a binding or presentation without touching the rule. Let a rule intervene on a permitted part while its parent determines how the result counts. |
+
+Try a new combination of existing parts. If it fails, identify the constraint in type, authority, timing, lifetime, visibility or game policy. An unimplemented pairing is a gap. Fix the first boundary that lost the relationship before adding a special handler or a second record of the same fact.
+
+## Stable identities
+
+See [the identity contract](identity.md) for the owner and lifetime of every reference. QNTK binds the [same action intent](input.md) to the selected Forma visit and the current decision, then submits the original Porta choice. The identity of a rendered object and its current permission to act have separate lifetimes.
+
 ## Follow a decision
 
 1. The game supplies a [Strata player surface](../strata/docs/players.md). The host binds the actor. The endpoint determines which actions, answers and previews that viewer can receive.
