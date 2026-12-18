@@ -12,10 +12,10 @@ void Runtime::enqueue(Frame &f, const Instruction &i) {
     Number controller = take(f.stack);
     world.validate(Type::reference, controller);
     world.validate_arguments(world.game->definition(i.name).signature,args);
-    auto id = record(f.parent, "enqueue", i.name, args, controller);
+    auto id = world.append({world.revision,f.parent,actor,"enqueue",i.name,{},0,f.site(i),controller,args});
     if (!world.game->ranks.empty()) edits.order.insert(world.work_order,{i.name,id});
     world.queue.edit().push_back({i.name, std::move(args), controller, id});
-    if (i.value) f.stack.push_back(world.event(id));
+    if (i.op==Op::enqueue) f.stack.push_back(world.event(id));
 }
 
 // Origins remain ordered even when a buried item is edited or removed.
@@ -194,7 +194,7 @@ void Runtime::dispatch(Frame &frame, const Instruction &i) {
     auto it = entries.find(*key);
     check(it != entries.end(), "unknown route key for " + i.name);
     stack.erase(key);
-    if (queued) enqueue(frame,{Op::queue,it->second,1,i.slot});
+    if (queued) enqueue(frame,{Op::enqueue,it->second,0,i.slot});
     else invoke(frame,{Op::invoke,it->second,0,i.slot});
 }
 }

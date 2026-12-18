@@ -1,31 +1,13 @@
 -- Build ordinary expression trees in Lua and lower them to the public instruction format at setup.
 local sequence=require("lua.sequence")
-local Symbol=require("lua.symbol")
 local arguments=require("lua.authoring.arguments")
 local pack=arguments.pack
 local A = {}
-local function node(op, name, inputs, member, value)
-    return { op = op, name = name, inputs = inputs, member = member, value = value }
-end
-
-local function literal(value)
-    if type(value) == "number" then return node("int", nil, nil, nil, value) end
-    if type(value) == "boolean" then return node("bool", nil, nil, nil, value and 1 or 0) end
-    assert(type(value) == "table" and value.op, "expected a Strata expression")
-    return value
-end
-
--- A scalar copied from a declaration keeps its source through inspection.
--- Lowering emits the same instruction as a handwritten literal.
-function A.constant(symbol,field)
-    assert(Symbol.is(symbol) and type(field)=="string","expected a declared constant")
-    local value=symbol[field]
-    local integer=type(value)=="number" and value%1==0 and value>=-2147483648 and value<=2147483647
-    assert(integer or type(value)=="boolean","expected integer or boolean at "..symbol.id.."."..field)
-    local token=literal(value)
-    token.constant,token.property=symbol,field
-    return token
-end
+local instructions=require("lua.authoring.instructions")
+local node=instructions.node
+A.constant=instructions.constant
+A.body,A.visit=instructions.body,instructions.visit
+A.instructions,A.lower=instructions.instructions,instructions.lower
 
 function A.arg(key) return node("arg", key) end
 function A.original(key) return node("original", key) end
@@ -77,8 +59,8 @@ for _, op in ipairs({"create","retire","live","entities","empty","append","erase
     "created_since","retired_since",
     "between","count","take","nth","shuffle","sample","abs","chooser","request_event","request_work","transfer","resolve","cancel","copy","finish_abilities",
     "no_ref","some_ref","ref_items","id","exists","recover","controller","queued","owner","handoff","link","linked","linked_work","linked_source","withdraw","withdraw_at",
-    "unique","union","merge_ids","select_by","align","opening","earlier","latest","cursor","anchor","caused_by","publisher",
-    "group_of","group_size","group_member","action_of","chain_of","work_of","work_at","has_work","waiting",
+    "unique","union","merge_ids","select_by","align","opening","earlier","latest","cursor","anchor","packet_anchor","caused_by","publisher",
+    "group_of","group_size","group_member","action_of","chain_of","packet_of","work_of","work_at","has_work","waiting",
     "empty_events","work_position","work_transition","removed_work","copied_from","queue_revision","queue_removal","queued_since","copy_at","owner_at","handoff_at","cancel_at","resolve_at"}) do
     A[op] = function(...) return node(op, nil, pack(op.." inputs",...)) end
 end
@@ -177,6 +159,13 @@ function A.existed(pos,id) return node("existed",nil,{pos,id}) end
 function A.at(pos, id, field) return node("at", field, {pos, id}) end
 function A.publication(steps) return {op = "publication", steps = steps} end
 function A.together(steps) return A.discard(A.publication(steps)) end
+-- Open a fresh undertaking each time the scoped body actually executes.
+function A.undertake(steps)
+    local body=A.when(true,steps)
+    body.undertaking=true
+    return body
+end
+
 -- An unavailable operation cannot unwind through a mandatory procedure into an outer Ability.
 function A.mandatory(steps) return {op="mandatory",steps=steps} end
 -- Every nested operation must finish within this input before the host regains control.
@@ -246,70 +235,6 @@ function A.list(...)
     local items = A.empty()
     for _, item in ipairs(pack("list items",...)) do items = A.append(items, item) end
     return items
-end
-
--- Use one instruction order for inspection, publication and lowering.
--- Unlinked bindings are leaves only during authoring.
-local function walk(expression,inspect,compiled)
-    if not compiled and Symbol.bound(expression) then return end
-    local token=literal(expression)
-    if compiled=="compact" and token.reduction then token=token.reduction end
-    if compiled and token.constant~=nil then
-        local expected=A.constant(token.constant,token.property)
-        assert(expected.op==token.op and expected.value==token.value,
-            "changed constant "..token.constant.id.."."..token.property)
-    end
-    for _,child in ipairs(sequence(token.inputs or {},"instruction inputs")) do walk(child,inspect,compiled) end
-    inspect(token)
-    if not token.steps then return end
-    for _,step in ipairs(sequence(token.steps,"nested steps")) do walk(step,inspect,compiled) end
-    if compiled then inspect(node("end")) end
-end
-
-function A.visit(steps,inspect)
-    for _,step in ipairs(sequence(steps,"program steps")) do walk(step,inspect,false) end
-end
-
-function A.instructions(steps,compact,inspect)
-    for _,step in ipairs(sequence(steps,"program steps")) do walk(step,inspect,compact and "compact" or true) end
-end
-
-function A.body(item,compact)
-    return compact and item.reduction and item.reduction.body or item.body
-end
-
--- Resolve only the outgoing instruction. A card can reuse its expression
--- tree in another declaration scope with different local bindings.
-local function instruction(token,owners)
-    if token.op=="measure" and owners then
-        for _,key in ipairs(token.boundaries or {}) do Symbol.resolve(owners,key) end
-    end
-    if token.constant~=nil then
-        local result=node(token.op,nil,nil,nil,token.value)
-        result.applicationSite=token.applicationSite
-        return result
-    end
-    local member=token.member
-    if Symbol.is(member) then member=(Symbol.replacement(token,owners) or member).name end
-    if token.programOwner then
-        Symbol.target(owners,token)
-        local result=node(token.op,token.name,token.inputs,member,token.value)
-        result.sourceUse,result.applicationSite=token.sourceUse,token.applicationSite
-        return result
-    end
-    if not Symbol.is(token.name) and member==token.member then return token end
-    local copy={}
-    for k,v in pairs(token) do copy[k]=v end
-    if Symbol.is(token.name) then copy.name=Symbol.target(owners,token).name end
-    copy.member=member
-    return copy
-end
-
-function A.lower(steps,owners,compact)
-    local out={}
-    local function emit(token) out[#out+1]=instruction(token,owners) end
-    A.instructions(steps,compact,emit)
-    return out
 end
 
 arguments.exports("a.",A)

@@ -6,6 +6,7 @@ local Symbol=require("lua.symbol")
 local observation=require("lua.symbol.observation")
 local generatedOwner=require("lua.symbol.program")
 local obligations=require("lua.standard.symbols.obligations")
+local verified=require("lua.standard.symbols.fields").verified
 local applications=require("lua.standard.symbols.applications")
 
 local function owner(graph,def)
@@ -51,6 +52,8 @@ local function index(graph,def,exports,programs,order,pending)
     local function inspect(token,compact)
         if pending and token.applicationFields then
             required=obligations.consume(pending,token,required,compact)
+        elseif token.sourceUse or (token.undertaking and token.applicationSite) then
+            assert(verified(token),"unverified application link in "..def.name)
         end
         if compact then return end
         local target=Symbol.target(exports,token)

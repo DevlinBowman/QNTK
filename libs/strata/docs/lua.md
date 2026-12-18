@@ -173,7 +173,8 @@ Use `s:occurrence(event)` for a particular event, including one returned by `s:e
 | `s:position(event)` | Converts an event to its row position. Zero denotes the opening boundary in both directions. |
 | `s:recent(names, limit, through)` | Return the last `limit` matching handles in chronological order and the total count through the inclusive event handle (default current). Repeated names count once. Use 0 for count only. The Lua window accepts up to 65,536 entries even when the total is larger. |
 | `s:events(name, since, through, by, value)` | Optionally narrow by a scalar argument and its value. Matching facts or completions after `since` through `through`, both event handles. Defaults to the whole journal. |
-| `s:context(event)` | Enclosing action, chain, their finish events, publication, ordinal and group count. |
+| `s:packet_of(event)` | Opening of the nearest retained [authored packet](symbols.md#packet-identity), or zero. |
+| `s:context(event)` | Packet opening (`packet`), enclosing resolution (`work`), action, chain, their finish events, publication, ordinal and group count. Each absent handle is zero. |
 | `s:group_member(group, ordinal)` | Event handle of a fact in a publication, by one-based ordinal. |
 
 For the distinction between opening rows, completions and publications, see [grouped facts](rulebook.md#actions-chains-and-grouped-facts).

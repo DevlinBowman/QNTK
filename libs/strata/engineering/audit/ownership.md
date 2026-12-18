@@ -6,6 +6,34 @@
 
 **The public API can already answer useful questions about composed actions. The new grouping index removed a scaling failure on the original workload.** The highest remaining risks are what a viewer may learn, whether a question is evaluated at the right moment and how much work a large result requires. Adding a card handler for any of these would put the fix in the wrong place.
 
+## Packet identity
+
+**18 December 2026** · [Public contract](../../docs/symbols.md#packet-identity) · [Native ownership](../../src/runtime/context.cpp) · [Checked statement groups](../../lua/authoring/packets.lua)
+
+Two equal Carry applications previously yielded distinct call sites only when delegated. Inline writes exposed the command alone. Repeating a two-call use twice gave four call openings with the same site. There was no handle for either pair.
+
+The compiler uses the existing application lookup for both diagnostics and statement attribution. A linked opening remains the identity of a single direct use. Checked groups without a shared opening use one parent row in the existing journal. The frame already retains its current parent across suspension. Result indexing and rollback both skip packet markers when identifying the actual caller. The native lookup supplies both rule and trusted host answers.
+
+[Application tests](../../tests/features/authoring/actions/contract_packets.lua) distinguish skipped, inline and delegated sites, repeated pairs in a loop and adjacent repeats, refusal, veto, suspension, interrupt, restore and replay. [Membership tests](../../tests/features/history/causes/contract_packet_membership.lua) keep an inner contribution separate from its caller, expose the correct enclosing application, preserve lexical locals and direct results, and exclude reactive work. No game-specific handler or independent packet registry was introduced.
+
+The program fingerprint includes the new instructions. A previously saved book whose compiled body changes needs migration or refusal. The checkpoint layout stays the same. Journal positions and event serials can change across different builds.
+
+The deferred probe originally recovered both work handles and zero packet openings. [A paid declaration](../../tests/features/timing/execution/contract_deferred_packets.lua) now keeps its request through targeting, deferred execution, nested chains and suspension. Its copy settles independently in either order. The tests cover cancellation, refusal, replay, restore and restricted evidence for two viewers. [A nested fee](../../tests/features/payment/consent/declaration_methods.lua) retains its own receipt outside the request packet.
+
+[Checked queue sites](../../tests/features/queue/control/contract_queue_packets.lua) cover skips, repeats, handoff and two work items issued together. [Nested settlement](../../tests/features/history/causes/work_scope.lua) separates the work being scheduled from the work currently running. A single native traversal answers scope, resolution and packet queries with different stopping conditions. Only packet membership follows the removal back to its queue opening. The declaration's existing push is still the exact work-to-commitment link. No lookup by packet can substitute for that link.
+
+[Repeated declarations](../../tests/features/timing/execution/contract_repeated_declarations.lua) exposed two competing answers. A definition-wide flag collapsed repeated requests into one invocation. Raw host searches ignored amendments to the work query. An executed group now supplies the request before charging, and inspection follows the declared queries. Direct callers and action outcomes keep their own boundaries.
+
+The [author walk](../../lua/authoring/instructions.lua) supplies each executable sequence to grouping. A second list of supported blocks had lost inline writes under `collect_events`. [Compiler checks](../../tests/features/authoring/actions/contract_packets.lua) compare the same step inline and delegated and reject handwritten delimiters and copied call links. The native API accepts trusted compiled instructions. Typed application proofs belong to the Lua publication boundary.
+
+[Discard](../../tests/features/payment/costs/contract_discard_roles.lua) previously identified the cost only on its payment line. The debit operation and line now share the checked cost opening. Its later use as an effect retains a different result and role. This uses the same operation, action outcome and receipt mechanisms. Standalone fragments without a published catalog have no attributed site.
+
+**Open** · Arbitrary splits across programs without an explicit relationship, viewer-authorized packet traversal and verification in the full Quali composition remain open.
+
+## What does an action declare and what did an application use?
+
+[Declared roles](../../tests/features/authoring/actions/contract_declared_roles.lua) distinguish setup limits, executable costs, guards, contributions and results. The family owns the normalized checks. The enclosing declaration retains the configured limit. Each use retains its bound operands and read locations through restore and replay. Missing outputs, undeclared fields and a non-guard requirement fail at construction or expansion. Actual public facts still belong to the completed invocation. Strata cannot infer the business meaning of an opaque Lua function.
+
 ## Do partial choices and completed proposals agree?
 
 [Target discovery](../../tests/features/player/decisions/contract_proposal_tree.lua) compares the same ordered inputs through lazy expansion and complete enumeration. Both preserve dependent choices and discard a dead end. A deferred declaration still uses its admission query. A complete proposal goes to the viewer for command probing.

@@ -62,14 +62,15 @@ class Invocations {
 
     void failure(const World &w,const Entry &row) {
         if (row.kind=="veto") w.validate(Type::identity,row.subject);
-        const auto &parent=w.entry(row.parent);
+        const auto owner=w.caller(row.parent);
+        const auto &parent=w.entry(owner);
         if (parent.kind=="rule") {
             const auto &trigger=w.entry(parent.parent);
             // An expired fact still has its original identity and name.
             check(trigger.name==row.name && (trigger.kind=="identity" || trigger.args==row.args),
                   "invalid failed rule");
         } else {
-            check(!calls.empty() && calls.back().opening==row.parent && parent.name==row.name &&
+            check(!calls.empty() && calls.back().opening==owner && parent.name==row.name &&
                   calls.back().effective(w)==row.args,"invalid failed invocation");
         }
         // Only an active ability or the root input can unwind. A completed

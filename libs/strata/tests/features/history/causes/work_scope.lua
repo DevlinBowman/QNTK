@@ -25,7 +25,9 @@ local function check(index,expected)
     local row=s:entry(s:position(fact))
     assert(row.args[1]==expected and s:work_of(fact)==expected)
     assert(s:query(1,"Work",{fact})==expected)
-    return s:context(fact).chain
+    local context=s:context(fact)
+    assert(context.work==expected and context.packet==expected)
+    return context.chain
 end
 local original=assert(s:submit(1,"Push",{}))
 local copy=assert(s:submit(1,"Copy",{original}))
@@ -34,6 +36,7 @@ assert(s:submit(1,"Next",{copy}))
 local chain=check(1,copy)
 local nested=s:work_of(s:events("Observed")[2])
 assert(nested~=0 and nested~=copy and nested~=original and check(2,nested)~=chain)
+assert(s:packet_of(nested)==nested and s:packet_of(original)==original)
 assert(s:work_of(nested)==copy and s:work_state(nested).status=="suspended")
 assert(s:submit(1,"Other",{}))
 check(3,0)

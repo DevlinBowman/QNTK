@@ -29,6 +29,10 @@ struct Frame {
     Args stack, locals;
     std::vector<Loop> loops;
     bool discard = false;
+    // Caller-local use indices require an actual recorded opening.
+    Number site(const Instruction &i) const {
+        return phase==1 && !definition->transient ? i.value : 0;
+    }
 };
 struct Request {
     Position id = 0;
@@ -93,6 +97,11 @@ struct HistoryStore {
     } lifetimes;
     std::map<Name, HistoryBuckets> writes;
 };
+struct Lineage {
+    st_context context;
+    Position packet, work;
+};
+
 struct World : State, HistoryStore {
 private:
     World(const World &,Position prefix);
@@ -104,7 +113,11 @@ public:
     std::map<Position, Number> reservations;
     Number event(Position) const;
     Position position(Number) const;
-    st_context context(Position) const;
+    enum { scopes=1, ownership=2, resolution=4 };
+    Lineage lineage(Position, unsigned wanted=scopes|ownership|resolution) const;
+    st_context context(Position pos) const { return lineage(pos,scopes).context; }
+    Position packet_of(Position pos) const { return lineage(pos,ownership).packet; }
+    Position resolving_work(Position pos) const { return lineage(pos,resolution).work; }
     Number group_member(Position, uint32_t) const;
 
     explicit World(std::shared_ptr<const Game> catalog);
@@ -127,7 +140,7 @@ public:
     bool protected_choice() const;
     void index_work(const Entry &, Position);
     void unindex_work(const Entry &) noexcept;
-    Position resolving_work(Position) const;
+    Position caller(Position) const;
     Position work_origin(Number) const;
     Number work_position(Number) const;
     st_work_progress work_state(Number) const;

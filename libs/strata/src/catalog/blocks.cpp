@@ -90,6 +90,8 @@ void Compiler::close() {
     auto b = std::move(blocks.back());
     blocks.pop_back();
     auto op = code.at(b.jump).op;
+    // Attribution does not introduce a lexical scope or consume operands.
+    if (op == Op::packet) return push(Type::none,Op::packet_end);
     if (op == Op::index_events) return close_index(std::move(b));
     if (op == Op::mandatory || op == Op::atomic) --mandatory_depth;
     if (op == Op::atomic) --atomic_depth;

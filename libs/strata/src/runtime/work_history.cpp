@@ -6,8 +6,9 @@
 
 namespace strata {
 using Slot = Position World::Progress::*;
-static Slot slot(const Name &kind) {
-    if (kind == "resolve" || kind == "withdraw" || kind == "cancel") return &World::Progress::transition;
+static Slot slot(const Entry &row) {
+    const auto &kind=row.kind;
+    if (row.removes_work()) return &World::Progress::transition;
     if (kind == "disposition") return &World::Progress::decision;
     if (kind == "settled") return &World::Progress::completion;
     return nullptr;
@@ -15,7 +16,7 @@ static Slot slot(const Name &kind) {
 
 void World::index_work(const Entry &row, Position pos) {
     if (row.kind == "handoff") handoffs[row.reference].push_back(pos);
-    const auto field = slot(row.kind);
+    const auto field = slot(row);
     if (game->observe_removals && field == &Progress::transition) queue_removals.push_back(pos);
     if (game->observe_queue && (field == &Progress::transition || row.opens_work() ||
         row.kind == "handoff" || row.kind == "link" ||
@@ -31,7 +32,7 @@ void World::unindex_work(const Entry &row) noexcept {
     if (row.kind == "handoff") pop_position(handoffs,row.reference,journal.size());
     if (!queue_removals.empty() && queue_removals.back() == journal.size()) queue_removals.pop_back();
     if (!queue_edits.empty() && queue_edits.back() == journal.size()) queue_edits.pop_back();
-    if (auto field = slot(row.kind)) {
+    if (auto field = slot(row)) {
         auto found = progress.find(row.reference);
         if (found == progress.end() || found->second.*field != journal.size()) return;
         if (field == &Progress::transition) progress.erase(found);

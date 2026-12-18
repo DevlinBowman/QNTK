@@ -75,8 +75,8 @@ void World::index(Position pos) {
         occurrences[e.name].push_back(pos);
         // Finish -> invocation -> direct caller. Intervening rules have their own parents.
         if (auto it = results.find(e.name); it != results.end()) {
-            auto caller = entry(e.parent).parent;
-            if (caller && entry(caller).kind == "begin") it->second[caller].push_back(pos);
+            auto owner = caller(entry(e.parent).parent);
+            if (owner && entry(owner).kind == "begin") it->second[owner].push_back(pos);
         }
         auto found = keyed.find(e.name);
         if (found != keyed.end())
@@ -103,7 +103,7 @@ void World::truncate(size_t size) noexcept {
         if (e.kind == "finish" || e.kind == "fact") {
             pop_position(occurrences,e.name,journal.size());
             if (auto it = results.find(e.name); it != results.end())
-                pop_position(it->second,entry(e.parent).parent,journal.size());
+                pop_position(it->second,caller(entry(e.parent).parent),journal.size());
             auto found = keyed.find(e.name);
             if (found != keyed.end())
                 for (auto &[slot,buckets] : found->second) pop_position(buckets,e.args[slot],journal.size());

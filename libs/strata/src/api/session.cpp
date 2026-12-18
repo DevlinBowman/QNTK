@@ -45,6 +45,23 @@ int st_event_position(const st_session *s, st_event event, Position *pos) {
     return status([&] { required(pos) = required(s).value.position(event); });
 }
 
+int st_event_lineage(const st_session *s, st_event event, st_context *context, st_event *packet, st_event *work) {
+    return status([&] {
+        const auto &world = required(s).value;
+        const auto row = world.lineage(world.position(event));
+        required(context) = row.context;
+        required(packet) = world.event(row.packet);
+        required(work) = world.event(row.work);
+    });
+}
+
+int st_event_packet(const st_session *s, st_event event, st_event *out) {
+    return status([&] {
+        const auto &world = required(s).value;
+        required(out) = world.event(world.packet_of(world.position(event)));
+    });
+}
+
 int st_event_work(const st_session *s, st_event event, st_event *out) {
     return status([&] {
         const auto &world = required(s).value;

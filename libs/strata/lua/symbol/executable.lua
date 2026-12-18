@@ -56,7 +56,8 @@ local function stream(index,item,compact,inspect)
         if token.reduction then alternate=true end
         if token.sourceUse or token.applicationInput then linked=true end
         parts[#parts+1]=operand(index,token.op)..operand(index,token.name)
-            ..operand(index,token.member)..operand(index,token.value)..origin(index,token)
+            ..operand(index,token.member)..operand(index,token.value)
+            ..operand(index,token.undertaking)..origin(index,token)
     end)
     return table.concat(parts),alternate,linked
 end

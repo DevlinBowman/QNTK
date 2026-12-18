@@ -29,7 +29,7 @@ struct Scan {
                 if (game.result_sources.count(route.second)) plan.readers[target].insert("direct results");
             }
             break;
-        case Op::invoke: case Op::queue: case Op::attempt: case Op::emit:
+        case Op::invoke: case Op::queue: case Op::enqueue: case Op::attempt: case Op::emit:
             follow(i.name);
             if (game.result_sources.count(i.name)) plan.readers[target].insert("direct results");
             break;

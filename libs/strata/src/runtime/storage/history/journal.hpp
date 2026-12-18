@@ -17,6 +17,7 @@ template<class Text> struct Evidence {
     Args args = {};
     Position reference = 0;
     Number serial = 0;
+    bool removes_work() const { return kind=="resolve" || kind=="cancel" || kind=="withdraw"; }
     bool opens_work() const { return kind == "enqueue" || kind == "copy"; }
 };
 using Draft = Evidence<Name>;

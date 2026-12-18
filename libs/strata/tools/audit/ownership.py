@@ -65,7 +65,7 @@ AUTHORS = assign({
     "Collections": "align any append collect_events contains count each empty erase filter flat_refs group_heads group_key group_members index_events list map_refs merge_ids nth scan select_by take union unique unique_by",
     "Random": "sample shuffle", "Transactions": "atomic batch attempt mandatory deny",
     "Corrections": "retract", "History": "again cursor earlier latest opening at existed history history_by history_through seen last last_at events events_by event_count count_by empty_events is_event event_arg event_result",
-    "Lineage": "anchor ancestor caused_by action_of chain_of publisher results outcomes work_of",
+    "Lineage": "anchor undertake packet_anchor ancestor caused_by action_of chain_of packet_of publisher results outcomes work_of",
     "Publication": "emit group_member group_of group_size publish publication together",
     "Players": "actor controller", "Choices": "choose chooser forced may offer offer_event prompt protected_choice report_choice request_event request_work waiting require_pool",
     "Targets": "selection_options distinct_options can_reserve",
@@ -86,7 +86,7 @@ HOST = assign({
     "Choices": "answer decline options pending pending_actor pending_kind pending_requirement pending_work try_answer try_decline",
     "Queue": "rank work work_issue work_state resolving resolving_work", "Copies": "work_control",
     "History": "history storage field_retention retention retention_count retention_at shared_rows argument entry event event_at event_position events events_by inputs inputsAt occurrence latest ancestry explain outcomes position read recent size",
-    "Collections": "items list_item", "Lineage": "context event_context event_work work_of",
+    "Collections": "items list_item", "Lineage": "context event_context event_lineage event_packet packet_of event_work work_of",
     "Publication": "group_member",
 })
 

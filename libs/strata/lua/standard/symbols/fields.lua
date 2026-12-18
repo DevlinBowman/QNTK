@@ -4,7 +4,13 @@ local S=require("lua.symbol")
 local applications=require("lua.standard.symbols.applications")
 local expansions=require("lua.standard.symbols.expansions")
 local authored,original=expansions("declaration instruction",nil,true)
-local linked,verified=expansions("linked declaration instruction",nil,true)
+-- Checked outputs retain their entire instruction. A directly linked call
+-- may still have its operands composed before the program is published.
+local function evidence(token)
+    if token.applicationFields or token.undertaking then return token end
+    return {op=token.op,name=token.name,sourceUse=token.sourceUse}
+end
+local linked,verified=expansions("linked declaration instruction",evidence,true)
 local arguments=require("lua.authoring.arguments")
 local diagnostic=require("lua.authoring.diagnostic")
 local source=require("lua.symbol.application")
@@ -105,7 +111,17 @@ function M.lower(scope,site,source,token)
         refs[#refs+1]={owner=scope.owner,index=token.applicationInput}
         token.applicationFields=refs
     end
-    if token.applicationFields then linked(token) end
+    if token.applicationFields or token.sourceUse then linked(token) end
+end
+
+-- Generated receipts acquire the same instruction proof as scoped calls.
+function M.generated(token,app,role)
+    if token.undertaking then
+        token.applicationSite={owner=app.owner.id,site=app.site}
+    else
+        token.sourceUse={owner=app.owner.id,site=app.site,role=role}
+    end
+    return linked(token)
 end
 
 function M.check(scope,site)

@@ -27,7 +27,7 @@ end
 -- and still be waiting or vetoed. Only a finish supplies a return value.
 local function ancestry(session,item)
     local context=session:context(item.event)
-    local trace={event=item.event,occurrence=item,context=context,work=session:work_of(item.event),calls={}}
+    local trace={event=item.event,occurrence=item,context=context,work=context.work,packet=context.packet,calls={}}
     local current=item
     while current do
         if current.kind=="begin" or current.kind=="fact" then
@@ -113,14 +113,20 @@ local function explain(session,event,expected)
     return trace
 end
 
--- A retained direct call points into its caller's frozen use list. A retired
--- parent, indirect dispatch or unmarked call supplies no application evidence.
+-- Resolve both grouped outputs and linked calls against the same frozen
+-- application. A packet is transparent to the caller-local operand index.
 local function application(session,row,symbol)
+    if row.kind=="packet" then
+        local owner=session.signatures.symbols[row.name]
+        if owner then return applicationSource.at(session:record("Symbol",owner),row.member) end
+        return
+    end
     if not symbol or row.parent==0 then return end
     if row.kind=="finish" then row=session:entry(row.parent) end
-    if (row.kind~="begin" and row.kind~="fact") or row.before==0 or row.parent==0 then return end
+    if (row.kind~="begin" and row.kind~="fact" and row.kind~="enqueue") or row.before==0 or row.parent==0 then return end
     local parent=session:entry(row.parent)
     if parent.kind=="publication" and parent.parent~=0 then parent=session:entry(parent.parent) end
+    while parent.kind=="packet" do parent=session:entry(parent.parent) end
     if parent.kind~="begin" then return end
     local owner=session.signatures.symbols[parent.name]
     if not owner then return end
@@ -134,7 +140,7 @@ local function occurrence(self,event,expected)
     if row.parent~=0 then item.parent=self:event(row.parent) end
     if row.reference~=0 then item.reference=self:event(row.reference) end
     if self.signatures:hasInputs(row) then item.inputs,item.symbol,item.result=self:inputs(row,"occurrence") end
-    if row.kind=="begin" or row.kind=="finish" or row.kind=="fact" then item.application=application(self,row,item.symbol) end
+    item.application=application(self,row,item.symbol)
     if row.kind=="begin" and row.member~="" then item.scope=row.member end
     if row.kind=="write" or row.kind=="create" or row.kind=="remove" then item.subject=row.subject end
     if row.kind=="amend" or row.kind=="retarget" then item.parameter=row.member end

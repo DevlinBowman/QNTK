@@ -28,39 +28,81 @@ static Number completion(const World &w, Position pos) {
     return found == w.completions.end() ? 0 : w.event(found->second);
 }
 
-st_context World::context(Position pos) const {
-    st_context out{};
-    if (!pos) return out;
-    membership(*this,pos,out);
-    while (pos) {
-        const auto &row = entry(pos);
-        if (row.kind == "begin") {
-            if (row.member == "interrupt") break;
-            if (row.member == "chain") {
-                out.chain = event(pos);
-                out.chain_finish = completion(*this,pos);
-                break;
-            }
-            if (row.member == "action" && !out.action) {
-                out.action = event(pos);
-                out.action_finish = completion(*this,pos);
-            }
-        }
-        pos = row.parent;
-    }
-    return out;
+// Packet openings preserve the enclosing call. They never become call results.
+Position World::caller(Position pos) const {
+    while (pos && entry(pos).kind=="packet") pos=entry(pos).parent;
+    return pos;
 }
 
-// Nested chains keep their enclosing work. A nested resolution supplies its
-// own occurrence, and an interrupt cannot inherit the suspended operation.
-Position World::resolving_work(Position pos) const {
-    while (pos) {
-        const auto &row = entry(pos);
-        if (row.kind == "resolve") return row.reference;
-        if (row.kind == "begin" && row.member == "interrupt") break;
-        pos = row.parent;
+// Reuse the linked opening unless the contribution already belongs to a group.
+// A copy starts a new undertaking even when it carries the source's arguments.
+static Position opening(const World &w, Position pos, const Entry &row) {
+    if (row.kind=="packet" || row.kind=="copy") return pos;
+    if (row.kind!="begin" && row.kind!="fact" && row.kind!="enqueue") return 0;
+    if (row.before && row.parent) {
+        auto parent=row.parent;
+        if (w.entry(parent).kind=="publication") parent=w.entry(parent).parent;
+        if (parent) {
+            const auto &group=w.entry(parent);
+            if (group.kind=="packet" && !group.member.empty()) return parent;
+        }
+        return pos;
     }
     return 0;
+}
+
+// A scheduled item can borrow a checked application or a declaration
+// opening at admission. A nested enqueue never borrows a previous resolution.
+struct Packet {
+    Position id=0;
+    bool local=true;
+
+    bool visit(const World &w, Position pos, const Entry &row) {
+        if (row.kind=="rule") return true;
+        if (row.removes_work()) {
+            if (!id) id=w.packet_of(row.reference);
+            return true;
+        }
+        if (!local) return false;
+        if (auto owner=opening(w,pos,row)) {
+            id=owner;
+            return true;
+        }
+        if (row.kind=="enqueue") id=pos;
+        if (row.kind=="begin" && row.member=="chain") local=false;
+        return false;
+    }
+};
+
+// Action and chain stop together. Work follows resolution through nested
+// chains. Only packet ownership can continue along the queue origin edge.
+Lineage World::lineage(Position pos, unsigned wanted) const {
+    Lineage out{};
+    Packet packet;
+    auto &c=out.context;
+    if (pos && (wanted & scopes)) membership(*this,pos,c);
+    while (pos && wanted) {
+        const auto &row=entry(pos);
+        if (row.kind=="begin" && row.member=="interrupt") break;
+        if ((wanted & scopes) && row.kind=="begin") {
+            if (row.member=="chain") {
+                c.chain=event(pos);
+                c.chain_finish=completion(*this,pos);
+                wanted &= ~scopes;
+            } else if (row.member=="action" && !c.action) {
+                c.action=event(pos);
+                c.action_finish=completion(*this,pos);
+            }
+        }
+        if ((wanted & resolution) && row.kind=="resolve") {
+            out.work=row.reference;
+            wanted &= ~resolution;
+        }
+        if ((wanted & ownership) && packet.visit(*this,pos,row)) wanted &= ~ownership;
+        pos=row.parent;
+    }
+    out.packet=packet.id;
+    return out;
 }
 
 Number Runtime::inspect_context(Frame &f, const Instruction &i) {
@@ -70,7 +112,10 @@ Number Runtime::inspect_context(Frame &f, const Instruction &i) {
     const auto &row = world.entry(pos);
     Number result;
     Name key;
-    if (i.op == Op::work_of) {
+    if (i.op == Op::packet_of) {
+        key = "packet_of";
+        result = world.event(world.packet_of(pos));
+    } else if (i.op == Op::work_of) {
         key = "work_of";
         result = world.event(world.resolving_work(pos));
     } else if (i.op == Op::group_member) {

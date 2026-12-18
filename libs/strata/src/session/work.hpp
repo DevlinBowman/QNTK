@@ -43,7 +43,7 @@ class PendingWork {
 public:
     void accept(const World &w,const Entry &row,Position pos) {
         if (row.opens_work()) return open(w,row,pos);
-        const bool removal=row.kind=="resolve" || row.kind=="cancel" || row.kind=="withdraw";
+        const bool removal=row.removes_work();
         if (!removal && row.kind!="handoff" && row.kind!="link" &&
             row.kind!="rewrite" && row.kind!="retarget") return;
         auto found=active.find(row.reference);

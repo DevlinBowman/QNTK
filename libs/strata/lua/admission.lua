@@ -55,12 +55,8 @@ end
 local application=require("lua.symbol.application")
 
 -- A fragment installed on its own may have no surrounding symbol catalog.
-local function operation(token)
-    return token.op=="call" or token.op=="emit" or token.op=="publish"
-end
-
 local function instructionValue(ctx,item,phase,token)
-    if not operation(token) then return token.value or 0 end
+    if not application.direct(token) then return token.value or 0 end
     local use=token.sourceUse
     local programs=ctx.records and ctx.records.SymbolProgram
     if not use or not programs then return 0 end
@@ -77,7 +73,7 @@ end
 local function program(ctx,item,phase,target)
     if phase~="body" then observation.check(ctx.owners,ctx.records,item) end
     local body=Author.body(item,ctx.compact)
-    local tokens=Author.lower(body,ctx.owners,ctx.compact)
+    local tokens=Author.lower(body,ctx.owners,ctx.compact,ctx.records,item)
     local code = ffi.new("st_code[?]", #tokens)
     for i, token in ipairs(tokens) do
         local row = code[i - 1]
@@ -102,7 +98,7 @@ local function attach(ctx,item,phase,target)
     local failure=success and diagnostics.latest(ctx.lib) or status
     local index=success and type(failure)=="table" and failure.instruction
     local token=index and tokens[index]
-    local ordinal=token and operation(token) and tonumber(code[index-1].value)
+    local ordinal=token and application.direct(token) and tonumber(code[index-1].value)
     local report=errors.from(failure,item,tokens,ctx.records,ordinal)
     if not reports or report.category~="catalog" then error(report,0) end
     reports[#reports+1]=report

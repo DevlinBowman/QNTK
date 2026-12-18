@@ -79,6 +79,12 @@ function Session:position(event)
     return tonumber(out[0])
 end
 
+function Session:packet_of(event)
+    local out=ffi.new("st_event[1]")
+    ok(self.lib,self.lib.st_event_packet(self.handle,number(event),out))
+    return out[0]
+end
+
 function Session:work_of(event)
     local out=ffi.new("st_event[1]")
     ok(self.lib,self.lib.st_event_work(self.handle,number(event),out))
@@ -87,8 +93,10 @@ end
 
 function Session:context(event)
     local c=ffi.new("st_context")
-    ok(self.lib,self.lib.st_event_context(self.handle,number(event),c))
-    return {action=c.action,chain=c.chain,action_finish=c.action_finish,chain_finish=c.chain_finish,
+    local links=ffi.new("st_event[2]")
+    ok(self.lib,self.lib.st_event_lineage(self.handle,number(event),c,links,links+1))
+    return {packet=links[0],work=links[1],action=c.action,chain=c.chain,
+        action_finish=c.action_finish,chain_finish=c.chain_finish,
         publication=c.publication,ordinal=c.ordinal,count=c.count}
 end
 

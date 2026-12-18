@@ -107,13 +107,14 @@ Number Runtime::evaluate(Frame &f, const Instruction &i) {
     case Op::arg: return f.args.at(i.slot);
     case Op::original: return f.original.at(i.slot);
     case Op::opening: return 0;
+    case Op::packet_anchor: return world.event(world.packet_of(f.parent));
     case Op::anchor: return world.event(f.anchor);
     case Op::cursor: return world.cursor(f.parent,actor);
     case Op::measure:
         return world.measure(i.slot,world.game->history.measures.at(i.slot).key.empty()?0:take(stack));
     case Op::outcomes: return world.list(world.outcomes(i.name,world.position(take(stack)),i.slot));
     case Op::action_of: case Op::chain_of: case Op::group_of: case Op::group_size:
-    case Op::work_of: case Op::group_member: return inspect_context(f,i);
+    case Op::packet_of: case Op::work_of: case Op::group_member: return inspect_context(f,i);
     case Op::caused_by: case Op::publisher: return lineage(f,i);
     case Op::copied_from: case Op::work_is: case Op::queued_since: case Op::queue_revision: case Op::queue_removal:
     case Op::work_controller: case Op::work_handoff: case Op::work_position:

@@ -10,7 +10,7 @@ void check_ability_instruction(const Game &game, const Name &op, const Name &nam
     }
     static const std::set<Name> values{
         "int","bool","arg","original","controller","let","assign","local","return","drop",
-        "if","end","require","available","eq","lt","between","not","and","or","add","sub","mul","div","min","max","abs",
+        "if","end","packet","require","available","eq","lt","between","not","and","or","add","sub","mul","div","min","max","abs",
         "each","times","and_then","any","filter","map_refs","flat_refs","collect_events","empty","append","erase","contains","count","nth","take","unique",
         "index_events","group_heads","group_key","group_members",
         "opening","earlier","latest","no_ref","some_ref","ref_items"

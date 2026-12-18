@@ -120,6 +120,10 @@ void Runtime::step(Frame &f, const Instruction &i, size_t boundary) {
     case Op::and_then: case Op::branch: case Op::store:
     case Op::drop: case Op::finish: local_step(f,i); break;
     case Op::amend: amend(f, i, take(s)); break;
+    case Op::packet:
+        f.parent = world.append({world.revision,f.parent,actor,"packet",f.name,i.name,0,Number(f.pc)});
+        break;
+    case Op::packet_end: f.parent = world.entry(f.parent).parent; break;
     case Op::write: write_field(*this,f,i); break;
     case Op::mandatory: case Op::atomic: case Op::exclusive: case Op::publication: break;
     case Op::release: release(f); break;
@@ -139,7 +143,7 @@ void Runtime::step(Frame &f, const Instruction &i, size_t boundary) {
     case Op::link: case Op::linked: case Op::withdraw: associations(f, i); break;
     case Op::dispatch: case Op::enqueue_by: dispatch(f,i); break;
     case Op::copy_cancelled: case Op::copy_pending: case Op::copy_resolved: copy_from(f,i); break;
-    case Op::queue: enqueue(f,i); break;
+    case Op::enqueue: case Op::queue: enqueue(f,i); break;
     case Op::has_work: case Op::work_at: case Op::resolve: case Op::cancel: case Op::copy: case Op::retarget:
     case Op::queued: case Op::owner: case Op::handoff: work(f, i); break;
     default: s.push_back(evaluate(f, i));

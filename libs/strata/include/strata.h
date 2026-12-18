@@ -239,6 +239,10 @@ typedef struct {
     st_event chain, action, chain_finish, action_finish, publication;
     uint32_t ordinal, count;
 } st_context;
+// Read the three independent boundaries in one execution-parent traversal.
+int st_event_lineage(const st_session *, st_event, st_context *, st_event *packet, st_event *work);
+// Nearest packet opening, or zero outside retained work.
+int st_event_packet(const st_session *, st_event event, st_event *out);
 // Nearest enclosing resolution's queue identity, or zero outside resolution.
 int st_event_work(const st_session *, st_event event, st_event *out);
 // Trusted host lookup. The active request's enclosing resolution, or zero.

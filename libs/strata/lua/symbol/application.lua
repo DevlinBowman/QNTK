@@ -38,4 +38,23 @@ function M.index(node,use,target)
     end
 end
 
+function M.direct(token)
+    return token.op=="call" or token.op=="emit" or token.op=="publish"
+        or token.op=="queue" or token.op=="enqueue"
+end
+
+-- Use the caller-local ordinal already validated and submitted to Strata.
+function M.origin(records,token,ordinal)
+    if not records or not records.Symbol then return end
+    local ref=token.applicationSite
+    if ref and not token.sourceUse then
+        local node=records.Symbol[ref.owner]
+        if node then return M.at(node,ref.site) end
+    end
+    if not ordinal or ordinal==0 or not token.sourceUse then return end
+    local node=records.Symbol[token.sourceUse.owner]
+    local target=records.SymbolProgram[token.name]
+    if node and target then return M.edge(node,ordinal,target.id) end
+end
+
 return M

@@ -33,7 +33,7 @@ bool confined(const World &world,Position first,const Retraction &undo,Number ac
         } else if (row.kind=="retracted" || row.kind=="retract") {
             if (!scope.commands.count(row.reference ? world.entry(row.reference).name : row.name)) return false;
         } else if (row.kind!="begin" && row.kind!="admitted" && row.kind!="finish" && row.kind!="rule" &&
-                   row.kind!="batch" && row.kind!="publication" && row.kind!="recall" && row.kind!="identity") {
+                   row.kind!="packet" && row.kind!="batch" && row.kind!="publication" && row.kind!="recall" && row.kind!="identity") {
             return false;
         }
     }

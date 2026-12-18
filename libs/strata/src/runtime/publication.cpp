@@ -9,8 +9,7 @@ void Runtime::invoke(Frame &f, const Instruction &i) {
     auto first = stack.end() - i.slot;
     Args args(first, stack.end());
     stack.erase(first, stack.end());
-    // A transient caller has no journal opening to own a local use index.
-    const Number site = f.phase == 1 && !f.definition->transient ? i.value : 0;
+    const Number site = f.site(i);
     if (i.op == Op::collect_fact) {
         world.validate_arguments(world.game->definition(i.name).signature,args);
         staged.push_back({world.revision,0,actor,"fact",i.name,{},0,site,0,std::move(args)});

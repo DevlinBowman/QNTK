@@ -73,6 +73,8 @@ struct Compiler {
         const auto &b = ops.at(op);
         if (b.op == Op::cancel)
             check(name.empty() || name == "expired" || name == "terminated","invalid cancellation policy");
+        if (b.op == Op::packet_anchor)
+            check(phase == "body" && self.kind != "interrupt", "packet anchor requires an operation body");
         if (b.op == Op::disposition)
             check(phase == "body" && self.kind == "procedure" &&
                   (name == "failed" || name == "invalidated"),"invalid resolution disposition");
@@ -196,6 +198,11 @@ struct Compiler {
             return block(op, name, member);
         if (op == "group_heads" || op == "group_key" || op == "group_members")
             return project_group(op,name,member,token.value);
+        if (op == "packet") {
+            check(phase=="body" && !pure(),"invalid packet boundary");
+            blocks.push_back({code.size(),{},{}});
+            return push(Type::none,Op::packet,name);
+        }
         if (op == "provided") return provided(name);
         if (op == "end") return close();
         if (op == "count" && !stack.empty() && stack.back() == Type::event_list) {

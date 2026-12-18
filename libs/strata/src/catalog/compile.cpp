@@ -102,7 +102,9 @@ void Compiler::effect(const Name &op, const Name &name, Number site) {
         check(s.kind == "procedure" || s.kind == "ability", "expected queueable definition");
         expect(Type::reference);
         const bool capture = op == "enqueue";
-        return push(capture ? Type::event : Type::none, Op::queue, name, s.params.size(), capture);
+        check(site >= 0, "invalid queue site");
+        return push(capture ? Type::event : Type::none, capture ? Op::enqueue : Op::queue,
+                    name, s.params.size(), site);
     }
     // A direct call can identify a use in its caller's frozen declaration.
     // The site is evidence only and never participates in dispatch.

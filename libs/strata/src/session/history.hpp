@@ -25,6 +25,14 @@ static void validate_input(const World &w,const Entry &row) {
 
 // A denial retains the attempt after rollback. Grouped publications keep their header.
 static void validate_parent(const World &w, const Entry &row, Position pos) {
+    if (row.kind == "packet") {
+        const auto &owner=w.entry(w.caller(row.parent));
+        check(owner.kind=="begin" && owner.name==row.name,"invalid packet owner");
+        const auto &body=w.game->definition(owner.name).body;
+        check(row.before>0 && size_t(row.before)<=body.size(),"invalid packet instruction");
+        const auto &opening=body[row.before-1];
+        check(opening.op==Op::packet && opening.name==row.member,"invalid packet application");
+    }
     if (row.kind == "denied") {
         const auto &attempt = w.entry(row.parent);
         check(attempt.kind == "attempt" && attempt.name == row.name && attempt.args == row.args,

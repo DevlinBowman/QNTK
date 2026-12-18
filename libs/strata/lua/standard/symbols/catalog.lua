@@ -3,7 +3,7 @@
 local sequence=require("lua.sequence")
 local ordered=require("lua.standard.symbols.order")
 
-local direct={call=true,publish=true,emit=true}
+local application=require("lua.symbol.application")
 local dependencies=require("lua.standard.symbols.dependencies")
 local transaction=require("lua.standard.symbols.transaction")
 local Catalog={provide=dependencies.provide,resolve=dependencies.resolve}
@@ -89,7 +89,10 @@ function Catalog:lower(owner,value,site,scope,visiting)
     visiting[value]=true
     for _,key in ipairs(ordered(value)) do
         local path=site=="" and tostring(key) or site.."."..key
-        if key=="applicationFields" and scope and value.op then
+        if key=="sourceUse" and scope and value.op then
+            assert(fields.verified(value),"unverified application link at "..site)
+            result.sourceUse=self.api.snapshot(value.sourceUse)
+        elseif key=="applicationFields" and scope and value.op then
             -- Reuse the original references. Relinking them would create
             -- new edges for declarations already recorded on the owner.
             result[key]=self.api.snapshot(value[key])
@@ -107,7 +110,7 @@ function Catalog:lower(owner,value,site,scope,visiting)
             accounted(self,owner,value.op..".replacement",value.member)
             self:use(owner,path,value.member)
             result.member=value.member
-        elseif key=="name" and scope and direct[value.op] and self.api.is(value.name) then
+        elseif key=="name" and scope and application.direct(value) and self.api.is(value.name) then
             result.name=dependencies.link(self,owner,path,value.name,scope,result)
         elseif key=="payment" and scope and value.op=="call" then
             result[key]=require("lua.standard.payment.offers.registration").register(self,value,owner,path)
