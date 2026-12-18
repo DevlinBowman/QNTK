@@ -2,7 +2,10 @@
 -- payment plans. An optional request uses the normal decision protocol.
 local a=require("lua.author")
 local D=require("lua.standard.definition")
-local Payment=require("lua.standard.payment")
+local compilePlan=require("lua.standard.payment.settlement.plan")
+local compileAlternatives=require("lua.standard.payment.consent.alternatives")
+local resolution=require("lua.standard.payment.consent.resolution")
+local unpackValues=table.unpack or rawget(_G,"unpack")
 local source,payer=a.arg("source"),a.arg("payer")
 local params="source:ref payer:ref"
 local context={origin=source,source=source,payer=payer}
@@ -46,7 +49,7 @@ local function alternatives(records,allocate,name,offer,codes,option)
         methods[i]=a.ref(id)
         options[i]=option(method.costs,context)
     end
-    return Payment.Any(name..".methods",{params=params,payer=payer,source=source,
+    return compileAlternatives(name..".methods",{params=params,payer=payer,source=source,
         methods=methods,options=options})
 end
 
@@ -76,11 +79,11 @@ return function(declarations,allocate,option,types)
         else
             local spec=option(offer.costs,context)
             spec.source,spec.payer=source,payer
-            plan=Payment.All(spec)
+            plan=compilePlan(spec)
         end
-        local payment=Payment.Resolution(entry.symbol,{params=params,plan=plan,direct=offer.methods~=nil,
+        local payment=resolution.declare(entry.symbol,{params=params,plan=plan,direct=offer.methods~=nil,
             optional=offer.optional,prompt=offer.prompt,result="decision"})
         parts[#parts+1]=payment
     end
-    return D.compose({records={PaymentMethod=records}},results(codes),unpack(parts))
+    return D.compose({records={PaymentMethod=records}},results(codes),unpackValues(parts))
 end

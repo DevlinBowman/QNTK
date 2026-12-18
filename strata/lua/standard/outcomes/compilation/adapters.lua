@@ -4,11 +4,12 @@ local a=require("lua.author")
 local D=require("lua.standard.definition")
 local C=require("lua.standard.consequences")
 local Symbol=require("lua.symbol")
+local unpackValues=table.unpack or rawget(_G,"unpack")
 
 local function invokeAction(action)
     local args={}
     for i,key in ipairs(D.parameters(action.params)) do args[i]=a.arg(key) end
-    local call=a.invoke(action.name,unpack(args))
+    local call=a.invoke(action.name,unpackValues(args))
     if action.result and action.result~="void" then return a.discard(call) end
     return call
 end

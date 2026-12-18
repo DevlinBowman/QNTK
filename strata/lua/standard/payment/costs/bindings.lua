@@ -4,6 +4,7 @@ local a=require("lua.author")
 local S=require("lua.standard.symbols")
 local sequence=require("lua.sequence")
 local products=require("lua.standard.payment.selection.products")
+local compilePlan=require("lua.standard.payment.settlement.plan")
 local M={}
 local fields={resource=true,declaration=true,amount=true,product=true,bind=true}
 
@@ -105,7 +106,7 @@ function M.command(scope,costs)
         local context={origin=actor,source=actor,payer=actor,target=target}
         local terms={}
         for i,item in ipairs(linked) do terms[i]=costs[i].declaration:build(item,context) end
-        return require("lua.standard.payment").All{payer=actor,source=actor,terms=terms}
+        return compilePlan{payer=actor,source=actor,terms=terms}
     end)
 end
 
