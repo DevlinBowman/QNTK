@@ -8,17 +8,12 @@ package.path = table.concat(paths,";")..";"..package.path
 
 local modules = {
     strata="lua.strata",porta="porta",forma="forma",memoria="memoria",
-    Grid="qntk.authoring.grid",
-    Options="qntk.authoring.options",View="qntk.interaction.view",
-    Parameter="qntk.authoring.parameter",Route="qntk.interaction.route",
 }
+local spatial = {Grid="matchGrid",Offset="offset",Offsets="offsets"}
+local authoring = {View=true,Action=true,Concept=true,Parameter=true,Options=true}
 local qntk = setmetatable({},{__index=function(api,key)
-    if key=="Concept" or key=="Action" then
-        return require("qntk.authoring.definition")[key]
-    end
-    if key=="Offset" or key=="Offsets" then
-        return require("qntk.authoring.offset")[key]
-    end
+    if authoring[key] then return require("lua.standard")[key] end
+    if spatial[key] then return require("lua.standard").Space[spatial[key]] end
     if not modules[key] then return end
     local library = require(modules[key])
     rawset(api,key,library)
@@ -37,12 +32,22 @@ function qntk.match(game,options)
     return require("qntk.session.match").open(game,options,options.library or native())
 end
 
+function qntk.bindRoute(route)
+    return require("qntk.interaction.route")(route)
+end
+
+function qntk.Route(...)
+    local declare = require("lua.standard").Route(...)
+    return function(...) return qntk.bindRoute(declare(...)) end
+end
+
 function qntk.selection(match,fields)
     return require("qntk.interaction.selection").new(match,fields)
 end
 
 function qntk.screen(layout,profile)
-    return require("qntk.application.screen")(layout,profile)
+    local publication = layout.match and function() return layout.match.decision end
+    return qntk.forma.screen(layout,profile,publication)
 end
 
 function qntk.run(app)

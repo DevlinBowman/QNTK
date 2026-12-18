@@ -19,7 +19,7 @@ The first pass removed 124 lines from chess. The SDK grew shared code and tests 
 
 ## Input and identity pass
 
-The application now uses [one selection model](../qntk/interaction/selection.lua) for mouse, keyboard, gamepad and touch. It keeps the rules for board keys, initial focus and the promotion overlay. The new input conveniences add game code compared with the first pass. The benchmark also checks whether the different physical paths produce identical saved state, whether an old row can be replayed after undo and whether held gestures survive cancellation. Run the counter below for current totals.
+The application now uses [one selection model](../forma/forma/standard/input/selection/model.lua) for mouse, keyboard, gamepad and touch. It keeps the rules for board keys, initial focus and the promotion overlay. The new input conveniences add game code compared with the first pass. The benchmark also checks whether the different physical paths produce identical saved state, whether an old row can be replayed after undo and whether held gestures survive cancellation. Run the counter below for current totals.
 
 ## Promotion as a composition test
 

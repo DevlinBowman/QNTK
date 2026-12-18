@@ -6,6 +6,14 @@ Start with the pawn in the [piece declarations](../examples/chess/pieces/standar
 
 Try rule edits with a fresh test match. Strata checks the compiled rulebook when it restores a checkpoint. An intentional rule change can require a different save or a migration. The [variant test](../tools/audits/pawn.lua) uses an isolated in-memory store.
 
+## Use Strata on its own
+
+Load `local S = require("lua.standard")` with Strata on the Lua path. The QNTK names below refer directly to `S.Action`, `S.Concept`, `S.Parameter`, `S.Options`, `S.Space.matchGrid`, `S.Space.offset` and `S.Space.offsets`. The [chess rules](../examples/chess/chess.lua) and [Damage and Shield example](../strata/tests/features/contract_damage_shield.lua) use Strata directly.
+
+A failed `:compose` undoes the whole ordered group in its catalog, including earlier uses in that call. Correct the cause and retry with the same scope. Builders own any changes they make to external tables or other application state.
+
+Read `S.Symbols.describe(session, action.symbol).contract.literalConstraints` for the integer ranges and scalar alternatives used by the binder. These records participate in checkpoint identity. Games with previously saved typed actions should version their rulebooks. [Chess](../examples/chess/game.lua) upgrades older positions through the existing move replay.
+
 ## Use offsets directly
 
 An offset is a signed pair `{dx, dy}`. It has no implicit facing. Use the pair directly or construct one with `Q.Offset(dx, dy)`. Use `Q.Parameter.offset` to accept a pair as an action parameter. A named set keeps the authored order and rejects duplicates.
@@ -96,7 +104,7 @@ A custom check takes `(value, path)`, returns the accepted value and raises an e
 
 ## Keep every executable contribution
 
-Return one result. A record or list can contain as many instructions as the action needs. QNTK passes those instructions through Strata's checked application scope. You can give a parent the following result and assemble it without declaring the outputs again.
+Return one result. A record or list can contain as many instructions as the action needs. Strata passes those instructions through Strata's checked application scope. You can give a parent the following result and assemble it without declaring the outputs again.
 
 ```lua
 local function build(_, context)
@@ -149,7 +157,7 @@ For two identical Carry uses, `Concept.Delivery.steps.2.amount (Action.Carry) [l
 
 ## Bind a named input to an instruction
 
-A named reference inside a composed action already has a position in the owner's Strata catalog. QNTK checks every such reference in the use, including inherited fields and individual list entries. An omitted optional field contributes no reference. The action definition itself already has an application binding.
+A named reference inside a composed action already has a position in the owner's Strata catalog. Strata checks every such reference in the use, including inherited fields and individual list entries. An omitted optional field contributes no reference. The action definition itself already has an application binding.
 
 For example, [chess](../examples/chess/chess.lua) defines a condition with an instruction builder. The [advance rule](../examples/chess/rules/advance.lua) combines the resulting predicate with its own rank test.
 
@@ -184,7 +192,7 @@ Pass `choice.params` and `choice.requires` to `S.Declaration.define`, use `base`
 
 ## Share the public move
 
-A [route declaration](../examples/chess/rules/route.lua) identifies the command inputs the player may see. Chess uses public square labels.
+A [route declaration](../examples/chess/rules/route.lua) identifies the command inputs the player may see. Chess uses public square labels. The game can declare the route with `S.Route` using Strata alone. `Q.bindRoute(route)` adds `:selection(controls)` and `:input(controls, options)` for Forma. `Q.Route` combines declaration and binding, and `Q.View` exposes `S.View` directly.
 
 ```lua
 local Move = Q.Route "Move" {

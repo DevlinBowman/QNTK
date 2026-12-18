@@ -105,10 +105,31 @@ local function play(match)
     assert(not input.selection.selected and ui.view.log[1].service==0)
 end
 
+-- The same public offers support a list, a longer ordered path and
+-- an immediate or confirmed replacement chosen by the application.
+local function bindings(match)
+    local ui = match:controls()
+    local list = Q.selection(ui,function(row) return {row.route} end)
+    local row = ui.routes[1]
+    assert(list:point(row.route).row==row and list:activate(row.route))
+    local reset = Transfer:input(ui,{restart={key="again",confirm=false}})
+    assert(reset:activate("again") and not reset.confirm and #ui.view.log==0)
+    local path = Q.selection(ui,{keys={"service","item","site"}})
+    local data = ui.routes[1].data
+    assert(path:activate(data.service) and path:activate(data.item))
+    assert(path.order[1]==data.site and path:activate(data.site))
+    local careful = Transfer:input(ui,{restart={key="reset",confirm=true}})
+    local prior = ui.decision
+    careful:activate("reset")
+    assert(careful.confirm and ui.decision==prior)
+    assert(careful:activate("reset") and ui.decision~=prior)
+end
+
 local game = {rules=rules,surface=surface,undo=true,save={name="cargo",format="cargo-v1"}}
 local options = {library=arg[1],backend=Q.memoria.memory()}
 local match = assert(Q.match(game,options))
 contracts(match.session)
+bindings(match)
 play(match)
 match:close()
 local restored = assert(Q.match(game,options))

@@ -32,7 +32,7 @@ return function(app,open,mount)
     local match,screen
     function love.load() match,screen = start(app,open,mount) end
     function love.draw() screen:draw() end
-    require("qntk.application.events")(love,function() return screen end)
+    require("forma").bindEvents(love,function() return screen end)
     function love.quit()
         if screen then screen:close() end
         if match then match:close() end

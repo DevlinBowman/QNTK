@@ -2,7 +2,7 @@
 
 [Identity guarantees](identity.md) · [Quickstart](quickstart.md) · [Chess controls](../examples/chess/README.md)
 
-The standard LÖVE adapter routes physical input through [one profile](../qntk/input/profile.lua), Forma action regions and [one gesture handler](../qntk/input/gesture.lua). Navigation, inspection and gameplay remain separate. A device may point at a piece that cannot move.
+The standard LÖVE adapter routes physical input through [one profile](../forma/forma/standard/input/actions/profile.lua), Forma action regions and [one gesture handler](../forma/forma/standard/input/actions/gesture.lua). Navigation, inspection and gameplay remain separate. A device may point at a piece that cannot move.
 
 | Intent | Keyboard | Gamepad | Pointer |
 | --- | --- | --- | --- |
@@ -11,7 +11,9 @@ The standard LÖVE adapter routes physical input through [one profile](../qntk/i
 | Carry a selection | Hold Space and use arrows | Hold X and navigate | Drag with mouse or touch |
 | Cancel | Escape | B | Right click |
 
-The first directional input establishes focus at the game's home region when nothing is focused. Pressing accept there can also start a selection. A gold outline shows navigation focus. The same control that began a held action must release it. Movement repeats after a delay. Button activation never repeats.
+The first directional input establishes focus at the game's home region when nothing is focused. Pressing accept there can also start a selection. A gold outline shows navigation focus by default. Supply `indicator={draw=function(region) ... end}` on the input profile to paint it using the same focused region. The same control that began a held action must release it. Movement repeats after a delay. Button activation never repeats.
+
+Forma exposes this behavior independently through `F.screen(layout, profile, publication)` and `F.bindEvents(love, currentScreen)`. The optional publication callback returns an identity that changes when held input must expire. QNTK supplies the active decision when binding match controls. See the [standalone picker](../forma/tests/standard/actions.lua).
 
 ## Customize mappings
 
@@ -52,7 +54,7 @@ Each Forma action region publishes one stable key. Use the same key whether reac
 The adapter carries the current scoped controls as `layout.match`. For direct `qntk.screen(layout, profile)` calls, supply that field yourself. A decision or modal change retires captured input and requires a new presentation before more actions. The immediate `screen:press(x,y)` convenience sends a complete click. LÖVE dispatches real presses and releases separately.
 
 For pointer feedback, attach a [Forma drag recipe](../forma/docs/using-components.md#attaching-drag-behavior)
-to the source. QNTK admits that presentation after `input:grab` succeeds for
+to the source. Forma admits that presentation after `input:grab` succeeds for
 a mouse or touch gesture. A [chess pickup](../examples/chess/ui/pickup.lua)
 uses the resulting pose for rendering. The original pointer coordinates
 still determine preview and drop eligibility.
@@ -81,4 +83,6 @@ The field names refer to public `row.data`. An optional `include(data)` selects 
 - `move:grab(id)` and `move:canDrop(id)` reuse the same selection for a held action.
 - `move:clear()` cancels, and `move:sync()` refreshes the index when the decision changes.
 
-See [chess input](../examples/chess/ui/input.lua) for the complete binding. A direct, ranged or multi-stage prompt may need its own interaction. The selection helper handles flat published routes.
+For a different order, supply `{keys={"service","item","site"}}`. For an arbitrary mapping pass a function returning an ordered path, such as `Q.selection(controls, function(row) return {row.route} end)`. Strata resolves named fields from public data. Forma indexes these paths and returns the original item. Ask Porta for dependent decisions through `controls:choices(row)` when the next input has yet to be published.
+
+Use `restart={key="new",confirm=true}` or `confirm=false` in the route input options. The original string shorthand preserves confirmed restart. [Chess](../examples/chess/ui/input.lua) asks for confirmation. The [warehouse test](../tests/integration/transfer.lua) exercises both policies with the same offers.

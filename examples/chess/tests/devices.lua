@@ -8,7 +8,7 @@ local function start(qntk,open,fen,profile,backend)
     local game = open(fen,backend)
     local page = game:controls()
     local screen = qntk.screen(layout(page),profile)
-    require("qntk.application.events")(love,function() return screen end)
+    require("forma").bindEvents(love,function() return screen end)
     screen:draw()
     return game,screen
 end
