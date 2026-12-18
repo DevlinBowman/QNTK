@@ -6,7 +6,7 @@ Last Stone can pass the marker in one command. Suppose each turn now includes an
 
 Keep the three questions separate. **Where are we?** The clock names the stage and the enclosing visit. **Can play advance?** The match checks input, holds and the continuation policy. **Who can advance it?** A command checks authority, or a priority cycle requires agreement. A stage name alone answers only the first question.
 
-[Run the complete inspection example](../../tests/features/handbook_loop.lua) with `ctest --test-dir build -V -R handbook_loop` after rebuilding. These excerpts use `S = require("lua.standard")`, `a = require("lua.author")` and `D = require("lua.standard.definition")`. The desk is entity 3. Player 1 dispatches and player 2 reviews.
+[Run the complete inspection example](../../tests/features/examples/handbook_loop.lua) with `ctest --test-dir build -V -R handbook_loop` after rebuilding. These excerpts use `S = require("lua.standard")`, `a = require("lua.author")` and `D = require("lua.standard.definition")`. The desk is entity 3. Player 1 dispatches and player 2 reviews.
 
 ## Give each visit an identity
 
@@ -76,7 +76,7 @@ passBoundary = a.invoke(clock.scopes.leg.visit),
 advance = {a.invoke("Run.release")},
 ```
 
-The window includes the two gates and excludes automatic review. For fresh consent at every stage, use `a.invoke("Trip.boundary")`. The [voting test](../../tests/features/priority_visits.lua) moves between stages, restarts a leg, and changes the boundary during a reaction to the final pass. Decide separately who receives priority after resolution. An empty Stack can still leave a response window open.
+The window includes the two gates and excludes automatic review. For fresh consent at every stage, use `a.invoke("Trip.boundary")`. The [voting test](../../tests/features/match/priority/priority_visits.lua) moves between stages, restarts a leg, and changes the boundary during a reaction to the final pass. Decide separately who receives priority after resolution. An empty Stack can still leave a response window open.
 
 ## Ask what actually happened
 
@@ -107,11 +107,11 @@ Now suppose players agree to finish a turn, but a bonus entitles the active play
 }}}
 ```
 
-The [extra turn test](../../tests/features/extra_turn.lua) puts `play` and `end` in a Turn scope. Returning to `play` restarts the Turn. The players vote again. On reaching `end` the first branch applies only if the innermost return is due there. That branch takes precedence over the new value of `skip`. Another game can put a different branch first.
+The [extra turn test](../../tests/features/match/clock/extra_turn.lua) puts `play` and `end` in a Turn scope. Returning to `play` restarts the Turn. The players vote again. On reaching `end` the first branch applies only if the innermost return is due there. That branch takes precedence over the new value of `skip`. Another game can put a different branch first.
 
 The schedule stores the obligation to visit `score` in the journal. The return identifies the precise deferred edge it used. A trusted game rule can deliberately abandon outstanding returns. The test forks before the second vote and does that in one fork. Only that fork skips scoring.
 
-The [nested inspection test](../../tests/features/clock_routes.lua) inserts two different sequences and pauses during an inner return. Each return uses its own destination. [Deferred destinations](../standard.md#deferred-destinations) explains how to inspect that history. All stage definitions and legal edges are supplied at setup. The match chooses when to use them.
+The [nested inspection test](../../tests/features/match/clock/clock_routes.lua) inserts two different sequences and pauses during an inner return. Each return uses its own destination. [Deferred destinations](../standard.md#deferred-destinations) explains how to inspect that history. All stage definitions and legal edges are supplied at setup. The match chooses when to use them.
 
 ---
 

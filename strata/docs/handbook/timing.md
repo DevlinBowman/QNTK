@@ -16,7 +16,7 @@ In Last Stone the player knows the amount up front. Sending `Take(2)` supplies e
 
 A prompt suspends the operation that asked the question. Queued work can sit in the game while other operations finish. A game can use both. When a spell is queued and then asks for a target, deciding who gets priority after the answer is a game rule.
 
-See [a saved choice](../start.md#resume-the-choice), [interruption](../../tests/features/interrupt.lua), [queued effects](../../tests/features/addressed.lua) and [named deadlines](../standard.md#schedule-by-named-occurrences).
+See [a saved choice](../start.md#resume-the-choice), [interruption](../../tests/features/player/prompts/interrupt.lua), [queued effects](../../tests/features/queue/control/addressed.lua) and [named deadlines](../standard.md#schedule-by-named-occurrences).
 
 ## Separate activation from execution
 
@@ -38,7 +38,7 @@ local inspect = T.define{
 }
 ```
 
-The [timing example](../../tests/features/ability_timing.lua) installs requested profiles and runs the same work under different policies. Exclusive execution may still require the chooser to answer. The prompt does not give opponents a response window. Names such as Swift belong to your game. Give them an allowance, an execution policy and a lifetime where applicable.
+The [timing example](../../tests/features/timing/execution/ability_timing.lua) installs requested profiles and runs the same work under different policies. Exclusive execution may still require the chooser to answer. The prompt does not give opponents a response window. Names such as Swift belong to your game. Give them an allowance, an execution policy and a lifetime where applicable.
 
 ## Choose what resolves next
 
@@ -50,7 +50,7 @@ Use a [resolution rule](../standard.md#resolution-rules) to make those decisions
 
 ## Draw the commit boundaries
 
-Suppose a sponsor promises four energy, pays one immediately and asks an ally to cover the remaining three. An opponent can take control of the ally before the answer. Here is one possible policy from the [commitment example](../../tests/features/commitment.lua).
+Suppose a sponsor promises four energy, pays one immediately and asks an ally to cover the remaining three. An opponent can take control of the ally before the answer. Here is one possible policy from the [commitment example](../../tests/features/payment/settlement/commitment.lua).
 
 | Input | What has already happened when the host gets control back? |
 | --- | --- |
@@ -64,13 +64,13 @@ One accepted submission or answer commits one input and advances the **revision*
 
 A declaration connects the request, costs, target policy, admission and handoff. Use [declaration evidence](../standard.md#declarations) to ask where it stopped. Use [payment receipts](../standard.md#receipts-and-reversal) to ask who supplied each part. A stopped declaration may have no work handle. A later failed effect can still have a valid payment.
 
-If two promises and an immediate purchase draw on the same pool, give them the same allocation. The [shared account test](../../tests/features/obligation_accounts.lua) checks that changing a reservation changes what can still be spent. A reversal must identify the authorized receipt and amount. The game decides whether a given failure earns compensation.
+If two promises and an immediate purchase draw on the same pool, give them the same allocation. The [shared account test](../../tests/features/payment/accounts/obligation_accounts.lua) checks that changing a reservation changes what can still be spent. A reversal must identify the authorized receipt and amount. The game decides whether a given failure earns compensation.
 
 ## Ask for payment during resolution
 
 Suppose an Ability lets the opponent pay one Aura and one HP to damage the caster. If the opponent declines, their own Champion takes damage. The player who passed priority last can be someone else. Bind the payer to the target and record the decision once. Asking again can create a second payment.
 
-Use [Payment.Resolution](../standard.md#payment-during-resolution) to supply your own terms. The [port test](../../tests/features/resolution_payment.lua) shows how to keep separate receipts for two charges on one voyage.
+Use [Payment.Resolution](../standard.md#payment-during-resolution) to supply your own terms. The [port test](../../tests/features/payment/consent/resolution_payment.lua) shows how to keep separate receipts for two charges on one voyage.
 
 ## Pick a choice policy
 
@@ -102,7 +102,7 @@ Imagine simultaneous lethal hits that remove an observer as well as its neighbor
 3. Check the survival rule on each capture. Retain the earning or record why it lapsed. Order the eligible reactions and acquire any required decisions.
 4. Admit work and check consequences created by admission before returning priority. Keep the capture distinct from the resulting work handle.
 
-Inspect [admission waves](../../tests/features/admission_waves.lua) and [grouped treatment](../../tests/features/settlement_batch.lua). An after rule that searches only the surviving listeners can no longer answer who saw the hit. Rules that remove a binding before the observation boundary need to preserve the witness earlier.
+Inspect [admission waves](../../tests/features/timing/execution/admission_waves.lua) and [grouped treatment](../../tests/features/settlement/settlement_batch.lua). An after rule that searches only the surviving listeners can no longer answer who saw the hit. Rules that remove a binding before the observation boundary need to preserve the witness earlier.
 
 ## Write the settlement rules before the prompt
 
@@ -115,13 +115,13 @@ For each outcome, specify which input finishes the work and which earlier change
 | Ally no longer eligible | Recheck control and settle through the fallback. | Original debit refunded once, intervening award preserved. |
 | An attempt to settle again | Refuse settlement of an already closed obligation. | No additional refund or point. |
 
-Run `ctest --test-dir build -V -R 'features/commitment.lua'` to see the [implementation of the sponsor cases](../../tests/features/commitment.lua) exercised. For the rejected answer case, see the [numeric prompt walkthrough](../start.md#resume-the-choice).
+Run `ctest --test-dir build -V -R 'features/payment/settlement/commitment.lua'` to see the [implementation of the sponsor cases](../../tests/features/payment/settlement/commitment.lua) exercised. For the rejected answer case, see the [numeric prompt walkthrough](../start.md#resume-the-choice).
 
 ## Explain a failed effect
 
 Read `s:work_state(item)` for the disposition and `s:work_issue(item)` for an operation and reason. A recovered child failure can leave an issue even when the parent succeeded. A rejection before admission may have no item at all. Read the proposal verdict instead. A suspended choice is still pending.
 
-Give your game its own names for these results. In the Quali overlay, `Q.abilityOutcome(s,item)` joins the underlying work state with any Fail, Fizzle and issue evidence. The [nested failure test](../../tests/features/loop_outcomes.lua) follows a child and a parent independently. Decide which result controls the next step before adding a refund or retry.
+Give your game its own names for these results. In the Quali overlay, `Q.abilityOutcome(s,item)` joins the underlying work state with any Fail, Fizzle and issue evidence. The [nested failure test](../../tests/features/outcomes/grouping/loop_outcomes.lua) follows a child and a parent independently. Decide which result controls the next step before adding a refund or retry.
 
 ## Distinguish a wait from a stall
 

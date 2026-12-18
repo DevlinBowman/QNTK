@@ -40,7 +40,7 @@ Strata defines the operation kinds. The last column illustrates possible uses, w
 | --- | --- | --- |
 | Read a value without changing play | Query | Read the acting player’s score. |
 | Accept an input during ordinary play | Command | Request a move to a destination. |
-| Allow a specific input while a choice is open | Interrupt | [Transfer control of a pending choice](../tests/features/interrupt.lua). |
+| Allow a specific input while a choice is open | Interrupt | [Transfer control of a pending choice](../tests/features/player/prompts/interrupt.lua). |
 | Share a trusted step across rules | Procedure | [Transfer credits](../examples/exchange.lua) for either payment or a refund. |
 | Announce something that happened | Fact | Record the unit, origin and destination of a move. |
 | Let content compose a game's approved calls | Ability | [Advance](../examples/rulebook/expansion.lua) requests the game’s `Move` action. |
@@ -53,14 +53,14 @@ A game can expose a query or procedure to Ability authors with `D.export`. Playe
 
 Each accepted submission or answer advances one revision. The input can run many operations or pause in the middle of one. A rejection rolls back that input's changes. Earlier accepted costs, choices and facts remain in the session.
 
-For example, if a rule spends a coin and then asks for a destination, a saved prompt already includes the spent coin. An invalid answer leaves the coin spent and the prompt open. A designer who wants a refund must define when and how it occurs. See [settling a delayed cost](../tests/features/commitment.lua).
+For example, if a rule spends a coin and then asks for a destination, a saved prompt already includes the spent coin. An invalid answer leaves the coin spent and the prompt open. A designer who wants a refund must define when and how it occurs. See [settling a delayed cost](../tests/features/payment/settlement/commitment.lua).
 
 A **batch** groups related writes within an input. This matters when an item must be in exactly one place. Declare all participating locations in an exclusion group and mark which subjects require a location. Transfer in one batch so the engine can check the final set of claims. A separate team or attachment relationship can coexist with location. See [membership fields](api.md#membership-fields).
 
 ## Choose a wait policy
 
 - **A choice is guaranteed to exist.** Use `a.choose` with live references. An empty pool rejects the input. The offered references must remain live while the choice is open.
-- **The set may change.** Use the [standard choice builder](../lua/standard/selection.lua) with an `unavailable` body. It captures an identity, rechecks eligibility on answer and invokes the designated fallback if needed. The [commitment example](../tests/features/commitment.lua) covers retirement and changed control.
+- **The set may change.** Use the [standard choice builder](../lua/standard/selection.lua) with an `unavailable` body. It captures an identity, rechecks eligibility on answer and invokes the designated fallback if needed. The [commitment example](../tests/features/payment/settlement/commitment.lua) covers retirement and changed control.
 - **A required effect may become impossible.** Check availability before changing that action's state. Within a void Ability, `a.require_available` can end the effect and let its caller settle it. Earlier writes can still commit. See [failure reporting](decisions.md#trusted-diagnostics).
 
 A paused computation needs an answer. **Queued work** waits for a rule to resolve, redirect or cancel it. A game can use both, such as placing an effect on a stack and then pausing to collect its targets. The rulebook determines the order and who may respond.

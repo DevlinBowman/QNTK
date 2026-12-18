@@ -35,6 +35,7 @@ To consume Strata from another project, run `cmake --install build --prefix /pat
 | I want to… | Read |
 | --- | --- |
 | Find the code behind a standard rule | [Source guide](lua/standard/README.md) · [Public exports](lua/standard.lua) |
+| Find tests for a rule or run one family | [Feature tests by behavior](tests/features/README.md) |
 | Explore the current feature set | [API map](docs/handbook/map.md) · [Build the offline reference](tools/api_map/README.md) |
 | Turn my own rules into a game | [Authoring Handbook](docs/handbook/README.md#chapter-index) and [design worksheet](docs/handbook/worksheet.md) |
 | Understand what runs when | [Core concepts](docs/concepts.md) |

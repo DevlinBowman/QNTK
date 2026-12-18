@@ -25,7 +25,15 @@ local function failure(reason)
 end
 local ok,why=xpcall(test,failure)
 if not ok then
-    io.stderr:write(tostring(why),"\n")
+    -- LuaJIT abbreviates long source paths. Restore only this scenario's
+    -- own location so the audit can still verify the exact failing assertion.
+    local message=tostring(why)
+    local short=debug.getinfo(test,"S").short_src
+    if short~=file then
+        local first,last=message:find(short..":",1,true)
+        if first then message=message:sub(1,first-1)..file..message:sub(last) end
+    end
+    io.stderr:write(message,"\n")
     os.exit(loaded and 10 or 11)
 end
 if module and not loaded then os.exit(12) end

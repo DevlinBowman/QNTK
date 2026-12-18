@@ -128,7 +128,7 @@ For a bad anchor, report the ability, argument path, expected Spot, supplied Pla
 
 ## 5. Establish the shared path first
 
-**A. Capture the failure.** Start with the [existing delivery fixture](../../tests/features/semantics.lua). Define two operations with identical arguments, add dependent choices and trace each declaration to its consumers. Record exactly what the [current description API](../../docs/semantics.md) and native evidence can and cannot prove. Save behavior, diagnostic and timing baselines.
+**A. Capture the failure.** Start with the [existing delivery fixture](../../tests/features/authoring/content/semantics.lua). Define two operations with identical arguments, add dependent choices and trace each declaration to its consumers. Record exactly what the [current description API](../../docs/semantics.md) and native evidence can and cannot prove. Save behavior, diagnostic and timing baselines.
 
 **B. Extend the public contract.** Add reference identity and typed local bindings to [declarations](../../lua/standard/definition.lua) and [content](../../lua/standard/content.lua). Carry links through [admission](../../lua/admission.lua). Derive descriptions, reverse indexes and diagnostics from the same resolved representation. Preserve existing authoring calls. Publish equivalent inspection through the [C boundary](../../include/strata.h) where independent consumers need it.
 

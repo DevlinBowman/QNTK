@@ -64,7 +64,7 @@ ctest --test-dir build -V -R stones
 
 Look for `Player 1: wrong turn` followed by `Player 1 wins.` The host intentionally submits a second command out of turn. Both tests should pass. [Build help](../troubleshooting.md#build-and-loading)
 
-[Game source](../../examples/stones/game.lua) · [Scripted match](../../examples/stones/play.lua) · [All legal games](../../tests/features/stones.lua)
+[Game source](../../examples/stones/game.lua) · [Scripted match](../../examples/stones/play.lua) · [All legal games](../../tests/features/examples/stones.lua)
 
 ## Choose a shorter route
 

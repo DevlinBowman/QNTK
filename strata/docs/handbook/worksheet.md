@@ -100,7 +100,7 @@ Who is “the owner” if a player can lend an equipped item to someone else? In
 
 That one counterexample justifies storing an additional fact about the loan. Until such a rule exists, duplicating the wearer as a separate owner would give you two values to maintain.
 
-Run the [inventory walkthrough](../standard.md#try-the-example) and inspect [its tests](../../tests/features/inventory.lua). Then copy the worksheet for one decision from your own game.
+Run the [inventory walkthrough](../standard.md#try-the-example) and inspect [its tests](../../tests/features/space/grid/inventory.lua). Then copy the worksheet for one decision from your own game.
 
 ---
 

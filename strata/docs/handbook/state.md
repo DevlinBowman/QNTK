@@ -88,7 +88,7 @@ Consider a card game with a hand for each player, a discard pile and cards in pl
 3. Move the card by releasing the old claim and establishing the new one in one batch. An intermediate write that leaves a required card nowhere can fail on its own.
 4. Keep independent relationships separate. A player can own a card while another player holds it. Ownership and location answer different questions.
 
-See the [location tests](../../tests/features/location_contract.lua) for rejected duplicates, missing locations and a valid transfer. The [inventory example](../standard.md#try-the-example) shows how to express a transfer with higher-level operations.
+See the [location tests](../../tests/features/space/grid/location_contract.lua) for rejected duplicates, missing locations and a valid transfer. The [inventory example](../standard.md#try-the-example) shows how to express a transfer with higher-level operations.
 
 ## Decide how long identity lasts
 

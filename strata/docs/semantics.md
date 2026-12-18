@@ -28,13 +28,13 @@ The result is a detached description. Mutating a row cannot edit a declaration. 
 | `allowed` | Name of the exported decision query generated for an action, if present. Supply the same arguments and use an authorized session. |
 | `mayAmend` | A before rule can change the requested inputs. Apply constraints to effective arguments and defer the decision to the game. |
 
-An operation that includes another operation's admission checks carries their public constraints through the argument mapping. For example, [an attachment using a container](../tests/features/contract_attachment_admission.lua) can pass its host as the owner and its item as the member. A required relation between owner and member then appears on the item with the host as origin. If the game computes the owner from a field, the origin remains unspecified. The eligibility query still checks the actual owner.
+An operation that includes another operation's admission checks carries their public constraints through the argument mapping. For example, [an attachment using a container](../tests/features/state/attachments/contract_attachment_admission.lua) can pass its host as the owner and its item as the member. A required relation between owner and member then appears on the item with the host as origin. If the game computes the owner from a field, the origin remains unspecified. The eligibility query still checks the actual owner.
 
 The catalog reads `R.action` requirements and simple leading guards on declarations. It stops at the first other instruction. It never follows calls into private implementations or interprets a conditional check as a universal constraint. A missing bound, concept or decision query leaves that information unknown. Named parameters alone carry no game semantics.
 
-[Delivery](../tests/features/semantics.lua) exercises the same declaration with two limits and an amendment. [Prose](prose.md) consumes an unambiguous concept when the game supplies a matching vocabulary. Explicit grammar roles still take precedence. The native ABI, save format and runtime instruction set are unchanged.
+[Delivery](../tests/features/authoring/content/semantics.lua) exercises the same declaration with two limits and an amendment. [Prose](prose.md) consumes an unambiguous concept when the game supplies a matching vocabulary. Explicit grammar roles still take precedence. The native ABI, save format and runtime instruction set are unchanged.
 
-Only a public Action can supply an action capture or measurement. Its eligibility query and private checks share its declaration for attribution. Passing either helper to `C.capture` or `C.measure` fails during installation. [The action identity example](../tests/features/contract_action_identity.lua) includes a redirected amount and its resulting receipt.
+Only a public Action can supply an action capture or measurement. Its eligibility query and private checks share its declaration for attribution. Passing either helper to `C.capture` or `C.measure` fails during installation. [The action identity example](../tests/features/authoring/actions/contract_action_identity.lua) includes a redirected amount and its resulting receipt.
 
 ## Discover evidence from an occurrence
 
@@ -52,7 +52,7 @@ local event=D.context(D.fact("Delivery","shipped:int ordered:int internal:int"),
 
 Install the returned fact in the game's definitions. Each published field derives its type from the fact signature. Its `bindings` map identifies the argument available at each stage. Capture uses the field's own name. Later stages require an explicit argument from the game's existing route. The declaration describes that route and does not create it. The game must actually pass the value into the declared argument. Unlisted fields stay private.
 
-In the [delivery test](../tests/features/context.lua), either quantity could supply a number at capture. At resolution only `Delivery.shipped` is available. The reader binds that field to `credit`. For example, `reader:evidence("Delivery","resolution",reader.actions.Reward.inputs.points,"quantity")` returns an ordinary argument expression and a description. Missing or competing candidates return `nil, reason`. The type and requested role must agree. A required reference concept needs an exact match. The game retains authority over live relationship and permission checks.
+In the [delivery test](../tests/features/authoring/content/context.lua), either quantity could supply a number at capture. At resolution only `Delivery.shipped` is available. The reader binds that field to `credit`. For example, `reader:evidence("Delivery","resolution",reader.actions.Reward.inputs.points,"quantity")` returns an ordinary argument expression and a description. Missing or competing candidates return `nil, reason`. The type and requested role must agree. A required reference concept needs an exact match. The game retains authority over live relationship and permission checks.
 
 The standalone Quali book publishes four health occurrences using its existing trigger declarations. `HPLoss` and `HPGain` supply `amount`. `DamageApplied` and `HealApplied` supply `applied`, the actual HP change. All four carry the selected quantity into the reaction's `amount` argument. The subject is available at capture only. Publication never implies a permanent survived treatment or a player may inspect internal history.
 
@@ -65,13 +65,13 @@ local shipment = C.occurrence("Delivery", a.arg("cause"))
 local shipped = shipment:field("shipped")
 ```
 
-Use `shipment:role("subject")` when the fact declares one unambiguous subject. A missing, private or ambiguous field fails compilation. A supplied position of the wrong event type fails at execution. A reference identifies the recorded subject. Its current membership and eligibility still require live checks. See the [outcome tests](../tests/features/outcomes.lua).
+Use `shipment:role("subject")` when the fact declares one unambiguous subject. A missing, private or ambiguous field fails compilation. A supplied position of the wrong event type fails at execution. A reference identifies the recorded subject. Its current membership and eligibility still require live checks. See the [outcome tests](../tests/features/outcomes/discovery/outcomes.lua).
 
 ## Discover consequences of an action
 
 With `C.describe(book,{semantics=true,occurrences=true})`, each public procedure has a sorted `produces` list. [Discovery](../lua/standard/consequences.lua) reads `emit` and `publish` in the executable body. It follows synchronous helper calls, possible dispatch destinations and inline after rules on helpers and facts. A nested action or chain owns its own consequences. Queued work and the root action's own after rules run outside the measured invocation. A conditional publication is possible even when this invocation will produce none. Only facts with public `D.context` fields appear.
 
-For example, Damage may publish both DamageApplied and HPLoss. Heal may publish HealApplied and HPGain. The [shipping test](../tests/features/consequences.lua) changes a helper's publication and checks that both the reader and installation stop accepting the old result. There is no second list of outcomes to synchronize.
+For example, Damage may publish both DamageApplied and HPLoss. Heal may publish HealApplied and HPGain. The [shipping test](../tests/features/outcomes/discovery/consequences.lua) changes a helper's publication and checks that both the reader and installation stop accepting the old result. There is no second list of outcomes to synchronize.
 
 Use `reader:measurement("Damage","HPLoss","target")` to preview this selection. It identifies `amount` as the quantity and the fact's `target` as the subject to compare with the requested input. An impossible or ambiguous selection returns `nil, reason`. This preview requires no active match.
 
@@ -81,7 +81,7 @@ In an Ability installed through `C.install`, `C.measure(call, event, subject)` r
 
 The [installer](../lua/standard/outcomes/compilation/compiler.lua) validates the selection against the final book and generates a procedure shared by matching call sites. Capture, measurement and trusted history select contributions through the same [action outcome query](lua.md#inspect-history) on the child completion. A nested action, a previous hit and later queued work cannot contribute. The generated procedure is callable by the installed Ability and omitted from the Lua authoring catalog. Ability code gains no journal primitives.
 
-The [shipment example](../tests/features/consequences.lua) measures the quantity published by one invocation. Bind the result once when several steps need it. Reusing the call expression would run another action.
+The [shipment example](../tests/features/outcomes/discovery/consequences.lua) measures the quantity published by one invocation. Bind the result once when several steps need it. Reusing the call expression would run another action.
 
 ## Compose collections of outcomes
 
@@ -99,11 +99,11 @@ The public fields, types and possible facts come from the final book. `reader:co
 | `losses:count()` and `losses:each(key,body)` | Count the rows or run a sequence per row. Each sequence may make decisions and capture other actions. |
 | `local step,saved=losses:bind("saved")` | Insert `step` in the program before using `saved`. Freeze the selected rows once, including any predicate that reads live state. |
 
-The [shipping example](../tests/features/outcomes.lua) filters deliveries, sends a list of recipients to another operation, distributes payments and uses facts produced by those payments. A saved collection retains event handles. It does not copy entity state or make retired objects live. A new invocation must be captured separately. Queued work that runs after completion is outside the collection.
+The [shipping example](../tests/features/outcomes/discovery/outcomes.lua) filters deliveries, sends a list of recipients to another operation, distributes payments and uses facts produced by those payments. A saved collection retains event handles. It does not copy entity state or make retired objects live. A new invocation must be captured separately. Queued work that runs after completion is outside the collection.
 
 ### Compare results across calls
 
-In [this example](../tests/features/outcome_groups.lua), one shipment and several deliveries refer to the same people. The two operations use different names for the buyer and the quantity. Their public fact roles let the author compare them directly.
+In [this example](../tests/features/outcomes/grouping/outcome_groups.lua), one shipment and several deliveries refer to the same people. The two operations use different names for the buyer and the quantity. Their public fact roles let the author compare them directly.
 
 ```lua
 local shipment=C.capture("ship",a.invoke("Ship"))
@@ -128,4 +128,4 @@ Start with `rows:group()` for one source. Chain `:join(other,options)` for more.
 | `difference` | Keys absent from this source |
 | `left` | All remaining keys, with zero count and sum for an absent group |
 
-Pass `by=function(row) return row:role("subject"),row:field("lot") end` for a composite key. Supply `rightBy` when the new source uses another spelling or query. Further joins inherit the first selector unless overridden. All key projections finish before any response. A live property in a selector therefore means its value at grouping time. To compare visits or controllers at an earlier instant, select historical evidence explicitly. [Three-source tests](../tests/features/contract_outcome_sets.lua) cover mixed modes, repeated keys, empty inputs and signed totals.
+Pass `by=function(row) return row:role("subject"),row:field("lot") end` for a composite key. Supply `rightBy` when the new source uses another spelling or query. Further joins inherit the first selector unless overridden. All key projections finish before any response. A live property in a selector therefore means its value at grouping time. To compare visits or controllers at an earlier instant, select historical evidence explicitly. [Three-source tests](../tests/features/outcomes/grouping/contract_outcome_sets.lua) cover mixed modes, repeated keys, empty inputs and signed totals.

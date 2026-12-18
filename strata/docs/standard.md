@@ -1,6 +1,6 @@
 # Strata standard library
 
-[Documentation](README.md) · [Complete rulebook example](../examples/inventory.lua) · [Public C contract](api.md) · [Projection tests](../tests/features/inventory.lua)
+[Documentation](README.md) · [Complete rulebook example](../examples/inventory.lua) · [Public C contract](api.md) · [Projection tests](../tests/features/space/grid/inventory.lua)
 
 Quali examples in this reference describe an external game. Its rules and comparisons live in the game checkout.
 
@@ -12,7 +12,7 @@ Use `require("lua.standard")` to build fragments for a game. Compose each fragme
 
 ## Composing declarations
 
-The [courier game](../tests/features/couriers.lua) deals six parcels among three seats. Two couriers on the map can respond. A private choice decides which parcel changes hands. The courier leaves the map on scoring, before the result is decided. One roster supplies all three decisions.
+The [courier game](../tests/features/examples/couriers.lua) deals six parcels among three seats. Two couriers on the map can respond. A private choice decides which parcel changes hands. The courier leaves the map on scoring, before the result is decided. One roster supplies all three decisions.
 
 | Pass this declaration | To this consumer | What follows |
 | --- | --- | --- |
@@ -45,9 +45,9 @@ local win = S.Prefabs.scoreVictory("Result", {
 
 Use `on=points` to check the result immediately on a published adjustment. A direct `points.write` inside a batch is silent. Check the result explicitly at the batch boundary or subscribe to the enclosing settlement. A condition publishes only when its `observe` operation detects a change. Last standing also accepts a condition directly as `eliminated` or `also`.
 
-An ordinary rulebook action fragment, including a transfer, carries `allowed(...)` and `invoke(...)` for the same arguments. For example, a [deal](../lua/standard/membership/deal.lua) checks and invokes its transfer through the same declaration. A [grid move](../tests/features/spatial_membership.lua) also carries `destinations(subject, candidates)` and `to(subject, cell)`. The zone and movement operation stay bound together. These calls preserve the original rules for exports and intervention.
+An ordinary rulebook action fragment, including a transfer, carries `allowed(...)` and `invoke(...)` for the same arguments. For example, a [deal](../lua/standard/membership/deal.lua) checks and invokes its transfer through the same declaration. A [grid move](../tests/features/space/grid/spatial_membership.lua) also carries `destinations(subject, candidates)` and `to(subject, cell)`. The zone and movement operation stay bound together. These calls preserve the original rules for exports and intervention.
 
-A grouped query stays private to the rulebook by default. To expose a derived result to ability authors, use `group:query("Size", "", "int", a.count(items()), {public=true})`. The source collection keeps its own visibility. [Example and checks](../tests/features/definitions.lua).
+A grouped query stays private to the rulebook by default. To expose a derived result to ability authors, use `group:query("Size", "", "int", a.count(items()), {public=true})`. The source collection keeps its own visibility. [Example and checks](../tests/features/authoring/catalog/definitions.lua).
 
 ## Ability lifecycle and timing
 
@@ -70,11 +70,11 @@ local inspect = T.request("InspectNow", profiles, "Inspect", {
 })
 ```
 
-Compose `T.library(profiles)` with the rulebook and add `inspect` to its definitions. The [runnable example](../tests/features/ability_timing.lua) supplies the fields and procedure. Read `s:record("Timing","Inspect").query` or call `T.allowed("Inspect",source)` in a rule. This answers the timing question only. Payment, target and other game checks still belong to the full declaration.
+Compose `T.library(profiles)` with the rulebook and add `inspect` to its definitions. The [runnable example](../tests/features/timing/execution/ability_timing.lua) supplies the fields and procedure. Read `s:record("Timing","Inspect").query` or call `T.allowed("Inspect",source)` in a rule. This answers the timing question only. Payment, target and other game checks still belong to the full declaration.
 
 * `T.admit(profile,spec)` is the trusted step for a request already checked or an earned event. It enqueues once, fills named target slots on that occurrence and calls the supplied outcome steps. Supply `work` in place of enqueue arguments to admit a newly created copy. A `committed(work)` builder can publish the exact admitted identity. A `cancelled(work)` builder receives that same identity when admission itself cancels the still-matching item. External withdrawal or a rewrite does not run that callback. Use `kind="event"` in `slots` to ask for an occurrence between entity selections. Its `items(work,targets)` and `accepts(event,targets)` expressions receive the preceding entity selections. Entries in the separate `events` list still run first. A withdrawn or rewritten occurrence cannot receive a late answer. `T.resolve` runs ordered requirements and optional target checks before choosing one of `apply` or `invalid`, then runs shared cleanup.
 * Queued work is open to responses. Immediate work is exclusive. A trusted `a.exclusive(steps)` protects input in nested calls, including after restore. An interrupt receives a blocked verdict with reason `exclusive choice`. The decision owner can still answer. Inspect `a.protected_choice()` without mutation.
-* [T.events](../tests/features/timing_events.lua) takes named channels with a profile, listeners, a typed capture fact and delivery steps. Compose it after assembling the publishers. It waits for grouped publication, drains Immediate waves before queued admission, and revisits work earned during delivery. The pass limit bounds the loop. A listener can supply a `guard` expression to skip capture.
+* [T.events](../tests/features/timing/reactions/timing_events.lua) takes named channels with a profile, listeners, a typed capture fact and delivery steps. Compose it after assembling the publishers. It waits for grouped publication, drains Immediate waves before queued admission, and revisits work earned during delivery. The pass limit bounds the loop. A listener can supply a `guard` expression to skip capture.
 * For fresh work, `represented(work)` supplies steps after enqueue and linking, before the first target choice. Use this for visible membership and provisional priority. The hook must leave that work pending under the same operation. `committed(work)` runs after successful selection. A suspended occurrence has a work identity even before it has an earning receipt.
 * Entity and event offers from `T.admit` identify their exact work. [Transferring authority](#transferring-authority-during-target-selection) covers separate policies for the current answer and subsequent choices.
 * For a fresh event admission, pass the earning occurrence as `activation` to `T.admit`. At commitment the engine records the link. `T.activation(work)` looks it up by work identity and returns `a.opening()` if absent. Check the expected fact with `a.is_event` before reading its fields. Copying arguments alone gives the copy no claim on that occurrence.
@@ -82,7 +82,7 @@ Compose `T.library(profiles)` with the rulebook and add `inspect` to its definit
 * `T.source(AbilitySource,{event=Played,by="work",field="card"})` defines a query from work to a live optional reference. An earned reaction uses its own recorded source. A declaration supplies its Card. A copy has no such link of its own unless the game publishes one. A retired source leaves its historical identity on the receipt.
 * `T.sources` implements `State / Maintained / WhileApplicable` by filtering live source bindings when queried. With the same specification, `T.members` returns the matching member identities in source order, keeping the first occurrence of each member. Use this when one source can supply multiple distinct contributions. `T.transform` uses the standard replacement procedure for `Proposal / Transform` with an affected chooser and once-per-binding consideration. See standing properties and HP proposals.
 
-The default resolution dispositions distinguish `invalidated` when requirements fail before application and `failed` when an attempted effect does not complete. Both are recorded even if their optional game callbacks are omitted. The [loop example](../tests/features/loop_outcomes.lua) uses `a.work_is` to apply separate policies after work finishes. A recovered issue can coexist with a successful resolution.
+The default resolution dispositions distinguish `invalidated` when requirements fail before application and `failed` when an attempted effect does not complete. Both are recorded even if their optional game callbacks are omitted. The [loop example](../tests/features/outcomes/grouping/loop_outcomes.lua) uses `a.work_is` to apply separate policies after work finishes. A recovered issue can coexist with a successful resolution.
 
 For an effect implemented by a single direct Ability call, pass its name as `effect` and the desired recovery steps as `failed` to `T.resolve`. The resolver tests direct completion, so another use of the same Ability cannot hide failure. A failed requirement runs `invalid`. Both branches run `cleanup`. See Quali resolution.
 
@@ -136,7 +136,7 @@ Use `T.capture(work)` in a rule to find the capture or `a.opening()` if absent. 
 | `lapsed` | Game policy declined delivery before creating work. |
 | `stopped` | The scheduler closed before delivery. |
 
-The [routing test](../tests/features/capture.lua) compares cancellation before and after commitment. The [wave test](../tests/features/admission_waves.lua) restores a nested question and checks ordering and rollback.
+The [routing test](../tests/features/queue/control/capture.lua) compares cancellation before and after commitment. The [wave test](../tests/features/timing/execution/admission_waves.lua) restores a nested question and checks ordering and rollback.
 
 ### Transferring authority during target selection
 
@@ -160,15 +160,15 @@ Use `offer.work` and `session:event(offer.id)` from the trusted host. The interr
 
 The slot's `chooser` overrides the admission's `chooser`, which defaults to the work controller when that slot opens. Strata captures supplied entity targets once before the first slot opens. They belong to the controller at admission unless the author supplies a different `intentBy` reference. Only the matching chooser can use them.
 
-For entity slots, `items(targets,controller)` runs when offering and rechecking. For event slots, `items(work,targets,controller)` builds the offer and `accepts(event,targets,controller)` tests the reply. The controller expression always reads the current work. A handoff preserves the offered options. If an answer is no longer legal, admission follows its cancellation policy. See [the independent scenarios](../tests/features/timing_authority.lua) and [stale request checks](../tests/features/ability_timing.lua).
+For entity slots, `items(targets,controller)` runs when offering and rechecking. For event slots, `items(work,targets,controller)` builds the offer and `accepts(event,targets,controller)` tests the reply. The controller expression always reads the current work. A handoff preserves the offered options. If an answer is no longer legal, admission follows its cancellation policy. See [the independent scenarios](../tests/features/timing/execution/timing_authority.lua) and [stale request checks](../tests/features/timing/execution/ability_timing.lua).
 
-Use `local lead = S.Targets.bind("lead", people)` followed by `S.Targets.bind("peer", people, {exclude=lead})` for two distinct subjects. Exclusion preserves the original viewpoint. Use `anchor` when the second range should instead originate at the first selection. For independent pools the first offer leaves at least one distinct second candidate. [Pair projections](../tests/features/contract_target_exclusion.lua).
+Use `local lead = S.Targets.bind("lead", people)` followed by `S.Targets.bind("peer", people, {exclude=lead})` for two distinct subjects. Exclusion preserves the original viewpoint. Use `anchor` when the second range should instead originate at the first selection. For independent pools the first offer leaves at least one distinct second candidate. [Pair projections](../tests/features/targets/assignment/contract_target_exclusion.lua).
 
-If a later target depends on two earlier answers, the planner checks that the same assignment satisfies both dependencies. For example, a destination can be anchored at the first target while excluding the second. The [paid example](../tests/features/contract_target_joint.lua) checks 256 pairs of starting pools. An impossible request leaves the balance untouched. Eligibility can still change during payment or while a prompt is open.
+If a later target depends on two earlier answers, the planner checks that the same assignment satisfies both dependencies. For example, a destination can be anchored at the first target while excluding the second. The [paid example](../tests/features/targets/assignment/contract_target_joint.lua) checks 256 pairs of starting pools. An impossible request leaves the balance untouched. Eligibility can still change during payment or while a prompt is open.
 
 ### Choose a refinement from a work input
 
-Use a registered parent filter for a binding. Both branches of a policy must refine that same filter. In the [room example](../tests/features/contract_target_policy.lua), a valid pass lets the visitor choose any open room. The ordinary choice is a public room.
+Use a registered parent filter for a binding. Both branches of a policy must refine that same filter. In the [room example](../tests/features/targets/bindings/contract_target_policy.lua), a valid pass lets the visitor choose any open room. The ordinary choice is a public room.
 
 ~~~lua
 local policy = S.Targets.refinement("Pass", {
@@ -186,7 +186,7 @@ The `printed` decision records the authored branch for inspection. In a publishe
 
 ## Retarget an ordered selection
 
-Use `require("lua.standard").Selection.Retarget.define(name, spec)` to change a reference inside an existing pending list. One binding describes each eligible procedure. The rulebook chooses the binding key, authority, and what the complete amended selection must satisfy. The [delivery test](../tests/features/retarget.lua) transfers a buried copy to another dispatcher and checks both stops against the new controller's territory.
+Use `require("lua.standard").Selection.Retarget.define(name, spec)` to change a reference inside an existing pending list. One binding describes each eligible procedure. The rulebook chooses the binding key, authority, and what the complete amended selection must satisfy. The [delivery test](../tests/features/targets/bindings/retarget.lua) transfers a buried copy to another dispatcher and checks both stops against the new controller's territory.
 
 ```lua
 local edit=Retarget.define("Reassign",{
@@ -231,7 +231,7 @@ local deliver, preview = T.resolver("Deliver", "weight:int stops:list", {
 
 Query `session:query(actor, preview.name, {work})`. Compare the result with `T.admission` constants. An absent or mismatched entry returns `unavailable`. The optional `source` and `complete` gates can return `source` and `waiting` respectively. Retired targets, failed `requires` or a failed per-target `check` return `invalid`. Only `ready` passes all current gates. Put any reads that require complete, live targets in `requires` or `check`.
 
-A preview neither spends resources nor runs the effect. It can change after a response. At resolution the procedure checks again and follows the normal invalidation and cleanup path on failure. The rulebook chooses which results to publish. The [delivery test](../tests/features/retarget.lua) exercises a buried copy, a controller change, recovery and retirement.
+A preview neither spends resources nor runs the effect. It can change after a response. At resolution the procedure checks again and follows the normal invalidation and cleanup path on failure. The rulebook chooses which results to publish. The [delivery test](../tests/features/targets/bindings/retarget.lua) exercises a buried copy, a controller change, recovery and retirement.
 
 ## Editing a pending Program
 
@@ -255,7 +255,7 @@ Compose the library with the game after attaching its resolvers. Install the bas
 
 Initialize the list with the base template reference, whose `program.field` is zero. Assign permanent template references positive keys in fragment order. Keep these keys immutable. Call `program.bind(work,proc,slot)` after admission and again for each new copy with its inherited sequence. The rulebook checks authority and `program.supports(key)` before invoking `program.edit(key,work,part,replace)`. A true flag replaces the sequence, false appends. Only a changed sequence emits a receipt.
 
-Read `Pulses.initial` or `Pulses.current` by work identity. The current query uses the newest indexed change, falling back to the binding. For a full chronological account use `S.Program.changes(session,actor,"Pulses",work)`. Each change identifies its cause, part and before/after lists. The [independent example](../tests/features/program_composition.lua) includes copy, redirection, unavailable fragments, a shared local name, suspension and replay.
+Read `Pulses.initial` or `Pulses.current` by work identity. The current query uses the newest indexed change, falling back to the binding. For a full chronological account use `S.Program.changes(session,actor,"Pulses",work)`. Each change identifies its cause, part and before/after lists. The [independent example](../tests/features/queue/programs/program_composition.lua) includes copy, redirection, unavailable fragments, a shared local name, suspension and replay.
 
 ## Participants and eligibility
 
@@ -271,7 +271,7 @@ local players = pilots.eligible()
 
 Compose `pilots` once with the setup. The game allocates stable seats and defines the `enabled` field. Test membership with `pilots.member(subject)`. Trusted rules use `pilots.members()` for declared order, `pilots.from(seat)` for rotated order and `pilots.canAct(seat)` for current eligibility. Omit `eligible` to allow every member. The second return value of `definitions:participants` is the members query. It carries the same `eligible`, `from`, `next` and `canAct` calls. Passing a query explicitly always requests that query's list. Supply arguments before passing a parameterized query.
 
-`Pilot.next(seat)` starts after the given member and wraps. With seat 1 disabled, seat 2 follows both seat 3 and seat 1. A sole eligible participant succeeds itself. An outsider cannot anchor either traversal. An empty eligible order rejects a handoff. The [participant test](../tests/features/participants.lua) keeps ownership intact through delegation and restore.
+`Pilot.next(seat)` starts after the given member and wraps. With seat 1 disabled, seat 2 follows both seat 3 and seat 1. A sole eligible participant succeeds itself. An outsider cannot anchor either traversal. An empty eligible order rejects a handoff. The [participant test](../tests/features/match/participants/participants.lua) keeps ownership intact through delegation and restore.
 
 ## Required and optional input
 
@@ -283,7 +283,7 @@ a.may("amount", a.prompt("bid", a.controller(), 0, 4), {
 })
 ```
 
-Use `session:pending(actor)` to read the chooser's current request. Its `requirement` is `"must"` or `"may"`. Supply a value with `session:answer(actor,request,value)` or pass with `session:decline(actor,request)`. Both validate the current chooser, request and revision. [The auction](../tests/features/yield.lua) tests delegation, nested input, rejected resumption, save and replay.
+Use `session:pending(actor)` to read the chooser's current request. Its `requirement` is `"must"` or `"may"`. Supply a value with `session:answer(actor,request,value)` or pass with `session:decline(actor,request)`. Both validate the current chooser, request and revision. [The auction](../tests/features/player/prompts/yield.lua) tests delegation, nested input, rejected resumption, save and replay.
 
 Use `a.forced(a.prompt("fixed", chooser, 0, 0))` when policy can answer a mandatory question with exactly one legal result. Native execution records both the request and the chooser’s answer without waiting for another command. A wider range or multiple entries still require input. An optional offer always allows refusal, even with one entry.
 
@@ -314,7 +314,7 @@ The event declares the indexed subject argument, or the filter supplies `by`. A 
 
 If a visit can contain another visit of the same kind, have the close record its own opening as an event argument. Use `S.History.previous("Begin","End","opening")` when the closing fact is `End(opening:event)`. The third argument tells Strata where to find the paired opening. Without a matching close the interval contributes no occurrences.
 
-When you already hold both event handles, supply `during=S.History.interval(start,stop)` to `History.query` or `History.occurred`. The interval excludes the start and includes the stop. Equal or reversed bounds give no matches. The [interval test](../tests/features/history_intervals.lua) checks both forms after later activity, restore and replay.
+When you already hold both event handles, supply `during=S.History.interval(start,stop)` to `History.query` or `History.occurred`. The interval excludes the start and includes the stop. Equal or reversed bounds give no matches. The [interval test](../tests/features/history/projection/history_intervals.lua) checks both forms after later activity, restore and replay.
 
 A filter tests current membership first. To ask who was on the opposing team **at the time of the attack**, put the comparison inside the record predicate. Start with the roster so that former opponents are still candidates. This example uses a game where different teams are opponents.
 
@@ -329,9 +329,9 @@ local hostileAttacks=Filter("HostileAttacks",Units,{
 })
 ```
 
-`row:field(key)` reads a published argument. `row:work()` follows the occurrence to its resolving work. `row:at(subject,field)` projects a stored field at the occurrence. If a projected subject did not exist yet, that occurrence cannot satisfy the predicate. A matching hit ends predicate evaluation. For the open interval use `S.History.current(RoundStart)`. See the [team change test](../tests/features/contract_temporal.lua).
+`row:field(key)` reads a published argument. `row:work()` follows the occurrence to its resolving work. `row:at(subject,field)` projects a stored field at the occurrence. If a projected subject did not exist yet, that occurrence cannot satisfy the predicate. A matching hit ends predicate evaluation. For the open interval use `S.History.current(RoundStart)`. See the [team change test](../tests/features/history/projection/contract_temporal.lua).
 
-Use `Filter("Tools",people,{via=Storage})` to traverse a zone, indexed relation or ordered query for each person. Private intermediate filters can stay local. The result preserves parent order and then member order, keeping each identity once. A filter over an anchored query can use `origin=true` to anchor on the acting subject. See the [inventory test](../tests/features/relationships.lua).
+Use `Filter("Tools",people,{via=Storage})` to traverse a zone, indexed relation or ordered query for each person. Private intermediate filters can stay local. The result preserves parent order and then member order, keeping each identity once. A filter over an anchored query can use `origin=true` to anchor on the acting subject. See the [inventory test](../tests/features/state/membership/relationships.lua).
 
 For a rule with one known subject, `S.History.occurred(record,subject)` uses the same record constraint. For reductions, `S.History.query` accepts `by`, `match` and `during` to narrow the interval before evaluating a sum or distinct list. Simple existence uses indexed counts. Predicates and reductions that enumerate a window have the engine's 65,536 occurrence limit per selected bucket.
 
@@ -365,13 +365,13 @@ local recipient = S.Selection.define("Recipient", {
 
 Compose the fragment with the rulebook. Use `recipient.candidates(owner)` to query the pool and `recipient.select(owner)` to request a live reference. The latter builds `a.invoke("Recipient", owner)`. The native session evaluates the distinct pool, suspends for the chooser and validates the answer against both the offer and the current pool. A missing or invalid selection raises unavailability for the enclosing resolution to handle. Use `Selection.choose` for a custom fallback.
 
-A trusted host can inspect `session:record("Selection","Recipient")` for the candidate query, prompt, receipt and indexed `latest` query. The latter takes a work event and returns zero until a valid selection occurs. The receipt names the work, initial chooser and selected subject. Delegation and the actual respondent remain in the interaction journal. [Delegation and invalidation](../tests/features/resolution_select.lua) exercise this contract.
+A trusted host can inspect `session:record("Selection","Recipient")` for the candidate query, prompt, receipt and indexed `latest` query. The latter takes a work event and returns zero until a valid selection occurs. The receipt names the work, initial chooser and selected subject. Delegation and the actual respondent remain in the interaction journal. [Delegation and invalidation](../tests/features/queue/selection/resolution_select.lua) exercise this contract.
 
 Supply `count` for an exact number or `minimum` and `maximum` for a range. Either form returns a list, even for one item. Only a variable count requires a count prompt. Zero is a completed empty selection when permitted. Each request offers live candidates excluding prior picks. The rule checks the whole selected prefix after each response and publishes one list receipt on completion. Loss of an earlier pick or too few remaining choices fails the selection. Transfer affects the current question only. The default result follows answer order. Use `order="source"` to return the chosen identities in the final candidate pool's order.
 
 For a proposal that needs a single validated local before its intervention point, insert the steps returned by `S.Selection.requireOne("selected", {chooser=player, items=hand, prompt="discard"})` into the proposal checks. Read `a.var("selected")` in the effect. Quali Discard keeps empty, retired and invalidated reasons on Discard itself. This inline form has no separate selection fact.
 
-For one pending occurrence, supply a predicate over work events. This [delivery example](../tests/features/work_select.lua) asks the controller to review work owned by participant 2.
+For one pending occurrence, supply a predicate over work events. This [delivery example](../tests/features/queue/selection/work_select.lua) asks the controller to review work owned by participant 2.
 
 ```lua
 local review = S.Selection.define("DeliveryPick", {
@@ -391,7 +391,7 @@ local eligible = S.Selection.candidates(jobs, {level=2})
 local approved = S.Selection.from(jobs, "dispatch", {level=2, mode="all"})
 ```
 
-Lower these expressions through the owning declaration. The first returns the current ordered event list without selection authority. The second captures the entire set once without prompting, publishes the selection and applies the selector's policy to each occurrence. Bind the result with `a.let` before iterating it. In the Selection record, `latest(work)` locates a header with a count, even for an empty set. Each `member` fact links that header to one selected occurrence. [Dispatch, inspection and handoff](../tests/features/contract_selector.lua).
+Lower these expressions through the owning declaration. The first returns the current ordered event list without selection authority. The second captures the entire set once without prompting, publishes the selection and applies the selector's policy to each occurrence. Bind the result with `a.let` before iterating it. In the Selection record, `latest(work)` locates a header with a count, even for an empty set. Each `member` fact links that header to one selected occurrence. [Dispatch, inspection and handoff](../tests/features/queue/selection/contract_selector.lua).
 
 ### Named alternatives
 
@@ -402,7 +402,7 @@ local route = S.Selection.options("route", {
 }, dispatcher)
 ```
 
-Only the chosen branch runs. It can use the enclosing program's arguments and ask another question. Omit the chooser to use the selection policy. The authorized player's pending request carries the ordered option IDs. Answer with a one-based ordinal. A trusted host can read `session:record("Selection", "OptionsFor.route")` (or `Options.route` for the default chooser), query its `latest` by work and map the receipt's `selected` ordinal back through `options`. [Nested choice and replay](../tests/features/contract_options.lua).
+Only the chosen branch runs. It can use the enclosing program's arguments and ask another question. Omit the chooser to use the selection policy. The authorized player's pending request carries the ordered option IDs. Answer with a one-based ordinal. A trusted host can read `session:record("Selection", "OptionsFor.route")` (or `Options.route` for the default chooser), query its `latest` by work and map the receipt's `selected` ordinal back through `options`. [Nested choice and replay](../tests/features/player/prompts/contract_options.lua).
 
 ### Ordering and sampling
 
@@ -420,7 +420,7 @@ local audit = S.Selection.define("Audit", {
 
 `audit.select()` samples two distinct identities without replacement. Omit `count` for one reference. Omit `order` for draw order. Sampling uses the session stream, leaves the source untouched and makes no request. The selected fact contains `work` and `selected`. A sample has no chooser. Repeated candidate identities have one chance each. An invalid size fails before any draw. For an inclusive integer range use `a.sample(low, high)`. Use `S.Zone.shuffle` to change a stored order.
 
-An authored effect can also use `S.Selection.from(Open, "reserve", {mode="sample", count=2})`. The catalog compiles the selection from the existing filter. See [one filter for targeting, sampling and deliberate choice](../tests/support/filter_command.lua). The trusted Selection record identifies mode, cardinality, result type and ordering. The [interruption and random stream tests](../tests/features/selection_modes.lua) compare live and frozen offers, probes, rejected inputs and resumed results.
+An authored effect can also use `S.Selection.from(Open, "reserve", {mode="sample", count=2})`. The catalog compiles the selection from the existing filter. See [one filter for targeting, sampling and deliberate choice](../tests/support/filter_command.lua). The trusted Selection record identifies mode, cardinality, result type and ordering. The [interruption and random stream tests](../tests/features/selection/selection_modes.lua) compare live and frozen offers, probes, rejected inputs and resumed results.
 
 ### Distribution and dealing
 
@@ -430,9 +430,9 @@ local deal = S.Prefabs.deal("Deal", {
 })
 ```
 
-Compose the fragment once. Call `deal.allowed(owner)` for a pure admission query and `deal.distribute(owner)` to deal from that owner's list. Supply a roster expression or parameterless query. The default visits each recipient once per round in roster order. Use `order="blocks"` for consecutive shares. Both take an exact prefix, leave the suffix in place and append through the ordinary transfer with its paired departure and arrival. The prefab checks aggregate capacity and each planned transfer. It requires distinct owned list zones. The enclosing game controls command authority, visibility and any prior shuffle. [Two truck loads](../tests/features/distribution.lua) exercise both orders and a late refusal.
+Compose the fragment once. Call `deal.allowed(owner)` for a pure admission query and `deal.distribute(owner)` to deal from that owner's list. Supply a roster expression or parameterless query. The default visits each recipient once per round in roster order. Use `order="blocks"` for consecutive shares. Both take an exact prefix, leave the suffix in place and append through the ordinary transfer with its paired departure and arrival. The prefab checks aggregate capacity and each planned transfer. It requires distinct owned list zones. The enclosing game controls command authority, visibility and any prior shuffle. [Two truck loads](../tests/features/state/collections/distribution.lua) exercise both orders and a late refusal.
 
-Use `S.Distribution.define` for other assignments. Supply `items`, `recipients`, optional `perRecipient` (default one), and `apply(recipient, item, index)` returning steps. The supply and roster are pure list expressions or parameterless queries. Use `params` to accept a previously selected list as in the [lottery](../tests/features/sampled_distribution.lua). Optional `requires`, `accepts(recipient, amount)` and `canAssign(recipient, item, index)` check admission, the whole share and the individual assignment. Preflight uses the current state. Delivery freezes both sequences and runs synchronously in an atomic attempt. A later rejection rolls the input back. Resolve interactive choices before distribution.
+Use `S.Distribution.define` for other assignments. Supply `items`, `recipients`, optional `perRecipient` (default one), and `apply(recipient, item, index)` returning steps. The supply and roster are pure list expressions or parameterless queries. Use `params` to accept a previously selected list as in the [lottery](../tests/features/state/collections/sampled_distribution.lua). Optional `requires`, `accepts(recipient, amount)` and `canAssign(recipient, item, index)` check admission, the whole share and the individual assignment. Preflight uses the current state. Delivery freezes both sequences and runs synchronously in an atomic attempt. A later rejection rolls the input back. Resolve interactive choices before distribution.
 
 Inspect `session:record("Distribution", name)` for the query and fact names. Each `.assigned` fact carries the distribution event, one-based index, recipient and item. The `.completed` fact links the same event to the roster, delivered prefix and share size. These are trusted receipts. A player's access still follows the game's projection policy.
 
@@ -456,7 +456,7 @@ game = S.Match.install(game, "Route", {
 })
 ```
 
-The [shipping desk](../tests/features/beats.lua) supplies the clock, eligible seats and Delivery procedure. A declaration checks authority, queues the actor's work and hands priority to the next responder. By default, agreement resolves the newest item and reopens responses if work remains. Stage or scope restart invalidates earlier passes. Use ordinary [priority options](#priority-and-nested-response-windows) for responders, windows, cancellation and return of authority. Use `resolution={order="oldest",mode="all"}` for a pass-controlled drain. Ranked selection remains available through `S.Priority.define`.
+The [shipping desk](../tests/features/match/clock/beats.lua) supplies the clock, eligible seats and Delivery procedure. A declaration checks authority, queues the actor's work and hands priority to the next responder. By default, agreement resolves the newest item and reopens responses if work remains. Stage or scope restart invalidates earlier passes. Use ordinary [priority options](#priority-and-nested-response-windows) for responders, windows, cancellation and return of authority. Use `resolution={order="oldest",mode="all"}` for a pass-controlled drain. Ranked selection remains available through `S.Priority.define`.
 
 Use `review.pass` for the configured command name, `review.canPass()` and `review.canDeclare()` for authority, and `review.refresh()` to reconcile a changed roster. For an automatic queue, call `queue.drain()` in a trusted command or continuation. It selects the oldest live item after every completion and stops when empty. A private choice suspends that same drain. `limit` bounds the number of iterations. `queue.resolve()` processes one item. The game decides who can start either operation.
 
@@ -470,9 +470,9 @@ Both prefabs use `S.Pending.define` over the session's single work list. Two dec
 
 Install `S.Match` after supplying the stage procedures and gameplay commands. When given a clock or pending declaration, installation adds it once or reuses the identical declaration in the book. Independently built declarations with the same name conflict. A clock declaration supplies the default match scope. A string looks up an already composed declaration. With a clock name supply `scope` explicitly. Ordinary `S.compose` still rejects duplicate records.
 
-Use `clock.at(stage)`, `clock.within(group)`, `clock.enter(stage)` and `clock.advance(manualStage)` in trusted rules. Translate codes and names at setup with `clock.code(stage)`, `clock.stageName(code)` and `clock.contains(group, stage)`. For a planned continuation, `clock.destination(stage, fallback)` projects the selected destination code, including a [deferred return](../tests/features/clock_routes.lua). It returns the supplied fallback while inactive or transitioning. Choose a fallback outside the useful codes. Quali Movement supplies its own checks for authority and pending work.
+Use `clock.at(stage)`, `clock.within(group)`, `clock.enter(stage)` and `clock.advance(manualStage)` in trusted rules. Translate codes and names at setup with `clock.code(stage)`, `clock.stageName(code)` and `clock.contains(group, stage)`. For a planned continuation, `clock.destination(stage, fallback)` projects the selected destination code, including a [deferred return](../tests/features/match/clock/clock_routes.lua). It returns the supplied fallback while inactive or transitioning. Choose a fallback outside the useful codes. Quali Movement supplies its own checks for authority and pending work.
 
-A [relay station](../tests/features/match.lua) automatically loads and unloads deliveries. Only the dispatcher can authorize departure.
+A [relay station](../tests/features/match/participants/match.lua) automatically loads and unloads deliveries. Only the dispatcher can authorize departure.
 
 ```lua
 local game = S.Match.install(book, "Relay", {
@@ -522,7 +522,7 @@ Score victory ends when any participant meets or exceeds the threshold. Two simu
 
 Choose when the game has enough information to decide. Call `victory.check()` inside a trusted rule, subscribe with `on="LegEnded"`, or pass a settlement declaration as `on` to wait for its final wave. For several boundaries supply `checks={{name="Full", also=exhausted}, {name="Immediate", on={event="HPChange", when=lethal}}}` instead of a single `on`. Last standing adds the `also(player)` loss predicate only at that checkpoint. Quali can check a Champion immediately while allowing both players to draw before checking Timeline exhaustion.
 
-`victory.active()` tests whether the result is still open. `victory.preview("Full")` predicts the same decision as `victory.check("Full")`. Omit the name for the first checkpoint. Zero means no new decision. For N participants, codes 1 through N refer to positions in the frozen roster. N+1 means the game ended without a unique winner. Use `S.Match.result` with named checks providing `qualifies(player)` and `decide(qualified, players)` to choose other rules, as in the [exact score example](../tests/features/match_results.lua).
+`victory.active()` tests whether the result is still open. `victory.preview("Full")` predicts the same decision as `victory.check("Full")`. Omit the name for the first checkpoint. Zero means no new decision. For N participants, codes 1 through N refer to positions in the frozen roster. N+1 means the game ended without a unique winner. Use `S.Match.result` with named checks providing `qualifies(player)` and `decide(qualified, players)` to choose other rules, as in the [exact score example](../tests/features/match/participants/match_results.lua).
 
 The first decision writes the result field, enters the terminal stage and runs [terminal cleanup](#settlement-and-replacement-decisions). It then publishes `Result.decided(outcome, checkpoint, players, qualified)`, optionally emits a game fact named by `event` with the outcome code, and cancels work queued by these listeners. Supply `field`, `visibility` and `cleanup` for game-specific storage, exposure and disposition. Trusted scripts should stop scheduling play after the decision.
 
@@ -563,7 +563,7 @@ Put a parameterless continuation on a stage with `automatic` or `released`. Use 
 
 `Route.in.leg()` and `Route.in.manual()` are generated predicates. `S.Match.inspect` returns `path` from outermost scope through leaf, `groups` for all matching scopes and sets, and `holds` for active reasons in the held state. A single `hold` expression uses the key `default`. The game can expose a private request independently when the state is `input`. Inspect `session:record("Route.groups","operating")` for the selected stages.
 
-[Repeated leg and restore](../tests/features/clock_scopes.lua) · [Outcome-dependent continuation](../tests/features/loop_outcomes.lua) · Quali schedule
+[Repeated leg and restore](../tests/features/match/clock/clock_scopes.lua) · [Outcome-dependent continuation](../tests/features/outcomes/grouping/loop_outcomes.lua) · Quali schedule
 
 ### Scope visits and continuation choices
 
@@ -584,7 +584,7 @@ Use `automatic={to="inspect"}` for a single edge or give a continuation ordered 
 
 Execution records the choice once, runs shared `before` steps, runs branch-specific `before` steps and enters the destination. A pending answer can suspend those steps. Another transition on the same clock is rejected while those steps or entry are in progress. Allowed edits to other state cannot redirect the chosen branch. Pass the source stage's beginning event as `boundary` to read the recorded `event`, `boundary`, `from`, `branch` and `to`. A missing decision returns `nil`. Named procedures remain available for custom work and do not automatically record a branch.
 
-[Scope crossing and restart tests](../tests/features/clock_visits.lua)
+[Scope crossing and restart tests](../tests/features/match/clock/clock_visits.lua)
 
 ### Deferred destinations
 
@@ -604,7 +604,7 @@ A branch marked `resume=true` matches only at the stage named by the innermost p
 
 The current return is available as `S.Match.inspect(session,actor,"Run").deferred` and through the generated `Route.returnFrame` query on clocks with deferred edges. The frame identifies its source boundary, parent frame, return stage and destination. A committed `S.Time.choice` includes the new `deferred` receipt or the exact `resumed` handle. The selected branch claims or creates the return before its `before` steps run. A pause preserves that decision and a rejected transaction restores it. The `Route.chosen` fact includes trailing `cause` and `frame` event arguments.
 
-The trusted procedure `Route.abandon` clears all outstanding returns for this clock and emits `Route.abandoned` with the old head. Match completion does this automatically. Hold and release authority still belong to the game. The [nested route](../tests/features/clock_routes.lua) and [extra turn](../tests/features/extra_turn.lua) tests cover both termination and deliberate cancellation.
+The trusted procedure `Route.abandon` clears all outstanding returns for this clock and emits `Route.abandoned` with the old head. Match completion does this automatically. Hold and release authority still belong to the game. The [nested route](../tests/features/match/clock/clock_routes.lua) and [extra turn](../tests/features/match/clock/extra_turn.lua) tests cover both termination and deliberate cancellation.
 
 ## Priority and nested response windows
 
@@ -628,7 +628,7 @@ window = clock.within("leg"),
 passBoundary = a.invoke(clock.scopes.leg.visit),
 ```
 
-Moving from departure to inspection preserves that agreement. Restarting the leg requires new passes. To require fresh passes on each stage instead, use `passBoundary=a.invoke("Route.boundary")`. The expression must return an event. Zero closes passing when a boundary is required. A reaction to the final pass can change the boundary and prevent completion. Each `PassRecorded` fact includes the event in `boundary`, or zero for an unscoped cycle. Roster, response frame and work checks still apply. See [priority across visits](../tests/features/priority_visits.lua).
+Moving from departure to inspection preserves that agreement. Restarting the leg requires new passes. To require fresh passes on each stage instead, use `passBoundary=a.invoke("Route.boundary")`. The expression must return an event. Zero closes passing when a boundary is required. A reaction to the final pass can change the boundary and prevent completion. Each `PassRecorded` fact includes the event in `boundary`, or zero for an unscoped cycle. Roster, response frame and work checks still apply. See [priority across visits](../tests/features/match/priority/priority_visits.lua).
 
 By default an agreement resolves the newest entry. Set `resolution={mode="all", order="oldest", limit=64}` to drain up to 64 entries in arrival order. Exceeding the bound rolls back the input. For ranked selection supply `tiers` and a `tie` of `"oldest"` or `"newest"` in place of `order`. The game can supply `cancelWhen` to cancel selected work.
 
@@ -640,9 +640,9 @@ If a cancellation or withdrawal empties the queue during resolution, removal pol
 
 For oldest or newest first resolution, set `controllerAt="removal", publishOnRemoval=true` in `resolution` to expose the successor as the agreed item leaves. A suspended resolution shows the new holder while `canPass` and `canDeclare` remain false. If responders vary by work, supply an explicit `afterResolution` successor. Settlement still reconciles later removals and responses. Ranked resolution publishes at settlement.
 
-Trusted rules can use `a.work_controller(work,through)` and `a.work_handoff(work,through)` after an entry leaves the queue. Omit `through` for the latest state. Check that a historical identity still exists before recovering it as a live reference. The [controller history example](../tests/features/work_control.lua) covers a buried entry, copies, rollback, restore and retirement.
+Trusted rules can use `a.work_controller(work,through)` and `a.work_handoff(work,through)` after an entry leaves the queue. Omit `through` for the latest state. Check that a historical identity still exists before recovering it as a live reference. The [controller history example](../tests/features/queue/control/work_control.lua) covers a buried entry, copies, rollback, restore and retirement.
 
-Each pass records the queue revision, frame, roster, holder, successor, consecutive count and top occurrence. Editing even a buried entry invalidates earlier passes. A new response, a changed roster, another queue edit or a new frame interrupts a drain. Closing a child frame preserves its parent's pending work. [Policy tests](../tests/features/priority_policy.lua) · [Three-player example](../tests/features/priority.lua) · Quali policy
+Each pass records the queue revision, frame, roster, holder, successor, consecutive count and top occurrence. Editing even a buried entry invalidates earlier passes. A new response, a changed roster, another queue edit or a new frame interrupts a drain. Closing a child frame preserves its parent's pending work. [Policy tests](../tests/features/match/priority/priority_policy.lua) · [Three-player example](../tests/features/match/priority/priority.lua) · Quali policy
 
 ## Registering reactions
 
@@ -654,7 +654,7 @@ Call `scheduler:bind(timing, event, key, procedure, condition, admit)` for each 
 
 A player can have permission to act, pay a cost, then lose the source before the effect starts. Treat admission and execution as separate decisions. A client can show the player why an action is available now. Strata checks again when the command arrives and when its work resolves.
 
-Start with a [targeted command](targets.md#a-complete-targeted-command) when the rule is to check the inputs, pay and apply an effect. Use `S.Declaration.define` when the game needs its own steps between payment and admission. It includes the chosen timing profile and the declaration queries. Several declarations can use the same profile. A game that calls the lower-level `Declaration.commit` directly must include `Declaration.library()` in its book. The [dispatch example](../tests/features/declaration.lua) uses the same Spend operation for a payment and an effect. Only the payment creates a debit receipt.
+Start with a [targeted command](targets.md#a-complete-targeted-command) when the rule is to check the inputs, pay and apply an effect. Use `S.Declaration.define` when the game needs its own steps between payment and admission. It includes the chosen timing profile and the declaration queries. Several declarations can use the same profile. A game that calls the lower-level `Declaration.commit` directly must include `Declaration.library()` in its book. The [dispatch example](../tests/features/timing/execution/declaration.lua) uses the same Spend operation for a payment and an effect. Only the payment creates a debit receipt.
 
 ```lua
 local dispatch = S.Declaration.define("Dispatch", {
@@ -672,7 +672,7 @@ local dispatch = S.Declaration.define("Dispatch", {
 
 The trusted host can use `Dispatch.allowed` and `Dispatch.play`. Both check the declared requirements, timing and payment plan in order. Include any required prepayment pool checks in `requires`. A later change can invalidate a previously viable offer. A rejected command leaves no commitment.
 
-Use a `Payment.All` plan or a named `Payment.Any` fragment. Compose the named fragment once alongside the declaration, using matching parameter names. The [two-prompt test](../tests/features/declaration_methods.lua) chooses a payment method, incurs a nested fee, then selects a destination. The outer declaration retains its own receipt.
+Use a `Payment.All` plan or a named `Payment.Any` fragment. Compose the named fragment once alongside the declaration, using matching parameter names. The [two-prompt test](../tests/features/payment/consent/declaration_methods.lua) chooses a payment method, incurs a nested fee, then selects a destination. The outer declaration retains its own receipt.
 
 The coordinator freezes the actor, source and origin identities before charging. It applies optional `represent` steps, publishes `Declaration.committed`, runs `settle`, and tests `viable` once. Only a viable declaration runs `prepare` and enters timing admission. The push precedes the first targeting prompt. A rulebook with multiple input routes can share one trusted `Declaration.commit` implementation through `Declaration.route`. These split routes must supply their own complete preflight checks.
 
@@ -699,7 +699,7 @@ For a price that changes with the board, `Payment.pricing` accepts `layers` keye
 
 ### Quantities, resources and allowances
 
-Choose a quantity for a count that can change, a resource for a quantity that can also pay costs, or an allowance for a right that renews. Each declaration produces a fragment for `S.compose`. It grants no player authority. The [courier](../tests/features/quantities.lua) spends fuel and a shift permit together.
+Choose a quantity for a count that can change, a resource for a quantity that can also pay costs, or an allowance for a right that renews. Each declaration produces a fragment for `S.compose`. It grants no player authority. The [courier](../tests/features/payment/accounts/quantities.lua) spends fuel and a shift permit together.
 
 ```lua
 local tank = S.Resource.define("Fuel", {initial=5, minimum=1, maximum=8, visibility="self"})
@@ -728,7 +728,7 @@ Here `courier` supplies both costs and `payer` answers. Compose the clock, tank,
 
 Give an allowance exactly one renewal rule. A clock `beat` follows a stage or enclosing scope. A `boundary` takes an event expression or a function of the subject, such as `dock.current`. Zero means inactive. A new opening renews even when the label repeats. For either form, project usage through the query because old storage can survive the visit. With `manual=true`, each `renew(unit)` opens a fresh interval and resets the counter, which can have its own `visibility`. The first renewal enables use.
 
-Private payment offers bind scoped charges to the supplier and opening. Expired consent cannot spend the new allowance. A direct choice rechecks the chosen method, so a different valid method can still succeed. Use [Once](#reserving-a-once-per-boundary-response) to hold a single opportunity pending a decision, or [allocation holds](../tests/features/obligation_accounts.lua) to reserve a quantity across obligations. See the [workshop and ferry tests](../tests/features/allowances.lua).
+Private payment offers bind scoped charges to the supplier and opening. Expired consent cannot spend the new allowance. A direct choice rechecks the chosen method, so a different valid method can still succeed. Use [Once](#reserving-a-once-per-boundary-response) to hold a single opportunity pending a decision, or [allocation holds](../tests/features/payment/accounts/obligation_accounts.lua) to reserve a quantity across obligations. See the [workshop and ferry tests](../tests/features/payment/accounts/allowances.lua).
 
 The Quali HP resource supplies its existing Field, subject and procedure names, sets `publish=false` and supplies `paid(target,n)` for linked HP facts. Damage, Life Loss, Heal and Life Gain retain their own rules. Step and Turn use visible counters with explicit renewal. Quali disables generic consumption facts so that movement correction retains its existing evidence contract.
 
@@ -790,13 +790,13 @@ local purchase = R.action("Buy", plan)
 local receipts = Payment.library({ "Spend" })
 ```
 
-Compose `purchase` and `receipts` with the book. Query `Buy.allowed` before committing. `Payment.Resource` accepts a variable amount, an optional pure `adjust(base)` expression builder and a minimum of one by default. With `minimum = 0`, a waiver records the adjustment and skips the debit. [Shared balances](../tests/features/payment_capacity.lua) reserve the sum of adjusted charges across operations. A direct field read groups by field and account. A symbolic balance query with one reference parameter groups by query and the account it reads. Other computed balances default to the operation and supplier. Give different formulas or methods the same `pool` name and `account` expression when they draw from the same balance. Each contributing operation retains its own receipt. `Payment.Operation` checks readiness before calling a one-subject operation.
+Compose `purchase` and `receipts` with the book. Query `Buy.allowed` before committing. `Payment.Resource` accepts a variable amount, an optional pure `adjust(base)` expression builder and a minimum of one by default. With `minimum = 0`, a waiver records the adjustment and skips the debit. [Shared balances](../tests/features/payment/selection/payment_capacity.lua) reserve the sum of adjusted charges across operations. A direct field read groups by field and account. A symbolic balance query with one reference parameter groups by query and the account it reads. Other computed balances default to the operation and supplier. Give different formulas or methods the same `pool` name and `account` expression when they draw from the same balance. Each contributing operation retains its own receipt. `Payment.Operation` checks readiness before calling a one-subject operation.
 
-For an exact receipt, supply a `committed(receipt)` builder to `Payment.All` or `Payment.Any`. It returns steps compiled into the chosen plan immediately after the commitment fact. For example, `committed=function(receipt) return {a.emit("Purchased",receipt)} end` links the purchase to the precise bill even if the same supplier spends again. Queries and unsuccessful commitments run no completion steps. [Alternative methods](../tests/features/payment.lua) · Quali declaration
+For an exact receipt, supply a `committed(receipt)` builder to `Payment.All` or `Payment.Any`. It returns steps compiled into the chosen plan immediately after the commitment fact. For example, `committed=function(receipt) return {a.emit("Purchased",receipt)} end` links the purchase to the precise bill even if the same supplier spends again. Queries and unsuccessful commitments run no completion steps. [Alternative methods](../tests/features/payment/costs/payment.lua) · Quali declaration
 
 ### Payment during resolution
 
-Use `Payment.Resolution` when the payer decides while an ability is already resolving. The [port example](../tests/features/resolution_payment.lua) charges a pilot while a dispatcher resolves a voyage.
+Use `Payment.Resolution` when the payer decides while an ability is already resolving. The [port example](../tests/features/payment/consent/resolution_payment.lua) charges a pilot while a dispatcher resolves a voyage.
 
 ```lua
 local pilot, vessel = a.arg("pilot"), a.arg("vessel")
@@ -815,7 +815,7 @@ Compose `lock` with the game and its payment library. Use `lock.allowed(pilot,ve
 
 An optional payment asks the payer to accept or decline, even if only decline is available. The offer describes the options at the time of asking. Acceptance checks the original payer and source against live terms. If eligibility changed, the answer is rejected and the original offer stays open. Omit `optional` to require payment. Unaffordable mandatory payment ends the effect through the ordinary unavailable path. A named `Payment.Any` plan can still ask for a method after acceptance. Compose that plan alongside the resolution definition.
 
-A resolution inherits the inputs of its `Payment.Any` plan. A wrapper may supply extra arguments or reorder the named inputs while retaining their types. With an explicit `choice`, optional consent covers the option shown when asking. If an interrupt changes that option, acceptance fails even if both options are affordable. The payer can still decline. [Consent test](../tests/features/payment_consent.lua)
+A resolution inherits the inputs of its `Payment.Any` plan. A wrapper may supply extra arguments or reorder the named inputs while retaining their types. With an explicit `choice`, optional consent covers the option shown when asking. If an interrupt changes that option, acceptance fails even if both options are affordable. The payer can still decline. [Consent test](../tests/features/payment/consent/payment_consent.lua)
 
 `Payment.inspectResolution(s,actor,work,ordinal)` returns the latest decision by default. It identifies the exact step, payer, source, status and any committed receipt. The status is `paid`, `declined` or `unavailable`. An unanswered question has no decision. A rejected answer creates none. Read the receipt with `Payment.inspect` on the trusted host.
 
@@ -858,7 +858,7 @@ Payment.Selection{
 
 For a declaration that needs the first selected object later, add `bind="part"`. [Named payment results](targets.md#named-payment-results) handle the prompt, waiver and receipt inspection. Eligibility checks run before exposing choices. A refusal can name `part` as its parameter without replacing the check for the selected object.
 
-A selection reserves distinct objects, one receipt line per object. The lower-level `selected` expression occupies the first slot and accepts a `waived` predicate to validate a custom representation of a zero cost. Remaining choices are exclusive and precede all spending. The [counted reservation test](../tests/features/payment_counts.lua) checks overlapping pools, an impossible demand, a forced answer, restoration and replay. `a.selection_options(reserved,pools,true)` checks feasibility. Omit the final flag to ask which objects can fill the first outstanding slot. Each pool has an `items` list and a `count` expression.
+A selection reserves distinct objects, one receipt line per object. The lower-level `selected` expression occupies the first slot and accepts a `waived` predicate to validate a custom representation of a zero cost. Remaining choices are exclusive and precede all spending. The [counted reservation test](../tests/features/payment/selection/payment_counts.lua) checks overlapping pools, an impossible demand, a forced answer, restoration and replay. `a.selection_options(reserved,pools,true)` checks feasibility. Omit the final flag to ask which objects can fill the first outstanding slot. Each pool has an `items` list and a `count` expression.
 
 ### Deferred Watch responses
 
@@ -872,13 +872,13 @@ local offers = S.WatchSnapshot("Offers", {
 })
 ```
 
-Compose this with `S.Bindings.library`. Use `Offers.matches` for projection. `Offers.capture` returns the opening event when nothing matches. Otherwise it publishes a snapshot. Call `Offers.commit(snapshot)` once on acceptance to spend finite uses. The rulebook decides when to commit and whether to discard an unaccepted proposal. A copy can retain the same snapshot without committing again. Read the original bindings through `offers.items(snapshot)` and their historical fields through `a.at(snapshot,a.id(item),field)`. The [standalone test](../tests/features/watch_snapshot.lua) covers rollback, duplicate commitment, a later registration and replay.
+Compose this with `S.Bindings.library`. Use `Offers.matches` for projection. `Offers.capture` returns the opening event when nothing matches. Otherwise it publishes a snapshot. Call `Offers.commit(snapshot)` once on acceptance to spend finite uses. The rulebook decides when to commit and whether to discard an unaccepted proposal. A copy can retain the same snapshot without committing again. Read the original bindings through `offers.items(snapshot)` and their historical fields through `a.at(snapshot,a.id(item),field)`. The [standalone test](../tests/features/intervention/bindings/watch_snapshot.lua) covers rollback, duplicate commitment, a later registration and replay.
 
 ### Continuous adjustments and attribution
 
-A [modifier definition](../tests/features/modifier_evidence.lua) generates a value query and a separate contributor query from the same ordered layers. A layer can select indexed grants with `kind` or supply a live list expression through `bindings(target)`. An optional `where(item,current)` tests the running value. A custom `value(item,current)` replaces the default strength field.
+A [modifier definition](../tests/features/intervention/bindings/modifier_evidence.lua) generates a value query and a separate contributor query from the same ordered layers. A layer can select indexed grants with `kind` or supply a live list expression through `bindings(target)`. An optional `where(item,current)` tests the running value. A custom `value(item,current)` replaces the default strength field.
 
-A layer with [`distinctBy="vendor"`](../tests/features/distinct_modifiers.lua) selects the first candidate for each vendor before testing `where`. Filter out ineligible offers in `bindings` if another offer from that vendor should take over. Grouping starts over on each layer. A grouped candidate still has its own identity and can appear in the contributor query. Native `a.unique_by(items,field)` performs the same selection on any supplied list of live references.
+A layer with [`distinctBy="vendor"`](../tests/features/intervention/bindings/distinct_modifiers.lua) selects the first candidate for each vendor before testing `where`. Filter out ineligible offers in `bindings` if another offer from that vendor should take over. Grouping starts over on each layer. A grouped candidate still has its own identity and can appear in the contributor query. Native `a.unique_by(items,field)` performs the same selection on any supplied list of live references.
 
 ```lua
 local price = S.Modifiers.define("Price", {
@@ -893,17 +893,17 @@ local charge = S.Payment.Resource {
 
 Compose `price` with the game. `Price(buyer,n)` computes the amount. `Price.contributors(buyer,n)` returns distinct identities in order of first change, omitting suppressed and ineffective entries. It uses the native scan collector to gather each layer's contributors without copying a growing list for every candidate. The contributor query evaluates the layers separately. It runs on request or when freezing attributed payment terms. Ordinary affordability checks only request the amount.
 
-By default `price.quote` gives `adjust` the amount and its contributors. Existing single-expression adjustments still work. Each `Payment.inspect` adjustment includes a detached `contributors` list, frozen before `Payment.opened`. Contributions that cancel out still appear in the receipt. For an integer modifier quote, `adjustments[i].changes` preserves each effective numeric step in application order. A step includes `event`, `binding`, the one-based `layer` and the running values `before` and `after`. One binding can occur twice here while appearing once in `contributors`. For example, a fee and a cap on the same license can take a quantity from 4 to 7 and back to 4. See [suspended payment with two layers](../tests/features/payment_layers.lua).
+By default `price.quote` gives `adjust` the amount and its contributors. Existing single-expression adjustments still work. Each `Payment.inspect` adjustment includes a detached `contributors` list, frozen before `Payment.opened`. Contributions that cancel out still appear in the receipt. For an integer modifier quote, `adjustments[i].changes` preserves each effective numeric step in application order. A step includes `event`, `binding`, the one-based `layer` and the running values `before` and `after`. One binding can occur twice here while appearing once in `contributors`. For example, a fee and a cap on the same license can take a quantity from 4 to 7 and back to 4. See [suspended payment with two layers](../tests/features/payment/costs/payment_layers.lua).
 
 Rulebook programs can query `Payment.changeCount(adjustment)` and `Payment.changeAt(adjustment,ordinal)` using the adjustment event. Ordinal 1 retrieves the newest change. Each `Payment.change` fact links back to that adjustment. A custom adjustment that supplies only a final price leaves the list empty. The contributor pass captures the numeric steps before choices, grant consumption and opening listeners. Publication takes place with the adjustment inside the payment transaction. An aborted payment retains no change facts.
 
 A modifier layer may supply `claim(binding,initial,before,after)` to specify when a finite binding spends one use. The initial value is the price entering this layer. The other two values surround the individual edit. `where` must also match. A layer can therefore spend all discounts that saw a positive initial cost even if the first discount covered it. The generated `Price.claims` query and third return from `price.quote` name those bindings. Queries and rejected payments spend nothing.
 
-Pass the entire quote through `Payment.Resource.adjust`. `Payment.All` freezes the uses alongside the contributors, finishes payment choices, then consumes each distinct binding once before publishing `Payment.opened`. This prevents a nested purchase from taking the outer payment’s use. The receipt’s `adjustments[i].uses` retains the identities for that term even after retirement. With `skipEmpty=true`, a plan with no debit, contributor or spent use produces no payment receipt. [Nested two-instrument payment](../tests/features/payment_claims.lua)
+Pass the entire quote through `Payment.Resource.adjust`. `Payment.All` freezes the uses alongside the contributors, finishes payment choices, then consumes each distinct binding once before publishing `Payment.opened`. This prevents a nested purchase from taking the outer payment’s use. The receipt’s `adjustments[i].uses` retains the identities for that term even after retirement. With `skipEmpty=true`, a plan with no debit, contributor or spent use produces no payment receipt. [Nested two-instrument payment](../tests/features/payment/costs/payment_claims.lua)
 
 ### Alternative instruments
 
-[Payment.Any](../tests/features/payment.lua) compiles one plan per alternative. Supply a one-based integer `choice` for direct selection, or [distinct method references](../tests/features/payment_choices.lua) for automatic discovery. For example, assume `Spend` consumes credits, `Return` accepts a payer and an item, and entities 5 and 6 identify methods.
+[Payment.Any](../tests/features/payment/costs/payment.lua) compiles one plan per alternative. Supply a one-based integer `choice` for direct selection, or [distinct method references](../tests/features/payment/selection/payment_choices.lua) for automatic discovery. For example, assume `Spend` consumes credits, `Return` accepts a payer and an item, and entities 5 and 6 identify methods.
 
 ```lua
 local checkout = Payment.Any("Checkout", {
@@ -919,7 +919,7 @@ local checkout = Payment.Any("Checkout", {
 })
 ```
 
-`Checkout.options` returns only affordable methods. `Checkout.allowed` tests whether any method remains. Calling `Checkout` asks the payer to choose when needed. A selection may supply a fixed `selected` reference. Remaining slots reserve distinct subjects before spending. The native [matching query](../tests/features/distinct_options.lua) removes choices that would leave a later slot impossible. One viable option is automatic. Multiple options suspend with a protected question. Failed inputs roll back. Later game outcomes such as a Fizzle can leave a completed payment intact.
+`Checkout.options` returns only affordable methods. `Checkout.allowed` tests whether any method remains. Calling `Checkout` asks the payer to choose when needed. A selection may supply a fixed `selected` reference. Remaining slots reserve distinct subjects before spending. The native [matching query](../tests/features/selection/distinct_options.lua) removes choices that would leave a later slot impossible. One viable option is automatic. Multiple options suspend with a protected question. Failed inputs roll back. Later game outcomes such as a Fizzle can leave a completed payment intact.
 
 ### Receipts and reversal
 
@@ -930,15 +930,15 @@ local bill = Payment.inspect(s, actor, receipt)
 
 Use `Payment.by.payer` for payer history. Ordinal 1 is newest. Zero means no matching receipt. The trusted host gets a detached record with stable payer, source and cause, ordered `adjustments` and `lines`, and completion and reversal events. It may contain private selections. Publish only the fields authorized for the viewer.
 
-An instrument with `returnsDebit=true` returns an event handle from its operation. The line retains that exact handle as `debit`. [Payment.reversal](../tests/features/payment_reversal.lua) takes an `authorize(payer,source,receipt)` predicate and per-operation `eligible(line)` and `compensate(line)` builders. It rejects missing handlers, empty or incomplete payments and repeat reversals. It checks the whole receipt before reserving it and compensates in reverse order. Compensation is synchronous and atomic. An attempted suspension fails. The game decides what restitution is legal.
+An instrument with `returnsDebit=true` returns an event handle from its operation. The line retains that exact handle as `debit`. [Payment.reversal](../tests/features/payment/settlement/payment_reversal.lua) takes an `authorize(payer,source,receipt)` predicate and per-operation `eligible(line)` and `compensate(line)` builders. It rejects missing handlers, empty or incomplete payments and repeat reversals. It checks the whole receipt before reserving it and compensates in reverse order. Compensation is synchronous and atomic. An attempted suspension fails. The game decides what restitution is legal.
 
 Quali payment policy selects ownership, Energy reduction and debit order. Lethal payment test follows a receipt across departure.
 
 ## Deferred reactions and resource attribution
 
-[Reactions.on](../lua/standard/timing/reactions/dispatch.lua) builds one listener for an authored fact. Supply its subject, membership query, controller, route family, key and argument expressions. The engine filters the selected members against the family. Stable order uses the supplied list order. Controller order asks which to enqueue next, with the last choice at the top of the stack. The game chooses whether pending work is linked to source lifetime. The [dispatch test](../tests/features/dispatch.lua) saves mid-choice, changes ownership and retires a binding after earning.
+[Reactions.on](../lua/standard/timing/reactions/dispatch.lua) builds one listener for an authored fact. Supply its subject, membership query, controller, route family, key and argument expressions. The engine filters the selected members against the family. Stable order uses the supplied list order. Controller order asks which to enqueue next, with the last choice at the top of the stack. The game chooses whether pending work is linked to source lifetime. The [dispatch test](../tests/features/timing/reactions/dispatch.lua) saves mid-choice, changes ownership and retires a binding after earning.
 
-For [owner ordering](../tests/features/owner_order.lua), choose `T.OwnerOrder` on an Event profile or `order="owner"` on a direct listener. Supply one `subject`, its combined `members(subject)`, an ordered participant list `owners`, and selectors `owner(member,source)` and `controller(subject,member,source)`. Each owner orders its eligible bindings privately. A singleton skips the prompt. A missing owner rejects the input. Strata freezes source, controller and owner before the first choice. After all choices the channel receives `arguments(member,source,controller,cause,owner)`. Other fields read by that builder remain live. [Priority tests](../tests/features/priority_policy.lua) also cover a child window that hands off priority and finishes before the parent returns.
+For [owner ordering](../tests/features/timing/reactions/owner_order.lua), choose `T.OwnerOrder` on an Event profile or `order="owner"` on a direct listener. Supply one `subject`, its combined `members(subject)`, an ordered participant list `owners`, and selectors `owner(member,source)` and `controller(subject,member,source)`. Each owner orders its eligible bindings privately. A singleton skips the prompt. A missing owner rejects the input. Strata freezes source, controller and owner before the first choice. After all choices the channel receives `arguments(member,source,controller,cause,owner)`. Other fields read by that builder remain live. [Priority tests](../tests/features/match/priority/priority_policy.lua) also cover a child window that hands off priority and finishes before the parent returns.
 
 ### Credits and deferred costs
 
@@ -968,7 +968,7 @@ Compose `units` and `cost` once with the rulebook. Here entity 4 is a neutral de
 | `Cost.active(receipt)`, `Cost.balance(receipt)`, `Cost.payable(receipt)` | Distinguish an inactive receipt, an outstanding amount and whether settlement would charge or release it. |
 | `Cost.settle(receipt)` | Closes the live entry before listeners run. Charges the remaining amount if eligible and returns true. Otherwise releases the hold, restores the original debit and returns false. An inactive commitment rejects settlement. |
 
-Open, transfer, adjust and direct debit each have a matching `.allowed` query. `S.Payment.inspectObligation(s,actor,"Cost",receipt)` returns the original terms, chronological edits, status and exact initial and final debit handles. The account receiving compensation must still exist. A game with different restitution rules can supply custom `debit` and `compensate` builders instead of an allocation. That game owns its capacity policy. The debit builder's optional second result is the event supplied as the fourth compensation argument. [Shared account and rollback tests](../tests/features/obligation_accounts.lua)
+Open, transfer, adjust and direct debit each have a matching `.allowed` query. `S.Payment.inspectObligation(s,actor,"Cost",receipt)` returns the original terms, chronological edits, status and exact initial and final debit handles. The account receiving compensation must still exist. A game with different restitution rules can supply custom `debit` and `compensate` builders instead of an allocation. That game owns its capacity policy. The debit builder's optional second result is the event supplied as the fourth compensation argument. [Shared account and rollback tests](../tests/features/payment/accounts/obligation_accounts.lua)
 
 ### Reserving a once-per-boundary response
 
@@ -984,11 +984,11 @@ Compose `support` and add the `eligible` query definition. A reservation require
 
 Check `Support.available(subject)` and call `Support.reserve(subject,claim,source)` before asking the player. The result is a reservation event. Only the matching `Support.pending(subject,token)` can be consumed or cancelled. Cancellation frees the opportunity. Consumption keeps it spent until the boundary changes. Changing the boundary invalidates a pending token. A later reaction can find the consumed claim with `a.history_by("Support.consumed","claim",receipt)`.
 
-[Example rulebook](../tests/support/commitment/scenario.lua) · [Competing responses, departure and independently targeted copies](../tests/features/allocation.lua)
+[Example rulebook](../tests/support/commitment/scenario.lua) · [Competing responses, departure and independently targeted copies](../tests/features/payment/accounts/allocation.lua)
 
 ## Origins and lifetimes of grants
 
-`S.Bindings.library(defaultOwner)` provides the indexed registration store. A plain `Bind` uses the same entity for attribution and cleanup. Use [`S.Bindings.assign`](../tests/features/binding_origin.lua) to name those roles independently.
+`S.Bindings.library(defaultOwner)` provides the indexed registration store. A plain `Bind` uses the same entity for attribution and cleanup. Use [`S.Bindings.assign`](../tests/features/intervention/bindings/binding_origin.lua) to name those roles independently.
 
 ```lua
 local grant = S.Bindings.assign {
@@ -1030,9 +1030,9 @@ local ward = S.Prevention.define("Absorb", {
 })
 ```
 
-`Absorb.preview` returns the remaining incoming quantity without spending. `Absorb` rechecks each eligible binding before spending and emits `Absorb.used(request,binding,source,before,used,after)`. The request identifies this call. The source is the binding's original grantor. Both identities remain readable after retirement. Supply `applies(binding,left)` to narrow eligibility. Set `chargeOnZero=true` to spend a limited use even when earlier grants absorbed the entire amount. Preview evaluates the present grants. Additional effects from listeners on the receipt occur only during execution. See [grant withdrawal during a hit](../tests/features/prevention_pool.lua).
+`Absorb.preview` returns the remaining incoming quantity without spending. `Absorb` rechecks each eligible binding before spending and emits `Absorb.used(request,binding,source,before,used,after)`. The request identifies this call. The source is the binding's original grantor. Both identities remain readable after retirement. Supply `applies(binding,left)` to narrow eligibility. Set `chargeOnZero=true` to spend a limited use even when earlier grants absorbed the entire amount. Preview evaluates the present grants. Additional effects from listeners on the receipt occur only during execution. See [grant withdrawal during a hit](../tests/features/intervention/proposals/prevention_pool.lua).
 
-Supply `workField="onlyWork"` to restrict a grant to one pending occurrence. Declare that field as an event with a zero default. Zero permits any occurrence. The execution path derives the work identity from its enclosing resolution. A host can call `.previewAt` with the usual arguments followed by a pending work handle. A copy gets a distinct handle even if it has the same arguments. Use `s:work_of(receipt)` or `a.work_of(event)` to inspect the scope after resolution. [Nested work and interruption](../tests/features/work_scope.lua) · Original and copy comparison
+Supply `workField="onlyWork"` to restrict a grant to one pending occurrence. Declare that field as an event with a zero default. Zero permits any occurrence. The execution path derives the work identity from its enclosing resolution. A host can call `.previewAt` with the usual arguments followed by a pending work handle. A copy gets a distinct handle even if it has the same arguments. Use `s:work_of(receipt)` or `a.work_of(event)` to inspect the scope after resolution. [Nested work and interruption](../tests/features/history/causes/work_scope.lua) · Original and copy comparison
 
 ### One response across several results
 
@@ -1049,7 +1049,7 @@ Compose `cover` alongside the binding library. A binding whose subject is `board
 
 Use `cover.single(target)` at the beginning of a scalar Action to bind the local `responses` list. For an Action with distinct targets use `cover.group(targets,calculate)` once. The callback builds the calculation expression for a target and its captured list. Keep the scope distinct from the targets. Bindings are claimed before calculation, ordered by identity across both scopes, and retained as evidence after retirement. The calculation calls `Cover.apply(request,target,amount,matches)` with the Action opening handle and the frozen list. It returns the unprevented remainder. The typed parameters of `applies` come from the Action.
 
-`Cover.matches(subject,amount)` previews one endpoint without spending. `Cover.used` records the request, binding, source, target, available amount, applied amount, removal flag and registration. `Cover.total(request,source)` sums the source’s contribution from that request’s indexed rows. The names are available from `s:record("Prevention","Cover")`. See the [nested request and restore test](../tests/features/occurrence_prevention.lua).
+`Cover.matches(subject,amount)` previews one endpoint without spending. `Cover.used` records the request, binding, source, target, available amount, applied amount, removal flag and registration. `Cover.total(request,source)` sums the source’s contribution from that request’s indexed rows. The names are available from `s:record("Prevention","Cover")`. See the [nested request and restore test](../tests/features/intervention/proposals/occurrence_prevention.lua).
 
 ## Settlement and replacement decisions
 
@@ -1075,7 +1075,7 @@ local cleanup = S.Settlement.define("Cleanup", {
 
 Use `overload.test(unit)` for a live reference, `overload.matching(units)` for an ordered filter and `overload.at(identity, event)` for a historical test, including after retirement. Capture an identity with `a.id(unit)` while the reference is live. The reader accepts field symbols and names. Historical predicates support local fields, constants, arithmetic, comparisons, boolean operations, count and containment. Opaque calls and other subjects need an explicit rule.
 
-After a write, `overload.observe(unit, a.anchor())` compares the current answer with the answer at the command boundary. For a shorter interval, save `a.cursor()` before the writes and pass that event instead. Only differing answers publish `Overload.changed(subject, before, after, since)`. Intermediate changes inside that interval are invisible. See [entry, exit and a two-wave score decision](../tests/features/conditions.lua).
+After a write, `overload.observe(unit, a.anchor())` compares the current answer with the answer at the command boundary. For a shorter interval, save `a.cursor()` before the writes and pass that event instead. Only differing answers publish `Overload.changed(subject, before, after, since)`. Intermediate changes inside that interval are invisible. See [entry, exit and a two-wave score decision](../tests/features/settlement/conditions.lua).
 
 ### Settlement
 
@@ -1089,27 +1089,27 @@ local function due(unit)
 end
 ```
 
-A write to `connected` or `provider` rechecks the relay itself. A write to `offline` rechecks the relays currently pointing to the changed provider. Each intermediate reference also supplies its own dependency, so relinking during treatment uses the new relationships. The [relay test](../tests/features/contract_settlement_dependencies.lua) includes a named query returning a reference and a two-hop read.
+A write to `connected` or `provider` rechecks the relay itself. A write to `offline` rechecks the relays currently pointing to the changed provider. Each intermediate reference also supplies its own dependency, so relinking during treatment uses the new relationships. The [relay test](../tests/features/settlement/contract_settlement_dependencies.lua) includes a named query returning a reference and a two-hop read.
 
 Use `session:record("Settlement", "Cleanup").reads` to inspect the possible field paths and enclosing queries. Symbolic references retain qualified identities. The flat `watch` list names the indexed fields. Use the settlement receipt to find which subjects actually received a treatment.
 
-If the predicate uses `a.lookup(home, station)` or `a.has_value(home, station)` with the tested subject as the key, a write to a worker's `home` rechecks its previous and current stations. The [station example](../tests/features/contract_settlement_lookup.lua) uses a named query and a direct existence test. Each read retains its operation, so inspection distinguishes a station's own `home` field from workers pointing to that station. Intermediate destinations within a wave do not independently trigger a check.
+If the predicate uses `a.lookup(home, station)` or `a.has_value(home, station)` with the tested subject as the key, a write to a worker's `home` rechecks its previous and current stations. The [station example](../tests/features/settlement/contract_settlement_lookup.lua) uses a named query and a direct existence test. Each read retains its operation, so inspection distinguishes a station's own `home` field from workers pointing to that station. Intermediate destinations within a wave do not independently trigger a check.
 
-A [new worker](../tests/features/contract_settlement_creation.lua) contributes its final assignment even if the field kept its default. When a [worker retires](../tests/features/contract_settlement_retirement.lua), the station at the start of the wave is reconsidered. Settlement derives both from the installed lookup or presence check. All such reads share the same two lists of arrivals and departures for that wave.
+A [new worker](../tests/features/settlement/contract_settlement_creation.lua) contributes its final assignment even if the field kept its default. When a [worker retires](../tests/features/settlement/contract_settlement_retirement.lua), the station at the start of the wave is reconsidered. Settlement derives both from the installed lookup or presence check. All such reads share the same two lists of arrivals and departures for that wave.
 
-When a predicate asks `a.live(a.get(unit, provider))`, retiring that provider changes the answer even if nobody rewrites the link. Settlement follows the wave's indexed departures back through the reference fields. The [provider test](../tests/features/contract_settlement_liveness.lua) also covers nested queries, `a.exists` over an identity field and `a.exists(a.id(reference))`. A consumer disconnected before the wave stays outside this request. Guard reads of a provider's fields with a short-circuit liveness check.
+When a predicate asks `a.live(a.get(unit, provider))`, retiring that provider changes the answer even if nobody rewrites the link. Settlement follows the wave's indexed departures back through the reference fields. The [provider test](../tests/features/settlement/contract_settlement_liveness.lua) also covers nested queries, `a.exists` over an identity field and `a.exists(a.id(reference))`. A consumer disconnected before the wave stays outside this request. Guard reads of a provider's fields with a short-circuit liveness check.
 
 Use `watch` for extra fields whose changed identities are themselves candidates. Supply `affected(since, due)` when the game must translate a change into a population, such as a shared switch, a composite lookup or a membership query keyed by another object. Other dependencies on history, queue state or arbitrary events need game-authored notification or mapping. The game still supplies the initial subjects and publication boundaries.
 
 Compose `cleanup` with the rulebook. To subscribe to individual subjects, add `on = {{event="Changed", subject=a.arg("item")}}` to the settlement specification. An inactive rule, a retired subject or a condition that is already false skips the entire settlement call. `Cleanup.due(subjects)` projects the unique live subjects matching the condition. `Cleanup(subjects)` runs the same query, then freezes the first matching treatment for each subject before applying any. A missing treatment rejects the input. Supply either an individual `apply(unit)` or a `group(pool)` builder. Optional `publish(unit)` steps share a grouped publication after all treatments. Use stable identities for subjects that may retire.
 
-Each wave rechecks previous subjects, nested requests, the identities changed in watched fields and optional `affected(since,due)` dependencies. The engine uses indexed journal ranges and walks reference indexes back to the subjects. `Cleanup.busy()` covers mandatory work, including suspension. Set `settlement="Cleanup"` in `Timing.events` to capture occurrences during cleanup and deliver when settlement releases them. A nonempty settlement emits `Cleanup.settled` once after the loop. Pass that event to `S.Settlement.inspect(session,"Cleanup",event)` for the start and ordered waves of treatment assignments. A receipt identifies the assigned group even when a sibling has since retired. The game's own facts describe the actual effects. See [nested waves](../tests/features/consequences.lua) and [failure during a protected decision](../tests/features/mandatory.lua).
+Each wave rechecks previous subjects, nested requests, the identities changed in watched fields and optional `affected(since,due)` dependencies. The engine uses indexed journal ranges and walks reference indexes back to the subjects. `Cleanup.busy()` covers mandatory work, including suspension. Set `settlement="Cleanup"` in `Timing.events` to capture occurrences during cleanup and deliver when settlement releases them. A nonempty settlement emits `Cleanup.settled` once after the loop. Pass that event to `S.Settlement.inspect(session,"Cleanup",event)` for the start and ordered waves of treatment assignments. A receipt identifies the assigned group even when a sibling has since retired. The game's own facts describe the actual effects. See [nested waves](../tests/features/outcomes/discovery/consequences.lua) and [failure during a protected decision](../tests/features/settlement/mandatory.lua).
 
 ### Observe before treatment
 
 Compose the settlement and its publishers first. Pass that book and `settlement=cleanup` to `T.events`, then compose the resulting scheduler with the book. When a listener and a settlement subscription share a fact, the capture rule runs just before the first subscription for that fact. Delivery waits through treatment and any protected choice. If the condition is already clear, delivery resumes at the end of the fact without requiring a settlement receipt. For a grouped publication the last sibling remains the release point.
 
-The [sensor test](../tests/features/observation.lua) exercises both a single fact and a group. Cleanup changes the operator and retires the sensor. The rulebook can admit using the frozen identity and operator, or use `T.lapse(receipt)` if the sensor must still exist. Use historical IDs for participants that may retire. If a batch deliberately publishes after treatment, the publisher must supply any earlier observation boundary or frozen inputs its listeners require.
+The [sensor test](../tests/features/timing/reactions/observation.lua) exercises both a single fact and a group. Cleanup changes the operator and retires the sensor. The rulebook can admit using the frozen identity and operator, or use `T.lapse(receipt)` if the sensor must still exist. Use historical IDs for participants that may retire. If a batch deliberately publishes after treatment, the publisher must supply any earlier observation boundary or frozen inputs its listeners require.
 
 ### Simultaneous changes
 
@@ -1130,17 +1130,17 @@ local step = cleanup.batch{
 }
 ```
 
-Strata commits the writes against a shared baseline, freezes treatment assignments and runs the group policy once. The three builders `apply`, optional `publish` and optional `cleanup` receive the ordered subjects due, a table of named treatment lists, and the event just before the batch. The builders also run for an empty due list, so an Action can report changes to survivors. Only the first wave uses this policy. Subsequent waves use the ordinary treatments. A nested batch returns a `.joined` receipt under the outer delivery boundary. Inspect either receipt with `S.Settlement.inspect`. See [nested batches and rollback](../tests/features/settlement_batch.lua) and Quali group losses.
+Strata commits the writes against a shared baseline, freezes treatment assignments and runs the group policy once. The three builders `apply`, optional `publish` and optional `cleanup` receive the ordered subjects due, a table of named treatment lists, and the event just before the batch. The builders also run for an empty due list, so an Action can report changes to survivors. Only the first wave uses this policy. Subsequent waves use the ordinary treatments. A nested batch returns a `.joined` receipt under the outer delivery boundary. Inspect either receipt with `S.Settlement.inspect`. See [nested batches and rollback](../tests/features/settlement/settlement_batch.lua) and Quali group losses.
 
 Watched changes from the initial commit count toward the second wave, even for subjects outside the first group. Exhausting the wave budget rejects the input.
 
 [Match results](#match-results) install the terminal rule automatically. For a standalone event, `S.Settlement.terminal{name=...,event=...,cleanup=...}` returns an after rule. It finishes active void Abilities, cancels queued work, runs the supplied disposition steps and cancels work they queued.
 
-Use `a.stabilize(limit, steps, again)` inside a trusted mutable program. Each pass runs the steps and then evaluates a boolean continuation. An expression can reference locals declared during that pass. False completes immediately. True on the final pass raises `stabilization budget exhausted`. The positive limit is evaluated once and can be at most 65,536. The independent native execution budget still applies. A failed input rolls back to its starting checkpoint, including a previously suspended decision. Exhaustion alone does not establish a cycle. See the [resumption and rollback tests](../tests/features/stabilize.lua).
+Use `a.stabilize(limit, steps, again)` inside a trusted mutable program. Each pass runs the steps and then evaluates a boolean continuation. An expression can reference locals declared during that pass. False completes immediately. True on the final pass raises `stabilization budget exhausted`. The positive limit is evaluated once and can be at most 65,536. The independent native execution budget still applies. A failed input rolls back to its starting checkpoint, including a previously suspended decision. Exhaustion alone does not establish a cycle. See the [resumption and rollback tests](../tests/features/settlement/stabilize.lua).
 
 [Reactions.on](../lua/standard/timing/reactions/dispatch.lua) accepts an optional `eligible(member,source,controller)` predicate after route matching. Supply `capture(member,source,controller,cause)` to issue capture steps in place of direct enqueuing. `Reactions.siblings(book,signals)` finds potential siblings of a set of signal names in the assembled book's publications. Collect siblings after assembling the publishers. A game can wait for the final member of a group, then process only new capture records in each indexed journal window.
 
-Use `require("lua.standard").replacement(name,spec)` to build a typed procedure. Supply `params`, `result`, `initial`, a list of candidate `bindings`, a `chooser`, a pure `applies(binding,current)` expression and a `decide(binding,current)` expression returning the next proposal. After each decision the procedure reads live bindings again, excluding every identity already considered even on a decline. Both `bindings` and `chooser` accept expressions or builders taking the current proposal. Decisions are protected during input. The optional `limit` bounds the number of decisions. See the [destination and authority change test](../tests/features/replacement_live.lua). The game supplies optional decisions, consumption and evidence. See an overlay implementation.
+Use `require("lua.standard").replacement(name,spec)` to build a typed procedure. Supply `params`, `result`, `initial`, a list of candidate `bindings`, a `chooser`, a pure `applies(binding,current)` expression and a `decide(binding,current)` expression returning the next proposal. After each decision the procedure reads live bindings again, excluding every identity already considered even on a decline. Both `bindings` and `chooser` accept expressions or builders taking the current proposal. Decisions are protected during input. The optional `limit` bounds the number of decisions. See the [destination and authority change test](../tests/features/intervention/proposals/replacement_live.lua). The game supplies optional decisions, consumption and evidence. See an overlay implementation.
 
 ## Resolution rules
 
@@ -1166,7 +1166,7 @@ The first tier takes precedence. Choose `"oldest"` or `"newest"` for ties across
 - `Settle` chooses again and cancels or resolves exactly one item. An empty queue refuses with `Settle.empty`. Any unranked pending item refuses selection with `Settle.unranked`, preserving the queue.
 - The policy examines the current queue on each invocation. Its work grows with queue depth and the number of ranked operations and uses the ordinary instruction budget. Rules that always resolve the newest item can call `a.resolve()` directly.
 
-The [resolution test](../tests/features/resolution.lua) covers both tie orders, a new response, cancellation, restore and replay. The [addressed work test](../tests/features/addressed.lua) shows how to inspect or change a specific item by event.
+The [resolution test](../tests/features/timing/execution/resolution.lua) covers both tie orders, a new response, cancellation, restore and replay. The [addressed work test](../tests/features/queue/control/addressed.lua) shows how to inspect or change a specific item by event.
 
 ## Try the example
 
@@ -1204,7 +1204,7 @@ local entities = fleet:finish()
 
 Declare the fields for these rows in the game. A reference Field symbol also works for `memberOf`. Define every model in stable order, including models absent from the current deal. Each call to `instance` returns the physical row, shared record and numeric model key. Supply an existing ID as the second argument to bind a preallocated seat. Other setup libraries can append dense rows until `finish()`, which closes the catalog and returns the entity list. Treat row IDs as identities, never array positions after that point.
 
-For a fixed catalog, instance order and other setup entities, the number of members on a hidden instance cannot shift another instance's members or the next runtime creation. The [catalog test](../tests/features/contract_creation_catalog.lua) swaps models with zero, one and two members and spends a member on only one copy.
+For a fixed catalog, instance order and other setup entities, the number of members on a hidden instance cannot shift another instance's members or the next runtime creation. The [catalog test](../tests/features/state/creation/contract_creation_catalog.lua) swaps models with zero, one and two members and spends a member on only one copy.
 
 ### Runtime creation
 
@@ -1223,7 +1223,7 @@ local printVehicle = S.Creation.define("Print", {
 
 The game declares the indexed field, template entities and destination fields. For a live duplicate, replace `template` with `copy=a.arg("subject")`, declare `params="subject:ref"` and supply a model expression if needed. Choose each inherited field once. Use `initial` for overrides or values read at a prior event. A copied reference still points at the same entity. Allocate independent dependents in `install(c)` before `Creation.created` is emitted. Use `enter(c)` for subsequent game actions.
 
-The [vehicle example](../tests/features/creation.lua) combines a historical rating, current charge, fresh attachment and a different driver. It suspends for input and restores before retiring the source.
+The [vehicle example](../tests/features/state/creation/creation.lua) combines a historical rating, current charge, fresh attachment and a different driver. It suspends for input and restores before retiring the source.
 
 A trusted host can call `S.Creation.inspect(session,actor,id)` after retirement. The basis is the template identity or immediate copy source. The origin identifies the creator and defaults to the controller. The receipt identifies the creation, while work identifies the enclosing occurrence when present. Query `Creation.from(basis,ordinal)` or `Creation.byWork(work,ordinal)` for receipts starting at 1, newest first. Release dependents according to the game rules and call `Creation.retire(instance)` to record the end of the lifetime. Seeded entities without creation receipts return no creation snapshot.
 
@@ -1245,7 +1245,7 @@ local game = S.compose(setup, S.Creation.library(), dock, service, {definitions=
 }})
 ```
 
-The [dock test](../tests/features/presence.lua) supplies the fields, service rules and authority. An allowance using `dock.current` is unavailable outside a visit. Compose the Creation library once when using temporary retirement. The default presence persists after departure.
+The [dock test](../tests/features/state/creation/presence.lua) supplies the fields, service rules and authority. An allowance using `dock.current` is unavailable outside a visit. Compose the Creation library once when using temporary retirement. The default presence persists after departure.
 
 * `spawn` establishes the visit and applies optional `enter(unit,entry)` writes in one batch. Use `initial(unit,entry)` to give a preplaced subject its first opening. A game supplying `externalEntry=true` must pass a fresh nonzero opening event to every spawn.
 * `despawn` captures the visit, clears presence, runs `departed` and finishes the captured visit. A return during departure publication finishes the prior release before opening the next stay. A departing temporary subject cannot return. The optional `release(unit,visit)` is mandatory once started. A suspended release blocks a competing spawn until it completes.
@@ -1266,7 +1266,7 @@ local rights = S.Relationship.define("Inspect", {from=Person, to=Tool})
 
 Here `owner` is a reference Field. Use `where=function(origin,subject) ... end` for a computed relation. Quali uses the field form for OwnedBy and Ally and a predicate for Enemy. A computed predicate alone supplies no list to enumerate.
 
-Inspection rights are independent stored links. Compose `rights` once with the definition group. Call `rights.attach(person,tool)`, `rights.detach(person,tool)`, `rights.allowed.attach(person,tool)`, `rights.contains(person,tool)`, `rights.members(person)` and `rights.owners(tool)` directly. Several people may inspect the same tool. The [vehicle example](../tests/features/relationships.lua) exercises both kinds of relation.
+Inspection rights are independent stored links. Compose `rights` once with the definition group. Call `rights.attach(person,tool)`, `rights.detach(person,tool)`, `rights.allowed.attach(person,tool)`, `rights.contains(person,tool)`, `rights.members(person)` and `rights.owners(tool)` directly. Several people may inspect the same tool. The [vehicle example](../tests/features/state/membership/relationships.lua) exercises both kinds of relation.
 
 ## Attachments and inherited fields
 
@@ -1298,19 +1298,19 @@ local mount = S.Attachment.define("Mount", {
 
 Here `rack` is an ordered Zone and the other values are Field declarations. A vehicle's owner supplies the rack. Omit the container owner for a rack on the vehicle itself. The owner must remain stable while attached. Transferring to another vehicle with the same rack preserves position even when the rack is full. Across racks the member leaves one and appends to the other. Its user follows the vehicle's pilot and reverts to its own owner on release.
 
-Ordinary attachment evaluates the zone's add requirements in the attachment action. Both sets of checks reserve from one pool. On success the attachment spends the selected grants once and records each use in its own action scope. [Container permission test](../tests/features/container_permission.lua)
+Ordinary attachment evaluates the zone's add requirements in the attachment action. Both sets of checks reserve from one pool. On success the attachment spends the selected grants once and records each use in its own action scope. [Container permission test](../tests/features/state/attachments/container_permission.lua)
 
 If attaching must also free an existing location, use `container.transfer=true` and supply the source release in `prepare` or `writes`. The attachment action owns admission for this custom transfer. Strata checks endpoint types and capacity and enforces exclusion on the completed writes. The game supplies any source-specific checks and facts. Quali Skills use this form and send released Cards to their own owners' Memories.
 
 `Module.isAttached`, `Module.host`, `Module.indexed` and `Module.members` read the same host field. Use `Module.hostAt(member,event)` and `Module.isAttachedAt(member,event)` to inspect the same binding at an earlier event. An unbound member returns the reserved reference from `hostAt`. An `order(host,read)` policy supplies a candidate list for ordered membership and enables `Module.membersAt(host,event)`. Use `read` for every field involved in that ordering. The rulebook owns any additional container writes. Operation-specific `writes` join the binding change and inherited values in one native batch.
 
-Inspect `session:record("Attachment","Module")` for action names, receipt names and binding lookup. `Module.binding(member)` returns the latest live attachment or transfer event. For a parameterless detach policy, `Module.release(members)` processes a captured list in order and skips bindings released or replaced during cleanup. The [borrowed module](../tests/features/attachment.lua) demonstrates a transfer across owners and a reaction that saves another attachment during release. Quali Skills supply their own keywords, events, ordered Zones and destination rules.
+Inspect `session:record("Attachment","Module")` for action names, receipt names and binding lookup. `Module.binding(member)` returns the latest live attachment or transfer event. For a parameterless detach policy, `Module.release(members)` processes a captured list in order and skips bindings released or replaced during cleanup. The [borrowed module](../tests/features/state/attachments/attachment.lua) demonstrates a transfer across owners and a reaction that saves another attachment during release. Quali Skills supply their own keywords, events, ordered Zones and destination rules.
 
 When a choice can suspend before cleanup, capture the members and `a.cursor()` together. Use `modules.releaseAt(members,cutoff)` to exclude any binding made after capture, including reattachment to the same host. For a container or custom ordering policy, `mount.releaseHosts(hosts,cutoff)` reads each host's earlier members in host order. Quali departures use this after transferring the whole group.
 
 ## Directional range
 
-A [warehouse scanner](../tests/features/pattern.lua) uses a footprint of authored points. A rule can list parcels or recheck one parcel without building that list.
+A [warehouse scanner](../tests/features/space/patterns/pattern.lua) uses a footprint of authored points. A rule can list parcels or recheck one parcel without building that list.
 
 ```lua
 local scan = S.Space.pattern("Scan", {
@@ -1384,7 +1384,7 @@ local paths = S.Space.traversal("Paths", {zone=meadow})
 local nearby = paths.reachable(animal, 3)
 ```
 
-Compose `paths` with the board. The query visits material cells breadth first in neighbor order, excludes the starting cell and returns each reachable cell once. Each crossing costs one step. The default permits unoccupied cells. Supply `enter=function(origin,fromCell,toCell) ... end` to replace that rule. The predicate sees the same board throughout. No movement, spending or hypothetical changes occur. A wall can put a cell geometrically two steps away at the end of a four-step detour. See the [surveyor test](../tests/features/spatial_membership.lua).
+Compose `paths` with the board. The query visits material cells breadth first in neighbor order, excludes the starting cell and returns each reachable cell once. Each crossing costs one step. The default permits unoccupied cells. Supply `enter=function(origin,fromCell,toCell) ... end` to replace that rule. The predicate sees the same board throughout. No movement, spending or hypothetical changes occur. A wall can put a cell geometrically two steps away at the end of a four-step detour. See the [surveyor test](../tests/features/space/grid/spatial_membership.lua).
 
 ## Executable declarations
 
@@ -1423,9 +1423,9 @@ Public Actions default to Action scope. Existing scopes survive, generated check
 * For an operation with `present` inputs, requested exports wait for `R.publish` to bind the presence predicate. Before that, the operation and decision are unavailable to restricted content through either named calls or the native compiler.
 * Creation, transfer, attachment and distribution default to private. A public Action handle can expose the operation alone. Pass `public=true` in its construction options to expose the decision too. An explicit refusal still wins.
 
-[Typed calls](../tests/features/typed_evidence.lua) work in `C.measure` and `C.capture`, including when the occurrence is a declared Fact. `S.Distribution.define` and `S.Prefabs.deal` accept an Action handle as their first argument. Keep strings for name-based references. Where a program has a nominal owner, a different declaration with the same spelling fails during linking. [Authority tests](../tests/features/action_authority.lua) cover publication, inspection and direct compilation.
+[Typed calls](../tests/features/authoring/composition/typed_evidence.lua) work in `C.measure` and `C.capture`, including when the occurrence is a declared Fact. `S.Distribution.define` and `S.Prefabs.deal` accept an Action handle as their first argument. Keep strings for name-based references. Where a program has a nominal owner, a different declaration with the same spelling fails during linking. [Authority tests](../tests/features/authoring/actions/action_authority.lua) cover publication, inspection and direct compilation.
 
-For custom procedures use `D.proposal` when an intervention is meaningful. `D.admit` adds entry checks to a copy. `D.intercept` adds a step after all checks and previous interventions, ahead of application. Reapplying a bound match policy rejects at setup. See the [loading dock](../tests/features/action_publication.lua) and both Quali loaders.
+For custom procedures use `D.proposal` when an intervention is meaningful. `D.admit` adds entry checks to a copy. `D.intercept` adds a step after all checks and previous interventions, ahead of application. Reapplying a bound match policy rejects at setup. See the [loading dock](../tests/features/authoring/actions/action_publication.lua) and both Quali loaders.
 
 ## Declare structure and policy
 
@@ -1487,7 +1487,7 @@ Compose `definitions:library()` and `load` once. The following builders each pro
 
 The split is a trusted list edit for distinct lists with matching owner and member types and no grid placement. It checks count, uniqueness, current prefix membership and capacity. The enclosing rule controls which prefix may be disclosed or requested. Use `S.transfer` when each move needs admission checks, placement or paired departure and arrival facts. Quali's Timeline publishes one result for the entire edit.
 
-A stale full reorder reports `ordering changed` at commit. A rejected direct command answer leaves the choice pending. Games allowing competing edits must provide a way to restore the original order or handle invalidation in the enclosing ability. The [depot test](../tests/features/ordered_zones.lua) restores the session, rejects a stale answer and completes the choice after a compensating interrupt.
+A stale full reorder reports `ordering changed` at commit. A rejected direct command answer leaves the choice pending. Games allowing competing edits must provide a way to restore the original order or handle invalidation in the enclosing ability. The [depot test](../tests/features/state/membership/ordered_zones.lua) restores the session, rejects a stale answer and completes the choice after a compensating interrupt.
 
 ## Decide what authors and players can see
 
@@ -1514,7 +1514,7 @@ local loan = L.Time.duration("Loan", {clock=clock, stage="end"})
 
 Use `S.Time.expiration(name,{event=...,field=...,value=...,since=...,apply=...})` for a group of registrations tied to a boundary. The `.pending()` query shows the current indexed bucket. At the event, Strata freezes registrations whose `since` field predates that event and whose optional `where(item)` holds. The `apply(pool)` builder supplies the treatment. A nonempty group publishes `.expired(boundary,items)`. Temporary control uses this contract.
 
-For [reservations by depot and category](../tests/features/keyed_expiry.lua), declare the key once on the expiration. The pending query and the treatment use the same native lookup.
+For [reservations by depot and category](../tests/features/match/scheduling/keyed_expiry.lua), declare the key once on the expiration. The pending query and the treatment use the same native lookup.
 
 ```lua
 local reservations = S.Time.expiration("Reservations", {
@@ -1528,7 +1528,7 @@ local reservations = S.Time.expiration("Reservations", {
 
 Each parameter names a field of the opening event. A trusted caller can inspect `Reservations.pending(depot,kind)` and discover its signature through `session:record("Expiration","Reservations").params`. Supply either a list expression in `candidates` or a `field` and `value` pair. The pending list shows current candidates, including any renewals. Treatment reads the keys from the opening occurrence, then tests age and `where` at settlement. A reference used as a key must still be live when queried.
 
-For [cleanup after responses](../tests/features/settled_expiry.lua), supply `settled="Closed"` in the expiration specification or use `Bindings.expire_at("Clean","Window",scope,where,"Closed")`. The game publishes `Closed(boundary:event)` with the original `Window` occurrence once it has finished processing that window. Strata verifies the event kind and precedence. It selects surviving registrations at closure, applies the original opening cutoff and records that opening on the receipt. The rulebook owns the pairing of each closing event with its opening. [Grant expiration](../tests/features/lifetimes.lua) uses the same cutoff with a shared `Binding.expired` receipt.
+For [cleanup after responses](../tests/features/match/scheduling/settled_expiry.lua), supply `settled="Closed"` in the expiration specification or use `Bindings.expire_at("Clean","Window",scope,where,"Closed")`. The game publishes `Closed(boundary:event)` with the original `Window` occurrence once it has finished processing that window. Strata verifies the event kind and precedence. It selects surviving registrations at closure, applies the original opening cutoff and records that opening on the receipt. The rulebook owns the pairing of each closing event with its opening. [Grant expiration](../tests/features/intervention/bindings/lifetimes.lua) uses the same cutoff with a shared `Binding.expired` receipt.
 
 The initial cursor emits no boundary. Calling `Round.enter.end` publishes `Round.end.beginning`. Each start sets the deadline relative to occurrences already published. Positive ticks are required. A new start replaces that subject's previous deadline. Expiration clears the deadline before publishing `Loan.expired(subject,boundary)`, so a reaction can renew it. Subjects due together are visited by ascending ID and rechecked after intervening reactions. Retired subjects drop out of the live index.
 
@@ -1544,13 +1544,13 @@ Use `pulse.allowed.start(unit,1,3)` for the preview and `pulse.fired` as the lis
 
 Here `TurnBegan` has a `unit:ref` argument. The next turn of that unit fires the first pulse. The third and fifth turns fire the others. Omit `key` for a shared count or supply `clock` and `stage` instead of an event. Each start replaces that subject's registration. A use count of zero repeats until cancelled.
 
-Query `.active`, `.remaining` (ticks) and `.uses` by subject. A firing advances or clears the schedule before publishing `.fired(subject,boundary,origin,final)`, so a listener may renew it safely. The boundary is the exact triggering occurrence and origin identifies the start. Use `.cancel(subject)` for a `.cancelled(subject,origin)` receipt or include the writes from `pulse.clear(unit)` in a larger cleanup batch. [Schedule tests](../tests/features/schedule.lua) · Quali Main skip
+Query `.active`, `.remaining` (ticks) and `.uses` by subject. A firing advances or clears the schedule before publishing `.fired(subject,boundary,origin,final)`, so a listener may renew it safely. The boundary is the exact triggering occurrence and origin identifies the start. Use `.cancel(subject)` for a `.cancelled(subject,origin)` receipt or include the writes from `pulse.clear(unit)` in a larger cleanup batch. [Schedule tests](../tests/features/match/scheduling/schedule.lua) · Quali Main skip
 
 ### Queue independent grants
 
 Use `L.Time.schedule("Waiver",{event="Used",key="desk",queued=true})` when each occurrence consumes one distinct grant. This policy generates `.enqueue(subject)` in place of `.start`. It takes one grant per matching occurrence, oldest first. An interval other than one is invalid. The indexed `.enqueued(subject,origin)` facts retain the source of every registration. The next source is available through `.origin(subject)` or zero when inactive. The default renewable schedule also supports this query.
 
-`.cancel` clears the whole outstanding registration for that subject and identifies its oldest source. An individual firing identifies exactly which registration paid. See the [recurring inspection example](handbook/loops.md) and [queued grants test](../tests/features/handbook_loop.lua).
+`.cancel` clears the whole outstanding registration for that subject and identifies its oldest source. An individual firing identifies exactly which registration paid. See the [recurring inspection example](handbook/loops.md) and [queued grants test](../tests/features/examples/handbook_loop.lua).
 
 ## Cost and boundaries
 

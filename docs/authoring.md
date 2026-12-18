@@ -8,7 +8,7 @@ Try rule edits with a fresh test match. Strata checks the compiled rulebook when
 
 ## Use Strata on its own
 
-Load `local S = require("lua.standard")` with Strata on the Lua path. The QNTK names below refer directly to `S.Action`, `S.Concept`, `S.Parameter`, `S.Options`, `S.Space.matchGrid`, `S.Space.offset` and `S.Space.offsets`. The [chess rules](../examples/chess/chess.lua) and [Damage and Shield example](../strata/tests/features/contract_damage_shield.lua) use Strata directly.
+Load `local S = require("lua.standard")` with Strata on the Lua path. The QNTK names below refer directly to `S.Action`, `S.Concept`, `S.Parameter`, `S.Options`, `S.Space.matchGrid`, `S.Space.offset` and `S.Space.offsets`. The [chess rules](../examples/chess/chess.lua) and [Damage and Shield example](../strata/tests/features/intervention/proposals/contract_damage_shield.lua) use Strata directly.
 
 A failed `:compose` undoes the whole ordered group in its catalog, including earlier uses in that call. Correct the cause and retry with the same scope. Builders own any changes they make to external tables or other application state.
 

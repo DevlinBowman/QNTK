@@ -20,7 +20,7 @@ R1 and R2 extend a local copy of the duel specification at setup. All other fixt
 
 ### I1 · An accepted takeback changed the subject of a later operation
 
-**Current result.** The probe now passes a typed event. Undo fails with a stale event, Credit stays at 11 and replay is byte-identical. The [regression test](../../tests/features/occurrences.lua) also checks valid prefix references and omission. R2 still exercises a trusted program. Direct writes in a restricted Ability are [rejected at admission](../../tests/features/rulebook.lua).
+**Current result.** The probe now passes a typed event. Undo fails with a stale event, Credit stays at 11 and replay is byte-identical. The [regression test](../../tests/features/history/corrections/occurrences.lua) also checks valid prefix references and omission. R2 still exercises a trusted program. Direct writes in a restricted Ability are [rejected at admission](../../tests/features/authoring/actions/rulebook.lua).
 
 **Original observation.** An empty command preceded a pair of Paid facts, for 11 and 29. Credit accepted the first fact's position as an integer. It credited 11. Retracting the empty command replaced its two rows with one marker. Credit ran again against the same position, now occupied by the second Paid fact. The balance became **29**. Replaying the rebuilt transcript yielded byte-identical state.
 
@@ -30,7 +30,7 @@ Preserve the distinction between “the first payment remaining after reconstruc
 
 ### I2 · A legal interrupt left a committed request with no successful answer
 
-**Current result.** The original strict `choose` plus rejecting guard still reproduces this dead end. Use [R.choose](../../lua/standard/selection.lua) for a choice whose candidates may leave or change eligibility. Its required unavailable branch runs after an invalidated answer or on an empty initial pool. In the [settlement test](../../tests/features/commitment.lua), an interrupt changes control or retires the only target. The restored answer settles the request, preserves the interrupt's independent gain and compensates the debit once.
+**Current result.** The original strict `choose` plus rejecting guard still reproduces this dead end. Use [R.choose](../../lua/standard/selection.lua) for a choice whose candidates may leave or change eligibility. Its required unavailable branch runs after an invalidated answer or on an empty initial pool. In the [settlement test](../../tests/features/payment/settlement/commitment.lua), an interrupt changes control or retires the only target. The restored answer settles the request, preserves the interrupt's independent gain and compensates the debit once.
 
 **Strict choice probe.** Use spent one energy and offered the sole eligible target. A control fork could answer. An interrupt made that entity ineligible while leaving it alive. After restore, the one answer was still offered and failed the live guard. Energy stayed at zero. The rejected answer preserved the exact waiting state. This fixture has no recovery command.
 
@@ -38,11 +38,11 @@ A [pause commits the input so far](../../src/runtime/transaction.cpp#L65). [Answ
 
 ### I3 · A pending reference expired before its procedure could inspect it
 
-**Current result.** Retirement now fails while a live reference is required by queued work. Resolution succeeds and leaves depth zero. [Addressed work tests](../../tests/features/addressed.lua) also exercise controller protection, copies and retargeting below the top of the stack.
+**Current result.** Retirement now fails while a live reference is required by queued work. Resolution succeeds and leaves depth zero. [Addressed work tests](../../tests/features/queue/control/addressed.lua) also exercise controller protection, copies and retargeting below the top of the stack.
 
 **Original observation.** A procedure accepted a target as `ref` and checked liveness. Immediate resolution succeeded. Retiring the unlinked target first was legal. Resolution then failed with `unknown entity 2` and left the queue depth at one. [Frame admission](../../src/runtime/execute.cpp#L5) validates arguments before entering the body.
 
-This is a useful guarantee for mandatory live arguments. For optional survival, capture an `id` and test existence before recovery, as in [inheritance](../../tests/features/inheritance.lua). For source-bound work, use [links](../../tests/features/links.lua). For frozen groups, recheck members against a live selection. A work controller must stay live until the work resolves, is canceled or changes hands. Games must still specify how to handle loss of eligibility without retirement.
+This is a useful guarantee for mandatory live arguments. For optional survival, capture an `id` and test existence before recovery, as in [inheritance](../../tests/features/state/creation/inheritance.lua). For source-bound work, use [links](../../tests/features/queue/control/links.lua). For frozen groups, recheck members against a live selection. A work controller must stay live until the work resolves, is canceled or changes hands. Games must still specify how to handle loss of eligibility without retirement.
 
 ### I4 · A route revealed a hidden game fact
 

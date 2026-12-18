@@ -9,8 +9,20 @@ import sys
 from faults import FAULTS
 
 ROOT = Path(__file__).resolve().parents[3]
-FEATURES = Path("tests/features")
 WORKER = Path("tools/audit/adequacy/worker.lua")
+
+
+def feature_paths():
+    """Faults name scenarios by stem, independent of their feature directory."""
+    paths = {}
+    for path in (ROOT / "tests/features").rglob("*.lua"):
+        if path.stem in paths:
+            raise ValueError(f"Ambiguous witness: {paths[path.stem]} and {path}")
+        paths[path.stem] = path.relative_to(ROOT)
+    return paths
+
+
+FEATURES = feature_paths()
 
 
 def substitute(source, fault):
@@ -77,17 +89,16 @@ def assess(options, cases, change, controls, assertion="", contract=""):
 def measure(args, fault, controls):
     change = variant(fault)
     if args.sweep:
-        cases = sorted(p.relative_to(ROOT) for p in (ROOT / FEATURES).glob("*.lua")
-                       if not p.name.startswith("contract_"))
+        cases = sorted(path for name, path in FEATURES.items() if not name.startswith("contract_"))
         return assess(args, cases, change, controls)
     return check_witness(args, fault, controls, change)
 
 
 def check_witness(args, fault, controls, change):
     if fault.contract and not args.examples:
-        witness = FEATURES / ("contract_" + fault.contract + ".lua")
+        witness = FEATURES["contract_" + fault.contract]
         return assess(args, [witness], change, controls, contract=fault.witness)
-    cases = [FEATURES / (example + ".lua") for example in fault.examples]
+    cases = [FEATURES[example] for example in fault.examples]
     return assess(args, cases, change, controls, assertion="" if fault.contract else fault.witness)
 
 

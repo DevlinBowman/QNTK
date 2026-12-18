@@ -49,7 +49,7 @@ Here `R` names the [rulebook builders](../../lua/standard/rulebook.lua). The exa
 
 Suppose flying units may enter occupied spots. Copying `Move` into `FlyMove` would create a second place to maintain every requirement. Allowing flight to skip the whole action would also bypass control and distance checks.
 
-The example makes just the occupancy question replaceable. The `EnterSpot` permission can be satisfied by clear space, flight, or another declared grant. Movement still checks the rest. To see a limited exception that expires, read [Passage](../../examples/rulebook/passage.lua) and its [tests](../../tests/features/passage.lua).
+The example makes just the occupancy question replaceable. The `EnterSpot` permission can be satisfied by clear space, flight, or another declared grant. Movement still checks the rest. To see a limited exception that expires, read [Passage](../../examples/rulebook/passage.lua) and its [tests](../../tests/features/intervention/permissions/passage.lua).
 
 Write the negative case beside every exception. A flying unit may enter an occupied adjacent spot. It still cannot jump two spots or move an opponent's piece. Where two grants could both apply, specify which wins and which gets spent. [Permission ordering](../rulebook.md#add-a-permission-without-changing-move) explains the built-in priority and reservation rules.
 

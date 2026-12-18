@@ -25,16 +25,16 @@ Use `Session.check` for a complete game. Use `C.check` to install and check an A
 
 Each call returns a success flag, a list of errors and a list of [logic warnings](handbook/testing.md#interpret-logic-warnings). The last two arguments are optional callbacks for errors and warnings respectively. The example sends both to the same function. Each callback runs once per finding after native resources are released.
 
-Analysis runs only after successful verification. Warnings carry `severity="warning"` and `stage="analysis"`. They leave the success flag true. See [analysis tests](../tests/features/analysis.lua). A successful check opens and closes a temporary session to verify the initial state. It plays no commands. `Session.open` uses the same admission path and raises the first failure.
+Analysis runs only after successful verification. Warnings carry `severity="warning"` and `stage="analysis"`. They leave the success flag true. See [analysis tests](../tests/features/authoring/analysis/analysis.lua). A successful check opens and closes a temporary session to verify the initial state. It plays no commands. `Session.open` uses the same admission path and raises the first failure.
 
 A failure during setup or signature registration stops the check. Once signatures are available, each independent body and attached rule can report its first error. Fix those and run again to reach any remaining errors and initial state checks. An error in a Lua builder can occur before a program exists. If an expansion builder fails, `unpublished` lists any absent names it looked up, including optional lookups.
 
-Read `code`, `message` and any `hint`. For a program error, `operation` names the program and `instruction` gives the one-based position in the lowered program when available. `opcode` and `operand` identify the instruction and its name. `constraint` names the unresolved dependency when applicable. Generated action checks also carry `action`, `requirement` and any named `parameter`. See [diagnostic codes](decisions.md#trusted-diagnostics) and the [verification tests](../tests/features/verification.lua).
+Read `code`, `message` and any `hint`. For a program error, `operation` names the program and `instruction` gives the one-based position in the lowered program when available. `opcode` and `operand` identify the instruction and its name. `constraint` names the unresolved dependency when applicable. Generated action checks also carry `action`, `requirement` and any named `parameter`. See [diagnostic codes](decisions.md#trusted-diagnostics) and the [verification tests](../tests/features/authoring/content/verification.lua).
 
 For a failure tied to a registered use, `application` has the same shape as on an occurrence. It carries the qualified `owner` and `definition`, the authored `site`, its `role` and any `parent`. A linked call can supply the exact `argument` path. The ordered position in a site such as `steps.2` is independent of the native instruction number. Primitive instructions can carry a setup reference to a site without becoming executable calls.
 
 - `phase` locates the failing step within compilation. `cause` keeps the reason before the site was added. A checked input can supply `parameter`.
-- `callers` lists enclosing applications from nearest to outermost when an inner builder fails. A duplicate site or competing output binding supplies the previous claim as `conflict`. See [application checks](../tests/features/contract_applications.lua).
+- `callers` lists enclosing applications from nearest to outermost when an inner builder fails. A duplicate site or competing output binding supplies the previous claim as `conflict`. See [application checks](../tests/features/authoring/composition/contract_applications.lua).
 - A fragment without a linked site can omit `application`. Direct Lua composition errors can be report tables. Use `tostring(problem)` for display or the check callback for structured tooling. Keep these details with the trusted host.
 
 ## Open a session
@@ -51,7 +51,7 @@ The first argument to `Session.open` is the shared library path. The second is a
 
 - Use a dot for `Session.open` and a colon for instance methods such as `s:query(...)`.
 - Submit, probe and query calls accept positional arguments in declaration order or a table keyed by the declared parameter names. Omit the arguments for a call with no inputs. Pass `{}` when supplying a revision after an empty argument list. Lists returned to Lua are one-based arrays.
-- Use strings for name-based calls. If you supply a declaration handle, a program with a different installed owner is rejected before execution. [The same check applies after recovery](../tests/features/contract_action_identity.lua).
+- Use strings for name-based calls. If you supply a declaration handle, a program with a different installed owner is rejected before execution. [The same check applies after recovery](../tests/features/authoring/actions/contract_action_identity.lua).
 - Scalar booleans arrive as integers. Compare to `1` or `0`. In Lua, both numbers are truthy.
 - Setup, read and conversion errors can raise Lua errors. Use `pcall` when handling these at an application boundary. Submit and answer also have the result convention below.
 

@@ -61,9 +61,9 @@ Look up a rule in ordinary game language or by its Strata name. Follow the links
 ## I to M
 
 - **Identity** — [Live references, persistent identities and occurrences](state.md#decide-how-long-identity-lasts)
-- **Interrupts** — [Who may intervene](timing.md#choose-a-timing-model) · [Example](../../tests/features/interrupt.lua)
+- **Interrupts** — [Who may intervene](timing.md#choose-a-timing-model) · [Example](../../tests/features/player/prompts/interrupt.lua)
 - **Invariants** — [Enforce valid states](state.md#write-down-what-must-always-hold)
-- **Last Stone** — [Rules and setup](README.md#meet-last-stone) · [Game](../../examples/stones/game.lua) · [Tests](../../tests/features/stones.lua)
+- **Last Stone** — [Rules and setup](README.md#meet-last-stone) · [Game](../../examples/stones/game.lua) · [Tests](../../tests/features/examples/stones.lua)
 - **Legality** — [Candidate generation](players.md#let-the-command-decide-legality) · [Queries and full probes](../decisions.md#check-a-set-of-proposals)
 - **Locations** — [Exclusive and required membership](state.md#when-one-field-is-insufficient)
 - **Movement** — [Shared action, different costs](composition.md#when-to-share-an-action)
@@ -80,7 +80,7 @@ Look up a rule in ordinary game language or by its Strata name. Follow the links
 - **Probes** — [Test a refusal](testing.md#prove-a-refusal-changes-nothing) · [Status values](../decisions.md#check-a-set-of-proposals)
 - **Procedures** — [Trusted shared work](composition.md#when-to-share-an-action)
 - **Queries** — [Derived answers](state.md#one-question-one-source-of-truth) · [Read state](../lua.md#read-state)
-- **Queued work** — [Timing models](timing.md#choose-a-timing-model) · [Examples](../../tests/features/addressed.lua)
+- **Queued work** — [Timing models](timing.md#choose-a-timing-model) · [Examples](../../tests/features/queue/control/addressed.lua)
 - **Reactions** — [Publication order](timing.md#decide-when-reactions-see-the-result)
 - **Resolution** — [Choose what resolves next](timing.md#choose-what-resolves-next) · [Declare precedence](../standard.md#resolution-rules)
 - **Refunds** — [Compensate a payment](timing.md#draw-the-commit-boundaries)

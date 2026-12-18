@@ -57,7 +57,7 @@ Journal positions, event handles and list handles are branch-local. Use typed ev
 
 The Quali package (`games/quali/legacy_import/play.lua`) binds a printed Ability to the current role of a physical Card. The same identifier travels from Thoughts into the Arena and back to its owner's Zone. Only deployment is offered from Thoughts. Arena commands check both current presence and controller. A passive has no player command.
 
-Source loss and target loss have different timing. A departing source withdraws its linked pending work during LeaveArena and publishes Fizzle. A declared target is rechecked by the resolving program. Already resolving work has left the queue. A Trigger designed to outlive its source can instead capture a persistent identity and a historical event, as in the [inheritance test](../tests/features/inheritance.lua).
+Source loss and target loss have different timing. A departing source withdraws its linked pending work during LeaveArena and publishes Fizzle. A declared target is rechecked by the resolving program. Already resolving work has left the queue. A Trigger designed to outlive its source can instead capture a persistent identity and a historical event, as in the [inheritance test](../tests/features/state/creation/inheritance.lua).
 
 ## Settlement and reconstruction
 

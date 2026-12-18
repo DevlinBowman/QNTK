@@ -40,7 +40,7 @@ local sentence=assert(reader:phrase("Pack.move",{owner="hero",member="item",x=2,
 local ability=assert(reader:ability("Relocate",params,"Move item in my pack to 2, 3.",env))
 ```
 
-The game still checks who owns the inventory. [The integration test](../tests/features/prose.lua) installs the expansion, tries both players and checks the new position and replay. Changing a procedure's signature invalidates a custom form if it now omits a required slot or mentions a removed one.
+The game still checks who owns the inventory. [The integration test](../tests/features/authoring/content/prose.lua) installs the expansion, tries both players and checks the new position and replay. Changing a procedure's signature invalidates a custom form if it now omits a required slot or mentions a removed one.
 
 ## What an alias means
 

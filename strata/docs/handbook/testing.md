@@ -52,7 +52,7 @@ The verifier follows possible paths through branches. It cannot establish whethe
 
 ## Explore reachable positions
 
-Suppose a rule lets a player choose a number from 1 to 2. A later check requires a number greater than 2. Every declaration can compile and the player can still get stuck. Strata can try both answers on separate branches and show the command that led to the prompt. The [regression test](../../tests/features/explore.lua) constructs exactly that case.
+Suppose a rule lets a player choose a number from 1 to 2. A later check requires a number greater than 2. Every declaration can compile and the player can still get stuck. Strata can try both answers on separate branches and show the command that led to the prompt. The [regression test](../../tests/features/authoring/analysis/explore.lua) constructs exactly that case.
 
 Supply the part only the game knows. List the actors, the concrete commands worth trying in this position, whether play has finished and any outside ways to continue. Include interrupts and fallback commands. Strata finds pending requests for those actors, tries the offered answers and tries declining when allowed.
 
@@ -118,7 +118,7 @@ One turn can produce many journal rows. The test asks for the specific fact the 
 
 ## Expand the cases deliberately
 
-The [Last Stone tests](../../tests/features/stones.lua) fork a session for each legal amount. A fork is an independent copy of the current match. Sibling branches can now try different commands without undoing one another.
+The [Last Stone tests](../../tests/features/examples/stones.lua) fork a session for each legal amount. A fork is an independent copy of the current match. Sibling branches can now try different commands without undoing one another.
 
 For the five-stone game with a limit of two there are eight complete sequences of legal takes. You can count them on paper. There is one way to finish a pile of one and two ways to finish a pile of two. Each larger pile can begin with either a one or a two, so the next counts are three, five and eight. The tests also play all seven endings for four stones with a limit of three.
 
@@ -167,7 +167,7 @@ Take the [inspection example](loops.md) and freeze its declarations. Ask a secon
 | Evidence | Which leg, choice and grant produced this result? | Save the source boundary. Follow `S.Time.choice` and the exact firing receipt across a restart and replay. |
 | Intervention | What if another rule cancels a grant or changes control? | Fork before intervention. Compare the original and alternate outcomes, preserving unrelated changes. |
 
-Try the [delivery test](../../tests/features/semantics.lua). Set the capacity first to two and then to three. Compare the public maximum, the prose reader, the action's allowed query and a submission of three. Now add a before rule that clamps the amount to two. A tool that rejects the original three without checking `mayAmend` will contradict the game. [Inspect public requirements](../semantics.md) describes which checks can be discovered.
+Try the [delivery test](../../tests/features/authoring/content/semantics.lua). Set the capacity first to two and then to three. Compare the public maximum, the prose reader, the action's allowed query and a submission of three. Now add a before rule that clamps the amount to two. A tool that rejects the original three without checking `mayAmend` will contradict the game. [Inspect public requirements](../semantics.md) describes which checks can be discovered.
 
 A signature can tell a tool that a slot takes a reference. It cannot by itself tell the tool which allies are eligible, whether selection happens now or later, or which result survives cancellation. Inspect the available records, requirements and actual queries. Mark any missing meaning as unknown. Duplicating an eligibility rule in an editor gives that rule a second owner.
 

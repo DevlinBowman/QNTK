@@ -1,6 +1,6 @@
 # Headless legality and projections
 
-[Documentation](README.md) · [Rulebook](rulebook.md) · [C header](../include/strata.h) · [Lua binding](../lua/decisions.lua) · [Executable cases](../tests/features/decisions.lua)
+[Documentation](README.md) · [Rulebook](rulebook.md) · [C header](../include/strata.h) · [Lua binding](../lua/decisions.lua) · [Executable cases](../tests/features/player/decisions/decisions.lua)
 
 ## React to a rejected action
 
@@ -86,7 +86,7 @@ For board state, `s:project_many(actor, fields)` accepts ordered `{entity=id,fie
 
 A direct veto returns `nil,reason,signal` from Lua submission or answer. The signal has `status="vetoed"`, `committed=true`, the operation and the source identity. Refresh the revision even though the proposed Action stopped. The C decision calls return `ST_VETOED` and a zero result. The legacy C submit calls treat a committed input as success. Use the decision calls to distinguish these outcomes.
 
-Probes report `vetoed` without committing. A viability mask sets `mask.vetoed[i]` and leaves the successful path false. Viewers can submit that legal attempt. A surface can map the reason to a public `outcome` on the advertised route, preview and submission receipt. Raw source identities remain private. The [native-facing test](../tests/features/veto.lua) covers restored answers, rollback and progress observers.
+Probes report `vetoed` without committing. A viability mask sets `mask.vetoed[i]` and leaves the successful path false. Viewers can submit that legal attempt. A surface can map the reason to a public `outcome` on the advertised route, preview and submission receipt. Raw source identities remain private. The [native-facing test](../tests/features/intervention/proposals/veto.lua) covers restored answers, rollback and progress observers.
 
 ## Trusted diagnostics
 
@@ -128,7 +128,7 @@ Report a nonterminal state with `revision`, `terminal=false`, and counts for out
 * A complete session assessment requires `allActors=true` for `progress.session_stalled`.
 * Observer errors produce `progress.observer_failed`. The engine preserves the input verdict and performs no automatic recovery.
 
-See the [progress tests](../tests/features/progress.lua) and [restored selection tests](../tests/features/commitment.lua). Keep trusted diagnostics private. The bound viewer only publishes explicitly mapped reasons.
+See the [progress tests](../tests/features/authoring/analysis/progress.lua) and [restored selection tests](../tests/features/payment/settlement/commitment.lua). Keep trusted diagnostics private. The bound viewer only publishes explicitly mapped reasons.
 
 ### Exploration results
 
@@ -141,6 +141,6 @@ The search visits positions in breadth-first order. By default, paths to the sam
 - Each entry of `findings` has a trusted `report` and a `path` of commands, answers or declines. `limits.onFinding(item)` receives the same entry. The [progress classifier](#progress-evidence) supplies the stall code. A refused input can supply the underlying cause. Faults include the failing input in the path.
 
 - `external` is true when the model reports automatic work or a wakeup outside this search. `exhaustive` requires complete evidence, no external transitions and no truncation. This conclusion is relative to the supplied commands, actor coverage and equivalence key.
-- `limits.requireTerminal=true` checks every visited position for a path to a terminal state after exhaustive exploration. [The finite model test](../tests/features/finite_exploration.lua) checks a closed loop, the same loop with an exit and an incomplete run.
+- `limits.requireTerminal=true` checks every visited position for a path to a terminal state after exhaustive exploration. [The finite model test](../tests/features/authoring/analysis/finite_exploration.lua) checks a closed loop, the same loop with an exit and an incomplete run.
 
 Treat these paths as developer evidence. They can contain hidden arguments. The engine leaves the starting match, its diagnostics and its progress observer alone.

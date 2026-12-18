@@ -10,7 +10,7 @@ A selector describes which values are eligible. A target binds a particular valu
 
 For an ordinary command that must be probed with all its arguments, use `S.Targets.discover(session, actor, inputs, offer)`. Each ordered input has a name and either a query or a `values(args)` callback. Both receive the preceding values in declaration order. The callback returns a dense list. The `offer(bindings, args)` callback builds a proposal from named and positional values. Strata’s viewer probes the resulting complete commands when disclosure is legal.
 
-`S.Route` supplies the common source, target and optional alternative convention. Both forms use the [same traversal](../lua/standard/targets/discovery.lua). The [proposal test](../tests/features/contract_proposal_tree.lua) compares complete and expandable results and adds a third target and dependent prices.
+`S.Route` supplies the common source, target and optional alternative convention. Both forms use the [same traversal](../lua/standard/targets/discovery.lua). The [proposal test](../tests/features/player/decisions/contract_proposal_tree.lua) compares complete and expandable results and adds a third target and dependent prices.
 
 ## A complete targeted command
 
@@ -47,7 +47,7 @@ Build the commands with this graph and pass the composed game to `graph:compile`
 
 ### Which actions can a player discover?
 
-The game decides which actions and eligibility information may be public. If players may see legal choices, pass the action symbols to the viewer. The [runnable example](../tests/features/declaration_assembly.lua) also checks wrong-seat submissions, restoration and history.
+The game decides which actions and eligibility information may be public. If players may see legal choices, pass the action symbols to the viewer. The [runnable example](../tests/features/authoring/composition/declaration_assembly.lua) also checks wrong-seat submissions, restoration and history.
 
 ```lua
 local endpoint = require("lua.viewer")(session, actor, {
@@ -83,19 +83,19 @@ The empty table is the fixed argument list for this standalone command. A game w
 * Payment inputs and pending-work targets are required before submission unless a payment is waived. Independent work targets come before the deferrable group in the command. A work target that depends on a selected entity requires the full proposal. Resolution and Stack inspection preserve the authored order.
 * `T.project` accepts complete named proposals for a single batched probe. A session can change between probe and submission. Submission enforces the current rules again.
 
-The [headless test](../tests/features/target_plan.lua) also submits an empty group, saves at the second question and resumes with the original chooser. Larger applications can use `T.define` and `plan:install` to insert their own commitment, settlement and timing policy. Those use the same plan as `T.command`.
+The [headless test](../tests/features/targets/assignment/target_plan.lua) also submits an empty group, saves at the second question and resumes with the original chooser. Larger applications can use `T.define` and `plan:install` to insert their own commitment, settlement and timing policy. Those use the same plan as `T.command`.
 
 ## Which rule owns a target?
 
-When a game links a declared input, it can add an eligibility condition through `T.link(scope, input, selectors, refinements)`. The optional table maps an authored selector handle to a registered filter derived from it. Each intervening filter must preserve the original subjects. The catalog points to the effective filter and follows its `from` relationship back to the authored selector. A sibling filter, even one with the same result type, cannot establish that relationship. See the [refinement checks](../tests/features/contract_target_refinement.lua).
+When a game links a declared input, it can add an eligibility condition through `T.link(scope, input, selectors, refinements)`. The optional table maps an authored selector handle to a registered filter derived from it. Each intervening filter must preserve the original subjects. The catalog points to the effective filter and follows its `from` relationship back to the authored selector. A sibling filter, even one with the same result type, cannot establish that relationship. See the [refinement checks](../tests/features/targets/bindings/contract_target_refinement.lua).
 
 For repeated fragments, create one `local root = T.instances(explicitTargets)` per declaration. Call `local use = root.child(fragment.targets)` for each occurrence, append `use.targets` in order and translate the fragment's expressions with `use.read(expression)`. Nested fragments call `use.child`. An outside expression may read a unique earlier binding through `root.read`. If a handle was declared twice, only the individual scopes can identify their own instance. Discover the resulting input names from the linked plan.
 
 The selector supplies the ordered population. Repeated identities keep their first position. A custom `accepts(selector, context, item)` further restricts that population. It must be a pure condition that works for each affected selector. A proposed entity outside the population fails even if `accepts` returns true. A pending-work selector also keeps its declared controller, source and domain checks.
 
-Use `requires` for a condition of **declaring the action**. The chooser can see an actor-only condition before any input exists. When a condition reads a chosen input, Strata needs a complete proposal before commitment. It uses the route's own `.allowed` decision to filter the final choices, including structured requirements and permission reservations. A redirect also needs concrete arguments. Check the installed record's `direct` flag before offering the shortcut that omits the entire group. [Admission examples](../tests/features/contract_target_admission.lua)
+Use `requires` for a condition of **declaring the action**. The chooser can see an actor-only condition before any input exists. When a condition reads a chosen input, Strata needs a complete proposal before commitment. It uses the route's own `.allowed` decision to filter the final choices, including structured requirements and permission reservations. A redirect also needs concrete arguments. Check the installed record's `direct` flag before offering the shortcut that omits the entire group. [Admission examples](../tests/features/targets/assignment/contract_target_admission.lua)
 
-Use the selector or `accepts` for a condition that must **still hold at resolution**. For example, losing an enemy relationship can invalidate an already chosen target. Spending the last ticket on admission should leave that paid action playable. An earlier choice can narrow an anchored or excluded successor. Exclusions apply to the named pair only. [Path examples](../tests/features/contract_target_paths.lua)
+Use the selector or `accepts` for a condition that must **still hold at resolution**. For example, losing an enemy relationship can invalidate an already chosen target. Spending the last ticket on admission should leave that paid action playable. An earlier choice can narrow an anchored or excluded successor. Exclusions apply to the named pair only. [Path examples](../tests/features/targets/assignment/contract_target_paths.lua)
 
 A partial choice is a prefix. Arbitrary conditions on a later argument and subsequent changes to live state can still prevent completion. Use `T.check` or `T.project` for a verdict on a complete proposal.
 
@@ -124,7 +124,7 @@ The command uses the actor as payer, source and default supplier. A cost can sel
 
 ### Prices that depend on the selected target
 
-Pass an integer field to a resource cost, for example `costs={Ticket(1), Fee(price)}`. The [mixed-price test](../tests/features/target_price.lua) uses this form. The target plan requires one explicit entity target, filters candidates by the complete bill and checks the price again at submission. Setting `defer=true` conflicts with that requirement. A [pricing policy](../lua/standard/payment/pricing/bill.lua) uses the same path when no concrete target has been supplied.
+Pass an integer field to a resource cost, for example `costs={Ticket(1), Fee(price)}`. The [mixed-price test](../tests/features/targets/assignment/target_price.lua) uses this form. The target plan requires one explicit entity target, filters candidates by the complete bill and checks the price again at submission. Setting `defer=true` conflicts with that requirement. A [pricing policy](../lua/standard/payment/pricing/bill.lua) uses the same path when no concrete target has been supplied.
 
 The linked input has `priced=true` when its selection determines the bill. A payment product has `payment=true`, which `Targets.candidate` also carries into the published choice data. Consumers can inspect these properties without scanning the costs or counting leading payment slots.
 
@@ -153,7 +153,7 @@ The trusted host can read `S.Payment.inspectResolution(session, actor, work)` fo
 
 Use `payment=` for an existing plan with custom authority, variable prices or conditional use. Supply only one of `costs` and `payment`.
 
-The [workshop example](../tests/features/payment_products.lua) requires a spare part to repair a bench. A fee of zero waives that requirement. Declare the name on the cost once.
+The [workshop example](../tests/features/payment/selection/payment_products.lua) requires a spare part to repair a bench. A fee of zero waives that requirement. Declare the name on the cost once.
 
 ```lua
 local part = S.Payment.Selection{
@@ -185,7 +185,7 @@ local Accessible = S.Selection.filter("Accessible", {InRange, OnSite}, {
 })
 ```
 
-Each contextual branch receives the same origin and source. The [filter contract](../tests/features/contract_filters.lua) checks overlap, type mismatches and membership after a controller change.
+Each contextual branch receives the same origin and source. The [filter contract](../tests/features/selection/contract_filters.lua) checks overlap, type mismatches and membership after a controller change.
 
 ## Resolution selections
 
@@ -209,7 +209,7 @@ local command = S.Targets.command(graph, Route, {
 
 Call `graph:compile(S.compose(setup, command))` once. A default catalog discovers filters through linked targets and selections. An explicit `{selectors=selectors}` catalog restricts resolution choices to registered identities. Larger rulebooks may install `S.Selection.compile(graph, policy)` separately and publish records after composing the remaining rules.
 
-Use `Selection.pick(prompt, items, chooser)` for an existing list and `Selection.may(prompt, steps, chooser)` for optional steps. Omit the chooser to follow the selection policy. An explicit chooser receives the prompt and owns the answer. Control of the enclosing action stays with its original player. See the [selection policy tests](../tests/features/contract_selection_policy.lua).
+Use `Selection.pick(prompt, items, chooser)` for an existing list and `Selection.may(prompt, steps, chooser)` for optional steps. Omit the chooser to follow the selection policy. An explicit chooser receives the prompt and owns the answer. Control of the enclosing action stays with its original player. See the [selection policy tests](../tests/features/selection/contract_selection_policy.lua).
 
 A contextual filter in a standalone command defaults to the controller. A custom scope can supply `graph:scope(owner, {origin=caster, source=spell})`. A projection reads position from the origin and offsets from the source. A choice with an explicit origin overrides that default. Set both `minimum` and `maximum` for bounded choices. Pending-work selections choose one occurrence.
 
@@ -228,7 +228,7 @@ local plan = S.Targets.define{
 }
 ```
 
-Pass the plan directly to `Timing.admit`. For a requested command, `plan:install` reads the command signature and forwards only arguments used by the commit steps. A permit used exclusively by admission checks ends there. The [delivery test](../tests/features/contract_target_context.lua) exercises immediate submission, deferred targeting, restoration and replay. Explicit `forward` and `values` remain available for a deliberate rename or conversion.
+Pass the plan directly to `Timing.admit`. For a requested command, `plan:install` reads the command signature and forwards only arguments used by the commit steps. A permit used exclusively by admission checks ends there. The [delivery test](../tests/features/targets/bindings/contract_target_context.lua) exercises immediate submission, deferred targeting, restoration and replay. Explicit `forward` and `values` remain available for a deliberate rename or conversion.
 
 For a plan whose expressions vary between callers, use a signature such as `context="actor:ref active:bool"` and supply `inputs={actor=actor, active=false}` at admission. Mixing the two forms fails at setup. Both derive target lists, payment products, occurrence slots and effect arguments through the same plan. An ordered `captures` entry such as `{name="declaredAt", type="event", value=a.anchor()}` stays on the work. Add `effect=true` when the effect also needs the capture.
 
@@ -291,4 +291,4 @@ local scan = sweep:project("Scan", {grid="Warehouse"})
 
 Provide a dense entity list or an allocation callback. Keys start at one and increase by one. Declare every footprint before projecting, testing existence or composing `sweep:library()`. Compose that library once alongside the projection. Each point is an integer pair in right, forward order relative to the origin’s facing. Duplicate points fail before allocation. An empty footprint is a valid definition.
 
-`Scan` returns occupants in offset order. `Scan.contains` checks a single subject. `sweep:known(key)` distinguishes an unknown key from an empty footprint. The [scanner test](../tests/features/pattern_catalog.lua) covers rotation, membership, invalid data and replay.
+`Scan` returns occupants in offset order. `Scan.contains` checks a single subject. `sweep:known(key)` distinguishes an unknown key from an empty footprint. The [scanner test](../tests/features/space/patterns/pattern_catalog.lua) covers rotation, membership, invalid data and replay.
