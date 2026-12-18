@@ -6,7 +6,7 @@ Start with [the standard exports](../standard.lua) if you know the Lua call. The
 
 | What are you changing? | Start here |
 | --- | --- |
-| What an author can pass to an Action or Concept | [Typed constructors](authoring/definition.lua) and [parameters](authoring/parameter.lua) |
+| What an author can pass to an Action or Concept | [Typed constructors](authoring/definition.lua), [parameters](authoring/parameter.lua) and [contracts](authoring/contract.lua) |
 | Which named definitions a game registers | [The definition group](definitions.lua) registers declarations. [The symbol catalog](symbols.lua) tracks identity and [application tracking](symbols/applications.lua) records each use. |
 | How to construct a query, fact or procedure | [Definition builders](definition.lua) create native declarations. [Transformations](composition/transformations.lua) derive edited copies. |
 | How fragments become one book | [Fragment assembly](composition/fragments.lua) orders rules. [Ownership](composition/ownership.lua) recognizes shared rows. [Linking](composition/linking.lua) resolves references once the providers are present. |

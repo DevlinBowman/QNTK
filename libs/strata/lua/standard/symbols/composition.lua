@@ -4,6 +4,7 @@ local Symbols = require("lua.standard.symbols")
 local source = require("lua.symbol.application")
 local diagnostic = require("lua.authoring.diagnostic")
 local transaction = require("lua.standard.symbols.transaction")
+local contract = require("lua.standard.authoring.contract")
 local sequence = require("lua.sequence")
 
 local function bind(scope,site,role,use,context)
@@ -39,8 +40,9 @@ end
 return function(builders,verified)
     local function expand(scope,site,use,context,derive,assemble)
         local app = source.at(scope.node,site)
-        local builder = builders[use.definition].build
-        local part = diagnostic.run("build",app,produce,builder,use,context,derive)
+        local builder = builders[use.definition]
+        local part = diagnostic.run("build",app,produce,builder.build,use,context,derive)
+        diagnostic.run("build",app,contract.outputs,builder.contract,part)
         if assemble then
             part = scope:outputs(site,part)
             part = diagnostic.run("assemble",app,produce,assemble,part,use,derive)

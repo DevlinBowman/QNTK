@@ -3,18 +3,21 @@
 local Symbols = require("lua.standard.symbols")
 local args = require("lua.authoring.arguments")
 local P = require("lua.standard.authoring.parameter")
+local Contract = require("lua.standard.authoring.contract")
 local record,verified = Symbols.expansions("action use",nil,true)
 local composition = require("lua.standard.symbols.composition")
 local sequence = require("lua.sequence")
 local reserved = {name=true,id=true,kind=true,extends=true,definition=true}
 
-local function schema(parent,fields)
+local function schema(parent,fields,action)
     local checks = {}
     for key,check in pairs(parent or {}) do checks[key] = check end
     for key,check in pairs(fields) do
         assert(type(key)=="string" and not reserved[key] and not checks[key],"invalid parameter "..tostring(key))
-        assert(type(check)=="function","expected a parameter check for "..key)
-        if key~="build" then checks[key] = check end
+        if not (action and key=="contract" and type(check)=="table") then
+            assert(type(check)=="function","expected a parameter check for "..key)
+            if key~="build" then checks[key] = check end
+        end
     end
     return checks
 end
@@ -42,9 +45,9 @@ end
 local function constructor(symbol,checks)
     local tool = {symbol=symbol}
     function tool:describe()
-        local inputs = {}
-        for key,check in pairs(checks) do inputs[key] = P.describe(check) end
-        return {symbol=symbol,inputs=inputs}
+        local info = symbol.interface or {inputs=Contract.inputs(checks)}
+        info.symbol = symbol
+        return info
     end
     return tool
 end
@@ -87,11 +90,11 @@ end
 
 -- The parameter checker already owns the scalar type. Strata validates
 -- literal values and links Symbols.argument reads to the actual call site.
-local function declaration(name,checks,parent)
-    local contract = {extends=parent,literals={}}
+local function declaration(name,checks,parent,spec)
+    local contract = {extends=parent,literals={},interface=Contract.describe(checks,spec)}
     for key,check in pairs(checks) do
         local info = P.describe(check)
-        if info.literal then
+        if info.literal and info.role~="setup" then
             contract.literals[key] = info.literal
             contract.literalConstraints = contract.literalConstraints or {}
             contract.literalConstraints[key] = info
@@ -106,14 +109,15 @@ end
 
 -- A family owns its specializations. Sharing a name with another family
 -- never makes one of its uses a valid input to this builder.
-local function action(symbol,checks,builders,build)
+local function action(symbol,checks,builders,build,spec)
     local tool = constructor(symbol,checks)
-    builders[symbol] = {build=build}
+    builders[symbol] = {build=build,contract=spec}
     function tool:define(child)
         return args.call(child,function(fields)
-            local parameters = schema(checks,fields)
-            local derived = declaration(child,parameters,symbol)
-            return action(derived,parameters,builders,fields.build or build)
+            local parameters = schema(checks,fields,true)
+            local contract = Contract.extend(spec,type(fields.contract)=="table" and fields.contract)
+            local derived = declaration(child,parameters,symbol,contract)
+            return action(derived,parameters,builders,fields.build or build,contract)
         end)
     end
     function tool.check(use,path)
@@ -131,6 +135,7 @@ local function action(symbol,checks,builders,build)
     tool.compose = composition(builders,verified)
     local function construct(_,input)
         local use = validate(checks,input,symbol.name)
+        Contract.validate(spec,use,symbol.name)
         use.definition = symbol
         return record(use)
     end
@@ -147,8 +152,9 @@ end
 
 local function Action(name)
     return args.call(name,function(fields)
-        local checks = schema(nil,fields)
-        return action(declaration(name,checks),checks,{},fields.build)
+        local checks = schema(nil,fields,true)
+        local spec = Contract.extend(nil,type(fields.contract)=="table" and fields.contract)
+        return action(declaration(name,checks,nil,spec),checks,{},fields.build,spec)
     end)
 end
 

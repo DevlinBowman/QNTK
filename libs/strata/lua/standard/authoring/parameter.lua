@@ -20,6 +20,19 @@ function P.integer(minimum,maximum)
     return check
 end
 
+-- Role annotations preserve the original converter and bounds. Setup
+-- scalars remain available to the builder without creating runtime slots.
+function P.role(role,check)
+    assert(role=="setup" or role=="cost" or role=="argument","unknown parameter role")
+    local info = P.describe(check)
+    assert(info.literal,"expected a scalar parameter")
+    assert(not info.role,"parameter already has a role")
+    info.role = role
+    local function validate(value,path) return check(value,path) end
+    kinds[validate] = info
+    return validate
+end
+
 function P.bounds(check)
     local info = kinds[check]
     if info and not info.omittable then return info.minimum,info.maximum end
@@ -43,6 +56,7 @@ function P.inputs(fields)
     end
     table.sort(names)
     for i,key in ipairs(names) do
+        assert(P.describe(fields[key]).role~="setup",key.." is a setup parameter")
         local low,high = P.bounds(fields[key])
         assert(low,"expected a bounded integer for "..key)
         local value = a.arg(key)
