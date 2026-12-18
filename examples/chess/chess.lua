@@ -1,10 +1,10 @@
 -- Define the vocabulary a piece author can use. The board's numeric codes
 -- remain the interchange format for positions, history and saved games.
-local Q = require("qntk")
-local P = Q.Parameter
+local S = require("lua.standard")
+local P = S.Parameter
 local a = require("lua.author")
 local step = require("rules.steps")
-local Symbols = require("lua.standard.symbols")
+local Symbols = S.Symbols
 local define = Symbols.define
 local B = require("rules.board")
 local Chess = {sprites={}}
@@ -15,7 +15,7 @@ for _,name in ipairs(B.pieceNames) do
     appearances[#appearances+1] = sheet
 end
 
-Chess.forward = define("Direction","Forward",{offset=Q.Offset(0,1)})
+Chess.forward = define("Direction","Forward",{offset=S.Space.offset(0,1)})
 Chess.OnStartingRank = Symbols.executable("Condition","OnStartingRank",{
     build=function(_,ctx) return a.eq(ctx.rank,a.add(ctx.home,ctx.forward)) end,
 })
@@ -27,14 +27,14 @@ Chess.EnPassantVulnerability = Symbols.executable("Grant","EnPassantVulnerabilit
 })
 Chess.ReachesFinalRank = define("Condition","ReachesFinalRank",{ranks={1,8}})
 
-Chess.grid = Q.Grid {
+Chess.grid = S.Space.matchGrid {
     source=a.arg("source"),target=a.arg("target"),x="file",y="rank",width=8,height=8,
     blocked=function(square) return a.lt(0,a.get(square,"kind")) end,
 }
 Chess.Straights = Chess.grid:lines("Straights",{{"file","rank"},{"rank","file"}})
 Chess.Diagonals = Chess.grid:lines("Diagonals",{{"rising","rank"},{"falling","rank"}})
 
-local Move = Q.Action "Move" {}
+local Move = S.Action "Move" {}
 Move.Advance = Move:define "Advance" {
     offset = P.optional(P.offset),
     direction = P.optional(P.oneOf {Chess.forward}),
@@ -68,11 +68,11 @@ local function promoteTo(piece,path)
     return Chess.Piece.check(piece,path)
 end
 
-Chess.Promote = Q.Action "Promote" {
+Chess.Promote = S.Action "Promote" {
     when = P.oneOf {Chess.ReachesFinalRank},
     choices = P.many(promoteTo),
 }
-Chess.Piece = Q.Concept "Piece" {
+Chess.Piece = S.Concept "Piece" {
     appearance = P.oneOf(appearances),
     movement = P.optional(P.many(Move.check)),
     chooseMovement = P.optional(P.oneOf {true}),

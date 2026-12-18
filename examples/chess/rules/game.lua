@@ -54,7 +54,7 @@ local function move()
     return D.command("Move",Choice.params,body)
 end
 
-return function(fen)
+return function(fen,graph)
     local definitions = {admit(),clear(a.arg("square")),transfer(),move(),Choice.fact(),Capture.fact()}
     for _,def in ipairs(Movers.definitions) do definitions[#definitions+1] = def end
     for _,group in ipairs({"geometry","movement"}) do
@@ -62,5 +62,5 @@ return function(fen)
             definitions[#definitions+1] = definition
         end
     end
-    return catalog.graph:compile { fields=B.fields, entities=B.position(fen), definitions=definitions }
+    return (graph or catalog.graph):compile { fields=B.fields, entities=B.position(fen), definitions=definitions }
 end

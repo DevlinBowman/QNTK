@@ -126,7 +126,7 @@ return function(piece,scope)
     if piece.chooseMovement then
         local ids = {}
         for i in ipairs(parts) do ids[i] = i end
-        plan.options = require("qntk").Options(ids)
+        plan.options = require("lua.standard").Options(ids)
         plan.params = params.." option:int"
     end
     function plan.resolve(option)

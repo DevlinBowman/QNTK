@@ -61,5 +61,6 @@ return function(fen)
             definitions[#definitions+1] = definition
         end
     end
-    return catalog.graph:compile { fields=B.fields, entities=B.position(fen), definitions=definitions }
+    local legacy = require("migrations.legacy_catalog")(catalog.graph)
+    return legacy:compile { fields=B.fields, entities=B.position(fen), definitions=definitions }
 end

@@ -15,7 +15,7 @@ function M.vulnerable(pieces,grant)
     for code,piece in ipairs(pieces) do
         if grantsReply(piece,grant) then eligible[#eligible+1] = code end
     end
-    local types = require("qntk").Options(eligible)
+    local types = require("lua.standard").Options(eligible)
     return function(kind) return types:test(kind) end
 end
 

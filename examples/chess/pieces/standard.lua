@@ -1,6 +1,6 @@
 -- Declare all six pieces together. Only the pawn uses side-relative offsets.
 -- Rooks, bishops and queens use sliding lines that stop at blockers.
-local Q = require("qntk")
+local S = require("lua.standard")
 
 return function(Chess,configure)
     local Move,sprites = Chess.Move,Chess.sprites
@@ -10,12 +10,12 @@ return function(Chess,configure)
             return Chess.Piece(name)(spec)
         end
     end
-    local captures = Q.Offsets "PawnCaptures" {{-1,1}, {1,1}}
-    local jumps = Q.Offsets "KnightJumps" {
+    local captures = S.Space.offsets "PawnCaptures" {{-1,1}, {1,1}}
+    local jumps = S.Space.offsets "KnightJumps" {
         {-2,1}, {-1,2}, {1,2}, {2,1},
         {-2,-1}, {-1,-2}, {1,-2}, {2,-1},
     }
-    local adjacent = Q.Offsets "Adjacent" {
+    local adjacent = S.Space.offsets "Adjacent" {
         {-1, 1}, {0, 1}, {1, 1},
         {-1, 0},         {1, 0},
         {-1,-1}, {0,-1}, {1,-1},

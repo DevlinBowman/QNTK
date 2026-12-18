@@ -1,6 +1,6 @@
 -- Compile the declared replacement ranks and choices once for both
 -- move admission and the list of proposals shown to the player.
-local Q = require("qntk")
+local S = require("lua.standard")
 local a = require("lua.author")
 local B = require("rules.board")
 local catalog = require("pieces.catalog")
@@ -10,12 +10,12 @@ local M = {}
 local function compile(code,piece)
     local promotion = piece.promotion
     assert(#promotion.choices>0,piece.name..".promotion requires a choice")
-    local choices = Q.Options(promotion.choices,function(replacement)
+    local choices = S.Options(promotion.choices,function(replacement)
         local id = catalog.code(replacement)
         assert(id~=code and id~=B.king,piece.name..".promotion invalid choice "..replacement.name)
         return id
     end)
-    return {ranks=Q.Options(promotion.when.ranks),choices=choices}
+    return {ranks=S.Options(promotion.when.ranks),choices=choices}
 end
 
 local pieces = catalog.items()

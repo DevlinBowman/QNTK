@@ -1,6 +1,6 @@
 -- Publish the position, move history and threats. The full Move command
 -- checks king safety before Porta offers a destination to the player.
-local Q = require("qntk")
+local S = require("lua.standard")
 local Move = require("rules.route")
 local Choice = require("rules.choice")
 
@@ -15,7 +15,7 @@ end
 
 local function attacks(session,actor)
     local white,black = session:find("side",1),session:find("side",2)
-    return Q.View.incoming(session,actor,"Attacks",{
+    return S.View.incoming(session,actor,"Attacks",{
         {sources=black,targets=white},
         {sources=white,targets=black},
     })
@@ -38,7 +38,7 @@ local moves = Move:history("moves","Moved",function(row,entry,_,session)
     row.promotion = entry.inputs.promotion
 end):withReceipts()
 
-local captures = Q.View.facts("captures","Captured",function(entry)
+local captures = S.View.facts("captures","Captured",function(entry)
     local p = entry.inputs
     return {from=p.source,to=p.target,square=p.square,attacker=p.attacker,victim=p.victim,
         victimKind=p.victimKind,victimSide=p.victimSide}

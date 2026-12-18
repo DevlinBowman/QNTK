@@ -42,7 +42,7 @@ Select **Pixel grid** to cycle held pieces through **Native**, **Fine** and **Sc
 
 Try **e2–e4**, then **d7–d5**. Both pawns are attacked. Select the pawn on **e4** and hover over **d5**. The preview shows the black queen on **d8** attacking the pawn after the capture. Press Escape to cancel, or click **d5** to play it. Hover over a promotion choice to preview that specific piece.
 
-[QNTK selection](../../qntk/interaction/selection.lua) indexes legal routes once per decision. [The guide](ui/guide.lua) combines those choices with attacks. [The surface](surface.lua) uses Strata’s existing `Attacks` and `InCheck` queries for the current position and Porta's move previews. Hovering runs the move on a temporary branch. Only submitting the move writes a Memoria checkpoint.
+[Forma selection](../../forma/forma/standard/input/selection/model.lua) indexes legal routes once per decision. [The guide](ui/guide.lua) combines those choices with attacks. [The surface](surface.lua) uses Strata’s existing `Attacks` and `InCheck` queries for the current position and Porta's move previews. Hovering runs the move on a temporary branch. Only submitting the move writes a Memoria checkpoint.
 
 ## Define a piece
 
@@ -58,11 +58,11 @@ The king declares Travel and Castle separately. A second movement may reach the 
 
 ## Position identity and save compatibility
 
-This example uses **chess-v4**. A unit keeps its starting square number as its match-local ID even when another occupant takes that square. Empty squares use zero. Promotion retains the unit. A move links to the selected movement event when applicable, and an en passant capture links back to the step that granted it. An en passant right supplied by an initial FEN has no previous event.
+This example uses **chess-v5**. Its rule catalog includes the declared range for pawn advances. A unit keeps its starting square number as its match-local ID even when another occupant takes that square. Empty squares use zero. Promotion retains the unit. A move links to the selected movement event when applicable, and an en passant capture links back to the step that granted it. An en passant right supplied by an initial FEN has no previous event.
 
 A successful take publishes [Captured](rules/capture.lua) under the same Move as Moved. The fact records the two unit IDs, the victim’s original kind and side, the source, the destination, the victim’s square and the movement step when present. This also covers en passant and promotion captures. The public `captures` history and the submitting player’s receipt use the same fact. Failed moves roll back the fact with the board changes.
 
-[Chess](game.lua) registers direct migrations from chess-v1, chess-v2 and chess-v3. On open, QNTK restores the legacy rulebook and calls the [game's converter](rules/migrate.lua). It replays the committed moves on a fork, compares the starting and final boards and checks replay. QNTK and Memoria verify the converted match before replacing the saved generation. Unknown formats and failed conversions leave the original intact.
+[Chess](game.lua) registers direct migrations from chess-v1, chess-v2, chess-v3 and chess-v4. On open, QNTK restores the legacy rulebook and calls the [game's converter](rules/migrate.lua). It replays the committed moves on a fork, compares the starting and final boards and checks replay. QNTK and Memoria verify the converted match before replacing the saved generation. Unknown formats and failed conversions leave the original intact.
 
 ## Follow e2 to e4
 
@@ -70,7 +70,7 @@ Start with [main.lua](main.lua) and [game.lua](game.lua). These declare the appl
 
 1. **Strata** opens [the chess rulebook](rules/game.lua). [Movement](rules/movement.lua) supplies possible destinations. The final king safety guard runs after applying each candidate, so a move exposing the king rolls back.
 2. **Porta** binds a human to each side. [The surface](surface.lua) publishes the board and history, and proposes moves for the active side. Strata checks them before the client receives its decision. One route contains `from=15` and `to=31`, the [square IDs](rules/board.lua) for e2 and e4.
-3. **Forma** draws 64 [square buttons](ui/board.lua). The [selection model](../../qntk/interaction/selection.lua) preserves each original choice. The [input handler](ui/input.lua) selects the destinations for e2. Clicking e4 submits the original route. The interface never calculates pawn movement.
+3. **Forma** draws 64 [square buttons](ui/board.lua). The [selection model](../../forma/forma/standard/input/selection/model.lua) preserves each original choice. The [input handler](ui/input.lua) selects the destinations for e2. Clicking e4 submits the original route. The interface never calculates pawn movement.
 4. **Memoria** saves the accepted Strata session. The match then asks Black's client for its decision. If saving fails, the match switches back to the pre-move fork and reports the failure. On restart the same checkpoint restores the board and move history.
 
 The screen receives scoped controls from QNTK. Its input handler passes the chosen row to `match:preview(route)` on hover and `match:play(route)` on click. Read [the benchmark](../../docs/chess-benchmark.md) to see which responsibilities moved out of the application.

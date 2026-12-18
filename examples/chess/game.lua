@@ -7,8 +7,12 @@ return {
     seat = function(session) return session:get(1,"turn") end,
     result = require("rules.result"),
     save = {
-        name="chess",format="chess-v4",
+        name="chess",format="chess-v5",
         migrations={
+            ["chess-v4"]={
+                rules=function(initial) return require("migrations.v4.game")(initial) end,
+                convert=require("rules.migrate"),
+            },
             ["chess-v3"]={
                 rules=function(initial) return require("migrations.v3.game")(initial) end,
                 convert=require("rules.migrate"),

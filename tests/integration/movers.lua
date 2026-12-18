@@ -18,7 +18,7 @@ require("pieces.standard")(Chess,function(name,spec)
 end)
 local game = require("game")
 game.save = {name="stride",format="stride-v1"}
-local Move = require("rules.route")
+local Move = Q.bindRoute(require("rules.route"))
 local id = B.id
 
 local function rejected(match,from,to,choice)

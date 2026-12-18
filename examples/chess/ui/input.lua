@@ -1,6 +1,6 @@
 -- Connect square and promotion keys to Move. Chess owns the display
 -- preferences, starting focus and visual guide.
-local Move = require("rules.route")
+local Move = require("qntk").bindRoute(require("rules.route"))
 local B = require("rules.board")
 local Keys = require("ui.keys")
 local Guide = require("ui.guide")
@@ -21,7 +21,7 @@ end
 function Input.new(match)
     local input = Move:input(match,{
         value=Keys.value,choiceKey=Keys.promotion,
-        undo="undo",restart="new",control=toggle,
+        undo="undo",restart={key="new",confirm=true},control=toggle,
         index=Guide.index,preview=Guide.preview,
         home=function(ui) return Keys.square(B.id(ui.seat==1 and "e2" or "e7")) end,
         focus=function(guide,id,selected) return guide.pieces[id] or guide.pieces[selected] end,

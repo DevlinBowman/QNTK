@@ -34,4 +34,5 @@ return function(Q,chess,library)
     verify(Q,chess,library,"v1")
     verify(Q,chess,library,"v2")
     verify(Q,chess,library,"v3")
+    verify(Q,chess,library,"v4")
 end

@@ -39,7 +39,7 @@ local function play(fen,from,to,corner,middle,choice,action)
     local game = require("game")
     local options = {backend=Q.memoria.memory(),library=arg[1],initial=fen}
     local m = assert(Q.match(game,options))
-    local ui = require("rules.route"):selection(m:controls())
+    local ui = Q.bindRoute(require("rules.route")):selection(m:controls())
     assert(ui:activate(id(from)) and ui.targets[id(to)] and ui:activate(id(to)))
     if choice then
         assert(#ui.order==2 and ui:activate(choice))
@@ -47,7 +47,7 @@ local function play(fen,from,to,corner,middle,choice,action)
     inspect(m.session,id(to),id(corner),id(middle),action)
     assert(m:undo() and m.session:get(id(corner),"unit")==id(corner))
     assert(m.session:get(id(middle),"unit")==0)
-    local again = require("rules.route"):selection(m:controls())
+    local again = Q.bindRoute(require("rules.route")):selection(m:controls())
     assert(again:activate(id(from)) and again:activate(id(to)))
     if choice then assert(again:activate(choice)) end
     m:close()
