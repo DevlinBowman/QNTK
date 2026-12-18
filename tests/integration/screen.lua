@@ -2,7 +2,7 @@
 -- The screen receives a single participant client and no game internals.
 love = {}
 local F = require("forma")
-local fixture = require("tests.text.fixture")
+local fixture = require("tests.support.graphics.text")
 local controls = require("porta.forma")
 
 return function(client)

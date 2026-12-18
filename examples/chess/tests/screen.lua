@@ -1,6 +1,6 @@
 -- Drive real Forma regions against its graphics fixture without opening a window.
 _G.love = {}
-local g = require("tests.surfaces.fixture")()
+local g = require("tests.support.graphics.surfaces")()
 
 -- Use the actual PNG dimensions so Forma validates the atlas and a missing
 -- file fails even when the example is run outside the SDK checkout.
@@ -23,7 +23,7 @@ function g.newFont(path,size,hinting,dpi)
     local file = assert(io.open(path,"rb"))
     file:close()
     assert(hinting=="mono" and dpi==1 and size%1==0)
-    local face = require("tests.text.fixture").font(size,size)
+    local face = require("tests.support.graphics.text").font(size,size)
     function face:setFilter(min,mag)
         assert(min=="nearest" and mag=="nearest")
         self.pixel = true
