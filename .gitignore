@@ -1,6 +1,60 @@
+# Local desktop and editor files
 .DS_Store
+._*
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Local configuration
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# Lua, Python and test output
+luac.out
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
+.venv/
+*.log
+*.profraw
+*.profdata
+*.gcda
+*.gcno
+
+# Native builds and local packaging
+/build/
+/build-*/
+/dist/
+/out/
+/tmp/
+cmake-build-*/
+CMakeUserPresets.json
+CMakeCache.txt
+CMakeFiles/
+compile_commands.json
+*.o
+*.obj
+*.a
+*.dylib
+*.so
+*.dll
+*.exe
+*.dSYM/
+*.love
+
+# Local game saves and recovery files
+/saves/
+/examples/*/saves/
+*.sav
+*.pending
+*.initialized
+
+# Generated Strata publications
 /strata/docs/Strata-API.html
 /strata/docs/Strata-API.pdf
 /strata/docs/Strata-Handbook.pdf
