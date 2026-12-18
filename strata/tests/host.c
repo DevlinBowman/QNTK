@@ -147,6 +147,10 @@ static void searches(st_session *s, st_event work) {
     int32_t ids[2]={17,21};
     st_event end,selected=11;
     uint32_t n;
+    CHECK(st_entities(s,NULL,0,&n) && n==2);
+    CHECK(!st_entities(s,ids,1,&n) && n==2 && ids[0]==17);
+    CHECK(st_entities(s,ids,2,&n) && n==2 && ids[0]==1 && ids[1]==2);
+    ids[0]=17;
     CHECK(!st_find(s,"score",19,"owner",2,ids,1,&n) && n==2 && ids[0]==17);
     CHECK(st_find(s,"score",19,"owner",2,ids,2,&n) && n==2 && ids[0]==1 && ids[1]==2);
     CHECK(st_event_at(s,st_size(s),&end));

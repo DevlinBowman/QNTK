@@ -219,6 +219,7 @@ int st_work_control(const st_session *, st_event work, st_event through, st_work
 // Trusted exact lookups. A scalar field selects live identities in ascending order.
 // A membership field selects owners of a member. The optional second field is scalar.
 // Pass NULL for items to measure. These functions never append journal entries.
+int st_entities(const st_session *, int32_t *items, uint32_t capacity, uint32_t *count);
 int st_find(const st_session *, const char *field, int32_t value, const char *other, int32_t match,
             int32_t *items, uint32_t capacity, uint32_t *count);
 int st_events_by(const st_session *, const char *name, const char *argument, int32_t value,

@@ -92,6 +92,12 @@ local function lookups(Session,ok,number)
     end
 
     local symbol=require("lua.symbol")
+    function Session:entities()
+        return results(function(out,capacity,count)
+            ok(self.lib,self.lib.st_entities(self.handle,out,capacity,count))
+        end)
+    end
+
     function Session:find(field,value,other,match)
         assert((other==nil)==(match==nil),"expected a complete second match")
         local second=other and symbol.name(other)

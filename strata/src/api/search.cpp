@@ -5,7 +5,8 @@
 
 using namespace strata;
 namespace {
-void output(const Args &matches, Number *items, uint32_t capacity, uint32_t *count) {
+template<class Matches>
+void output(const Matches &matches, Number *items, uint32_t capacity, uint32_t *count) {
     required(count) = uint32_t(matches.size());
     if (!items) return;
     check(capacity >= matches.size(), "lookup buffer too small");
@@ -66,6 +67,10 @@ int st_outcomes(const st_session *s, st_event completion, const char *fact, cons
         check(!source.transient,"history unavailable for "+name);
         output(world.outcomes(name,world.position(completion),key),items,capacity,count);
     });
+}
+
+int st_entities(const st_session *s, Number *items, uint32_t capacity, uint32_t *count) {
+    return status([&] { output(required(s).value.live,items,capacity,count); });
 }
 
 int st_find(const st_session *s, const char *field, Number value, const char *other, Number match,
