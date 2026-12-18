@@ -2,7 +2,7 @@
 -- geometry edits and keep the last complete arrangement available to readers.
 local Solve = require("forma.geometry.solve")
 local Invalidation = require("forma.geometry.invalidation")
-local Resources = require("forma.runtime.resources")
+local Resources = require("forma.runtime.mounting.resource_subscriptions")
 local Publication = {}
 
 local function publish(stats, pending, changed)

@@ -50,7 +50,7 @@ end
 
 function Definition.shared(pool, handle)
     assert(Structure.declared(handle), "shared expects a declaration")
-    local cache = require("forma.runtime.canvases").read(pool)
+    local cache = require("forma.runtime.rendering.canvas_pool").read(pool)
     return designate(Definition.bake(handle), "pool", cache)
 end
 

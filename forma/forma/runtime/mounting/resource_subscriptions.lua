@@ -1,7 +1,7 @@
 -- Tie public resource requests to the consuming visit and phase. The
 -- supplied manager owns native objects and replacement policy.
 local Invalidation = require("forma.geometry.invalidation")
-local Layers = require("forma.runtime.layers")
+local Layers = require("forma.runtime.rendering.layers")
 local Resources = {}
 
 local function subscribe(v, asset)

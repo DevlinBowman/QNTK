@@ -220,6 +220,19 @@ Run this in a LÖVE drawing context. The first draw captures the panel.
 The second applies opacity to that source. A custom Shader or author-written
 surface callback can use the same boundary.
 
+## Find a runtime behavior
+
+Start at [the mounted UI](forma/runtime/ui.lua) for calls on a screen or [the instance handle](forma/runtime/mounting/instance.lua) for calls on one visit.
+
+| Behavior | Implementation |
+| --- | --- |
+| Mount, reconcile or retire a visit | [Tree](forma/runtime/mounting/tree.lua), [keyed membership](forma/runtime/mounting/membership.lua) and [resource subscriptions](forma/runtime/mounting/resource_subscriptions.lua) |
+| Change a property or inherited package value | [Live values](forma/runtime/properties/values.lua) and [package scope](forma/runtime/properties/package_scope.lua) |
+| Animate a change or reserve properties for playback | [Motion](forma/runtime/presentation/motion.lua) and [presentation leases](forma/runtime/presentation/lease.lua) |
+| Find a hit or claim an input stream | [Regions](forma/runtime/interaction/regions.lua) and [focus and capture](forma/runtime/interaction/ownership.lua) |
+| Draw a visual or reuse pixels | [Paint](forma/runtime/rendering/paint.lua) isolates each visual in a [graphics scope](forma/runtime/rendering/graphics_scope.lua). [Layers](forma/runtime/rendering/layers.lua) track which cached pixels need [rebaking](forma/runtime/rendering/bake.lua). |
+| Explain an invalidation | [Diagnostics](forma/runtime/diagnostics.lua) records a bounded history when tracing is enabled. |
+
 ## Engineering guides and historical audits
 
 - [Milestone 1 · Build a Forma component in Forma](engineering/goal/first-milestone.md)

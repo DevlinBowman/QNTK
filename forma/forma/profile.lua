@@ -7,13 +7,13 @@ local UI = require("forma.runtime.ui")
 local function constructors()
     return {
         package = require("forma.authoring.packages").new,
-        scope = require("forma.runtime.scopes").new,
+        scope = require("forma.runtime.properties.package_scope").new,
         with_resources = Definition.with_resources,
         attach = Definition.attach,
         surface = require("forma.authoring.surface").new,
         bake = Definition.bake,
         shared = Definition.shared,
-        canvas_pool = require("forma.runtime.canvases").new,
+        canvas_pool = require("forma.runtime.rendering.canvas_pool").new,
         live = Definition.live,
         layout = Definition.layout,
         visual = Definition.visual,

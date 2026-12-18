@@ -3,10 +3,10 @@
 local Structure = require("forma.authoring.structure")
 local Invalidation = require("forma.geometry.invalidation")
 local Publication = require("forma.geometry.publication")
-local Tree = require("forma.runtime.tree")
-local Values = require("forma.runtime.values")
-local Layers = require("forma.runtime.layers")
-local Resources = require("forma.runtime.resources")
+local Tree = require("forma.runtime.mounting.tree")
+local Values = require("forma.runtime.properties.values")
+local Layers = require("forma.runtime.rendering.layers")
+local Resources = require("forma.runtime.mounting.resource_subscriptions")
 local Membership = {}
 
 local function changed(v, entries)

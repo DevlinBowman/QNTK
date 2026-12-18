@@ -1,8 +1,8 @@
 -- Reserve a set of properties and visibility holds for a presentation owner.
 -- Only this bridge resolves public visits or touches runtime cells.
 local Handles = require("forma.foundation.handles")
-local Values = require("forma.runtime.values")
-local Layers = require("forma.runtime.layers")
+local Values = require("forma.runtime.properties.values")
+local Layers = require("forma.runtime.rendering.layers")
 local Properties = require("forma.authoring.properties")
 local methods = {}
 local wrap, read = Handles.family("Forma presentation lease", methods)

@@ -1,10 +1,10 @@
 -- Draw in declaration order with one isolated LÖVE scope per visual. Local
 -- offsets accumulate numerically so moving the host never changes layout.
 local Geometry = require("forma.geometry.inspection")
-local Bake = require("forma.runtime.bake")
-local Scope = require("forma.runtime.scope")
-local Regions = require("forma.runtime.regions")
-local Resources = require("forma.runtime.resources")
+local Bake = require("forma.runtime.rendering.bake")
+local Scope = require("forma.runtime.rendering.graphics_scope")
+local Regions = require("forma.runtime.interaction.regions")
+local Resources = require("forma.runtime.mounting.resource_subscriptions")
 local Paint = {}
 
 local function context(v)

@@ -12,7 +12,7 @@ runs with [standard](../../forma/standard/playback/library.lua) and
 [independent application](../../tests/playback/application.lua) definitions.
 Both use the same public player. The standard library imports only its own
 playback modules. The player uses the same property schema and invalidation
-path as ordinary edits through the [lease](../../forma/runtime/lease.lua).
+path as ordinary edits through the [lease](../../forma/runtime/presentation/lease.lua).
 
 | Case | Observable check |
 | --- | --- |

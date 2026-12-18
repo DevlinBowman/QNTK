@@ -1,7 +1,7 @@
 -- Limit a layout callback to direct-child measurements or placements.
 -- Track property reads per phase and reject invalid geometry before publication.
 local Records = require("forma.foundation.records")
-local Resources = require("forma.runtime.resources")
+local Resources = require("forma.runtime.mounting.resource_subscriptions")
 local Context = {}
 
 local function finite(x)

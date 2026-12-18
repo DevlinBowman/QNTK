@@ -4,7 +4,7 @@ local Handles = require("forma.foundation.handles")
 local methods = {}
 local wrap, read = Handles.family("Forma capture", methods)
 local Ownership = {}
-local Layers = require("forma.runtime.layers")
+local Layers = require("forma.runtime.rendering.layers")
 
 local function feedback(v, name)
     if v and v.reads_input then

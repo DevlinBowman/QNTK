@@ -1,10 +1,11 @@
 -- Own one reusable pixel result per opted-in visit. Writes follow the
 -- enclosing bake boundaries without scanning unrelated siblings.
-local Cache = require("forma.runtime.canvases")
+local Cache = require("forma.runtime.rendering.canvas_pool")
 local Layers = {}
 
 local function record(v, phase, cause)
-    if v.tree.history then require("forma.runtime.diagnostics").event(v, phase, cause) end
+    local history = v.tree.history
+    if history then history:record(v, phase, cause) end
 end
 
 -- An explicitly live descendant makes every enclosing capture time-dependent.

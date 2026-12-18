@@ -1,9 +1,9 @@
 -- Rasterize settled local content on demand. A hit draws one LÖVE Canvas
 -- at the current position without entering the subtree or measuring it.
-local Layers = require("forma.runtime.layers")
-local Scope = require("forma.runtime.scope")
-local Resources = require("forma.runtime.resources")
-local Cache = require("forma.runtime.canvases")
+local Layers = require("forma.runtime.rendering.layers")
+local Scope = require("forma.runtime.rendering.graphics_scope")
+local Resources = require("forma.runtime.mounting.resource_subscriptions")
+local Cache = require("forma.runtime.rendering.canvas_pool")
 local Pixels = require("forma.geometry.pixels")
 local Bake = {}
 

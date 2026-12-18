@@ -1,10 +1,10 @@
 -- Resolve bindings once at mount. Each source cell knows its consumers so
 -- a write can reach affected layout phases without scanning the entire tree.
 local Properties = require("forma.authoring.properties")
-local Layers = require("forma.runtime.layers")
-local Motion = require("forma.runtime.motion")
+local Layers = require("forma.runtime.rendering.layers")
+local Motion = require("forma.runtime.presentation.motion")
 local Invalidation = require("forma.geometry.invalidation")
-local Regions = require("forma.runtime.regions")
+local Regions = require("forma.runtime.interaction.regions")
 local Values = {}
 
 local function own_cell(rule, input)

@@ -190,7 +190,7 @@ to each placement without changing how the rest of Forma finds it.
 ## Runtime and inspection
 
 [Composition](../../forma/authoring/composition.lua) validates the ordered
-children before [mount](../../forma/runtime/tree.lua). Each declaration has
+children before [mount](../../forma/runtime/mounting/tree.lua). Each declaration has
 an independent visit at each use. Use `:child(i)` for structural order or
 `:part(name)` for an exported part.
 

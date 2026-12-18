@@ -1,14 +1,14 @@
 -- Expose mounted visits through stable public handles. Structural indexing
 -- and exported part lookup share the same ordered population.
 local Handles = require("forma.foundation.handles")
-local Values = require("forma.runtime.values")
+local Values = require("forma.runtime.properties.values")
 local Inspection = require("forma.geometry.inspection")
-local Layers = require("forma.runtime.layers")
+local Layers = require("forma.runtime.rendering.layers")
 local Records = require("forma.foundation.records")
 local Context = require("forma.geometry.context")
 local Publication = require("forma.geometry.publication")
-local Membership = require("forma.runtime.membership")
-local Bake = require("forma.runtime.bake")
+local Membership = require("forma.runtime.mounting.membership")
+local Bake = require("forma.runtime.rendering.bake")
 local Instance = {}
 local methods = {}
 local wrap, resolve = Handles.family("Forma instance", methods)

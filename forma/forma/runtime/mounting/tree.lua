@@ -1,12 +1,12 @@
 -- Build the ordered visit tree and public name indices once. The structural
 -- parent owns placement while the closest enclosing component owns bindings.
-local Values = require("forma.runtime.values")
-local Layers = require("forma.runtime.layers")
+local Values = require("forma.runtime.properties.values")
+local Layers = require("forma.runtime.rendering.layers")
 local Structure = require("forma.authoring.structure")
 local Composition = require("forma.authoring.composition")
-local Ownership = require("forma.runtime.ownership")
-local Lease = require("forma.runtime.lease")
-local Resources = require("forma.runtime.resources")
+local Ownership = require("forma.runtime.interaction.ownership")
+local Lease = require("forma.runtime.presentation.lease")
+local Resources = require("forma.runtime.mounting.resource_subscriptions")
 local Tree = {}
 
 local function add_names(v, entry, child)

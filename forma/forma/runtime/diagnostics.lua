@@ -2,7 +2,7 @@
 -- history of invalidations, and the records never hold retired visits.
 local Geometry = require("forma.geometry.inspection")
 local Publication = require("forma.geometry.publication")
-local Values = require("forma.runtime.values")
+local Values = require("forma.runtime.properties.values")
 local Diagnostics = {}
 
 -- Keep the diagnostic snapshot detached. Include numeric and flag values
@@ -19,16 +19,16 @@ local function presented(v,names)
     return values
 end
 
-function Diagnostics.trace(tree, limit)
-    assert(type(limit) == "number" and limit >= 0 and limit % 1 == 0 and limit <= 4096)
-    tree.history = limit > 0 and { limit = limit, cursor = 0 } or nil
+local function record(history, visit, phase, cause)
+    history.cursor = history.cursor % history.limit + 1
+    history[history.cursor] = {
+        path = visit.path, cause = cause, phase = phase, solve = visit.tree.stats.solves,
+    }
 end
 
-function Diagnostics.event(v, phase, cause)
-    local h = v.tree.history
-    if not h then return end
-    h.cursor = h.cursor % h.limit + 1
-    h[h.cursor] = { path = v.path, cause = cause, phase = phase, solve = v.tree.stats.solves }
+function Diagnostics.trace(tree, limit)
+    assert(type(limit) == "number" and limit >= 0 and limit % 1 == 0 and limit <= 4096)
+    tree.history = limit > 0 and { limit = limit, cursor = 0, record = record } or nil
 end
 
 local function copy(t)
