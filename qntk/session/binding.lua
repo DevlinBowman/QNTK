@@ -1,8 +1,7 @@
 -- Bind local human participants and publish one active decision at a time.
 -- Retain Porta's original rows so a stale button cannot act on a later turn.
 local Porta = require("porta")
-local Data = require("porta.data")
-local Receipt = require("qntk.session.receipt")
+local View = require("lua.standard").View
 local Binding = {}
 
 local function humans(count)
@@ -12,57 +11,38 @@ local function humans(count)
     return players
 end
 
--- A slot or displayed label cannot identify an operation. Keep the public
--- row as the capability and check its submit fields against the publication.
-local function published(row)
-    return {route=row.route,answer=row.answer,value=row.value,decline=row.decline,
-        more=row.more,name=row.name,data=row.data,preview=row.preview}
-end
-
-local function remember(current,rows)
-    for _,row in ipairs(rows) do
-        current[row] = Data.copy(published(row))
-    end
-end
-
-function Binding.accepts(page,row)
-    local issued = page.current[row]
-    return issued and Data.same(issued,published(row))
-end
-
--- Only the owning participant may issue child rows. They expire with
--- the same publication, even if the parent is still visible elsewhere.
-function Binding.expand(page,row)
-    if not page.current[row].more then return nil,"unavailable" end
-    local branch,why = page.player:choices(row)
-    if not branch then return nil,why end
-    remember(page.current,branch.routes)
-    return branch
-end
-
+-- Keep the live Porta page private. The public marker retires all screen
+-- gestures together even across replacements with an identical revision.
 function Binding.read(binding,game)
     local seat = 1
     if game.seat then seat = game.seat(binding.session) end
     local player = assert(binding.host:client(seat),"invalid active seat")
-    local decision = assert(player:decision())
-    local state = decision.state
+    local page = assert(player:page())
+    local state = page.state
     local result
-    if game.result then result = game.result(state.view,state.routes,state.request,decision.answers) end
-    local routes = result and {} or state.routes
-    local answers = not result and decision.answers or {}
-    local current = setmetatable({},{__mode="k"})
-    remember(current,routes)
-    remember(current,answers)
-    return {
-        decision={},revision=state.revision,player=player,current=current,seat=seat,view=state.view,
-        result=result,routes=routes,answers=answers,request=state.request,
-    }
+    if game.result then result = game.result(state.view,state.routes,state.request,page.answers) end
+    return {player=player,issued=page,seat=seat,result=result}
+end
+
+-- The next participant may see a different history. Always supply the
+-- submitting player's published state to the Strata evidence projection.
+function Binding.receipt(binding,page,accepted)
+    assert(page.issued.state.revision==accepted.revision,"unexpected receipt revision")
+    if binding.evidence then
+        local state = page.issued.state
+        if binding.page.player~=page.player then
+            state = assert(binding.page.player:decision()).state
+        end
+        accepted.evidence = binding.evidence(state,accepted.revision)
+    end
+    return accepted
 end
 
 function Binding.open(session,game)
     local surface = game.surface
     if type(surface)=="function" then surface = surface(session) end
-    local receiptFields = Receipt.fields(assert(surface,"supply a player surface"))
+    assert(surface,"supply a player surface")
+    local evidence = View.receipts(surface)
     local opening,initialFailure = true,nil
     local function diagnostic(operation,problem)
         if opening and operation=="read" then initialFailure=problem end
@@ -73,7 +53,10 @@ function Binding.open(session,game)
         game={session=session,surface=surface},
         players=humans(game.players or 1),
     }
-    local binding = {session=session,host=host,receiptFields=receiptFields}
+    local binding = {session=session,host=host,evidence=evidence}
+    function binding:consequences(occurrence)
+        return View.consequences(surface,self.page.issued.state,occurrence)
+    end
     local ok,page = pcall(Binding.read,binding,game)
     opening=false
     if not ok then

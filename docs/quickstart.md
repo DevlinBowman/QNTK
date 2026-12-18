@@ -78,7 +78,7 @@ match:close()
 
 Options supply an existing save directory via `location` or a Memoria `backend` when persistence is enabled. The desktop adapter uses the application's LÖVE save directory under `matches/`. An optional `initial` starts a fresh scenario. An optional `library` overrides the native library path for a host.
 
-A missing checkpoint starts a new game. Other load failures return `nil, code`. Invalid configuration or a malformed rulebook raises a Lua error. An accepted move that fails to save restores the previous position and returns `nil, reason`. A conflicting writer requires reopening the match. Undo history expires on restart or close.
+A missing checkpoint starts a new game. Other storage failures on open return `nil, code, message, issue`. Invalid configuration or a malformed rulebook raises a Lua error. An accepted move that fails to save restores the previous position. A failed checkpoint on submission, undo or restart returns `nil, code, recoveryError, issue`. The fourth value preserves Memoria’s original diagnostic, including the record key and message. The third is nil when recovery succeeded. A conflicting writer requires reopening the match. Undo history expires on restart or close.
 
 If both the next publication and restoration of the previous page fail, `play` returns `nil, originalIssue, rebindIssue`. The trusted match retains the previous session. There is no active decision until the host repairs the callback and calls `match:recover()`. Closing the match abandons that retry. Treat each issued row, including its public data, as read-only. Keep display decorations in screen state.
 
@@ -115,7 +115,9 @@ Unknown formats return `nil, "format", detail`. A failed read, conversion or pre
 
 Read `decision`, `revision`, `view`, `seat`, `routes`, `request`, `answers`, `result` and `canUndo` from the match. Pass an original current route or answer to `:preview(row)` for a projected view or `:play(row)` to act. Use `:undo()` and `:restart()` for explicit replacement. Mutations return true on success or `nil, reason` on refusal. Read the current rows again after a change or rollback.
 
-Use `match:controls()` for a local screen. It exposes those operations and the current public decision. The trusted host retains `match.session`, `match.host` and `match:close()`. Bypassing the match to mutate these handles bypasses its checkpoint and turn policy. For a row with `more`, call `:choices(row)` and use the returned `routes` within this decision. An expandable row is also submittable when marked `direct`. Use the standalone APIs for custom lifecycles, network clients, bots or numeric ranges.
+Use `match:controls()` for a local screen. It exposes [Porta’s restricted participant contract](../porta/README.md#bind-a-restricted-participant) and adds match controls, seat and result. The host coordinates checkpointing for every submission. The trusted host retains `match.session`, `match.host` and `match:close()`. Bypassing the match to mutate these handles bypasses its checkpoint and turn policy. For a row with `more`, call `:choices(row)` and use the returned `routes` within this decision. An expandable row is also submittable when marked `direct`. Use the standalone APIs for custom lifecycles, network clients or bots.
+
+Iterate `for first, methods in controls:actions() do` to preserve Porta’s grouped alternatives. During a prompt the iterator covers answers and `controls.routes` still exposes simultaneous commands. A large numeric prompt supplies `controls.range.min` and `controls.range.max`. Capture `local decision = controls.decision` when displaying it. Call `controls:previewAnswer(value, decision)` to inspect a value and `controls:answer(value, decision)` to submit it. Passing the marker protects delayed callbacks across undo or replacement. Omitting it addresses the current prompt. Both preview methods return the projected view, nil and the full preview on success. See the [auction test](../tests/integration/range.lua).
 
 ### Inspecting accepted results
 
@@ -135,7 +137,7 @@ In the [courier example](../tests/integration/framework.lua) the game makes depo
 
 - Return a table of permitted fields or `nil` to omit an occurrence. A fourth argument to `Q.View.facts` can translate fields in place with `function(row,ref) row.item = ref(row.item) end`. Use the viewer translator for private identifiers. An existing [route history](../tests/integration/transfer.lua) can call `:withReceipts()` directly and reuse its declared reference mapping.
 - Opting in reserves `row.evidence`. It carries the producing revision and an opaque viewer-scoped occurrence reference. Two equal results remain distinct. Each receipt includes detached rows from the submitting participant's presented history for that revision, even across a seat change. A removed field stays absent. An empty list means zero visible rows.
-- A revision groups work produced during one accepted input. It cannot identify a particular nested call or all future consequences. Use retained Strata links for those questions. Undo can reuse a revision. Reopening rebuilds history with fresh references. Keep receipt snapshots separate from live permissions.
+- A revision groups work produced during one accepted input. It cannot identify a particular nested call or all future consequences. Opt in with `:withReceipts{causes=allow}` and call `controls:consequences(occurrence)` from the current participant’s screen for [authorized links across revisions](../strata/docs/players.md#follow-a-published-cause). Undo can reuse a revision. Reopening rebuilds history with fresh references. Keep receipt snapshots separate from live permissions.
 
 ### qntk.run(app) and qntk.screen(layout)
 

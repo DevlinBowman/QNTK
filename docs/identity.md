@@ -15,7 +15,7 @@ A square can survive a turn. Its available actions change. If a player selects e
 | Game object | Game and Strata | The game declares stable domain keys within its rules and save format. Positions in a display list, localized names and geometry can change independently. |
 | Public reference | Strata player surface | The surface decides what can cross the participant boundary. Keep opaque references scoped to the permitted viewer. |
 | Participant | Porta | Seat, actor, physical device and connection can change independently. A physical controller never grants gameplay authority. |
-| Public decision | QNTK match | One opaque `decision` value per publication. Screen and host observe the same value. Compare only for equality in this process. |
+| Public decision | Porta page | One opaque `decision` value per publication. Screen and host observe the same value. Compare only for equality in this process. |
 | Action or answer | Porta decision | Pass the exact issued row. The framework rejects copies, changed public data, substitutions of submission fields, rows from another match and retired rows. |
 | Accepted submission | Porta and Strata | The [receipt](quickstart.md#inspecting-accepted-results) identifies an accepted revision in this session branch. Its optional public rows carry viewer-scoped occurrence references. Neither the receipt nor its rows authorize a move. |
 | Intent | Application input profile | One name across physical bindings. Input devices supply that intent to the same handler. |

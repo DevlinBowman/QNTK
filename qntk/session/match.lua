@@ -3,23 +3,16 @@
 local Strata = require("lua.strata")
 local Binding = require("qntk.session.binding")
 local Storage = require("qntk.session.storage")
-local Receipt = require("qntk.session.receipt")
 local Match = {}
-local public = {revision=true,decision=true,view=true,seat=true,routes=true,answers=true,request=true,result=true}
+local Porta = require("porta")
 
 function Match:__index(key)
-    if public[key] or key=="session" or key=="host" then
-        local binding = rawget(self,"binding")
-        if key=="session" and not binding then return rawget(self,"recovery") end
-        if binding then
-            if public[key] then return binding.page[key] end
-            return binding[key]
-        end
-    elseif key=="canUndo" then
-        return self.binding~=nil and self.previous~=nil
-    else
-        return Match[key]
-    end
+    if Match[key] then return Match[key] end
+    local binding = rawget(self,"binding")
+    if key=="session" then return binding and binding.session or rawget(self,"recovery") end
+    if key=="host" then return binding and binding.host end
+    local controls = rawget(self,"screenControls")
+    if controls then return controls[key] end
 end
 
 local function fresh(match,rules,initial)
@@ -34,12 +27,13 @@ function Match.open(game,options,library)
         self.binding = Binding.open(session,game)
         return true
     end
-    local session,why,detail = Storage.resume(saved,game,open,prepare)
+    local session,why,detail,issue = Storage.resume(saved,game,open,prepare)
     if not session then
         if self.binding then self.binding.host:close() end
-        return nil,why,detail
+        return nil,why,detail,issue
     end
     if not self.binding then prepare(session) end
+    self.screenControls = self:controls()
     return self
 end
 
@@ -49,29 +43,9 @@ local function install(match,binding)
     old.host:close()
 end
 
-local function unavailable(match,row)
-    if not match.binding then return match.recovery and "recovery required" or "closed" end
-    if match.result then return "finished" end
-    if not Binding.accepts(match.binding.page,row) then return "stale choice" end
-end
-
-function Match:choices(row)
-    local issue = unavailable(self,row)
-    if issue then return nil,issue end
-    return Binding.expand(self.binding.page,row)
-end
-
-function Match:preview(row)
-    local issue = unavailable(self,row)
-    if issue then return nil,issue end
-    local projected,why = self.binding.page.player:preview(row)
-    if not projected then return nil,why end
-    return projected.view
-end
-
 local function finish(match,accepted)
     local page = Binding.read(match.binding,match.game)
-    local receipt = Receipt.collect(match.binding,page,accepted)
+    local receipt = Binding.receipt(match.binding,page,accepted)
     local saved,issue = Storage.write(match.saved,match.session)
     if not saved then return nil,issue end
     match.binding.page = page
@@ -88,24 +62,22 @@ function Match:recover()
     return true
 end
 
-local function rollback(match,previous,problem)
+local function rollback(match,previous,problem,issue)
     local old = match.binding
     match.binding,match.recovery = nil,previous
     old.host:close()
     local restored,why = match:recover()
-    if not restored then return nil,problem,why end
-    return nil,problem
+    if not restored then return nil,problem,why,issue end
+    return nil,problem,nil,issue
 end
 
-function Match:play(row)
-    local issue = unavailable(self,row)
-    if issue then return nil,issue end
+local function submit(self,send)
     local previous = self.session:fork()
-    local accepted,why = self.binding.page.player:submit(row)
+    local accepted,why = send()
     if not accepted then return nil,why end
     local completed,receipt,problem = pcall(finish,self,accepted)
     if not completed then return rollback(self,previous,receipt) end
-    if not receipt then return rollback(self,previous,problem) end
+    if not receipt then return rollback(self,previous,problem.code,problem) end
     if self.game.undo then self.previous = previous end
     return true,nil,receipt
 end
@@ -115,7 +87,7 @@ local function replace(match,session)
     local written,issue = Storage.write(match.saved,session)
     if not written then
         candidate.host:close()
-        return nil,issue
+        return nil,issue.code,nil,issue
     end
     match.previous = nil
     install(match,candidate)
@@ -137,14 +109,30 @@ end
 -- The trusted caller keeps the session, host, storage and close operation.
 function Match:controls()
     if self.screenControls then return self.screenControls end
-    local controls = {}
-    for _,name in ipairs({"play","preview","choices","undo","restart"}) do
-        controls[name] = function(_,...) return Match[name](self,...) end
+    local function read()
+        local binding = rawget(self,"binding")
+        if not binding then
+            return nil,rawget(self,"recovery") and "recovery required" or "closed"
+        end
+        local page = binding.page
+        return page.issued,page.result and "finished" or nil
     end
-    self.screenControls = setmetatable(controls,{__index=function(_,key)
-        if public[key] or key=="canUndo" then return self[key] end
+    local participant = Porta.controls(read,function(send) return submit(self,send) end)
+    local controls = {
+        undo=function() return self:undo() end,
+        restart=function() return self:restart() end,
+        consequences=function(_,occurrence)
+            local binding = rawget(self,"binding")
+            if not binding then return nil,"unavailable" end
+            return binding:consequences(occurrence)
+        end,
+    }
+    return setmetatable(controls,{__index=function(_,key)
+        local binding = rawget(self,"binding")
+        if key=="canUndo" then return binding~=nil and rawget(self,"previous")~=nil end
+        if key=="seat" or key=="result" then return binding and binding.page[key] end
+        return participant[key]
     end})
-    return self.screenControls
 end
 
 function Match:close()

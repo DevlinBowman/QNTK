@@ -20,7 +20,8 @@ local game = {
 }
 
 local function fails(reason)
-    local match,code,detail = Q.match(game,options)
+    local match,code,detail,issue = Q.match(game,options)
+    assert(issue.code==code and issue.message==detail and issue.key=="parcel")
     assert(not match and code==reason and detail,tostring(code))
     assert(old:load("parcel")==before and not backend.files["parcel.pending"])
 end

@@ -33,14 +33,12 @@ function Storage.resume(saved,game,open,prepare)
     local restored,info = saved:load(fresh,migrations(game.save,open),prepare)
     if restored then return restored end
     if info.code=="missing" then return fresh end
-    return nil,info.code,info.message
+    return nil,info.code,info.message,info
 end
 
 function Storage.write(saved,session)
     if not saved then return true end
-    local receipt,issue = saved:save(session)
-    if not receipt then return nil,issue.code end
-    return true
+    return saved:save(session)
 end
 
 return Storage

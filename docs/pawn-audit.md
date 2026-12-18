@@ -81,9 +81,9 @@ A 3×3 fixture gives a single pawn an identity, a one-step advance and a destina
 | Execution | Direct Porta preview and submission succeed in the isolated fixture. | Scoped play succeeds. |
 | Reopen | Direct client submission skipped QNTK checkpointing. The fresh match has no movement. | Unit 2 moved from (2, 1) to (2, 2). The restored event retains that unit. The old row is refused. |
 
-[Strata targets](../strata/docs/targets.md) and [Porta's client](../porta/porta/client/facade.lua) already handle dependent roles. [Porta's menu](../porta/porta/client/menu.lua) can even do this through [custom Forma controls](../porta/tests/forma.lua). [QNTK's binding](../qntk/session/binding.lua) remembers top-level routes and answers. Its [screen controls](../qntk/session/match.lua) expose play, preview, undo and restart. Its [selection model](../qntk/interaction/selection.lua) consumes complete rows with scalar source, target and optional choice keys.
+[Strata targets](../strata/docs/targets.md) and [Porta's client](../porta/porta/client/facade.lua) already handle dependent roles. [Porta's menu](../porta/porta/client/menu.lua) can even do this through [custom Forma controls](../porta/tests/forma.lua). [Porta’s page](../porta/porta/client/page.lua) recognizes its issued rows, including children. QNTK’s [screen controls](../qntk/session/match.lua) expose `:choices(row)` on that page. [Forma’s selection model](../forma/forma/standard/input/selection/model.lua) consumes complete rows with scalar source, target and optional choice keys.
 
-Keep the stale-row rejection. The missing operation is a way to obtain authorized descendants through the same scoped decision and retain their parent roles. Direct submission is a diagnostic here. It skips publication, failure handling and undo as well as saving.
+A game using nested choices must still retain the parent roles as the user navigates. Direct submission is a diagnostic here. It skips publication, failure handling and undo as well as saving.
 
 ### 3. Reject the move after displacement
 

@@ -29,7 +29,9 @@ end
 local facts = Q.View.facts("log","Published",describe)
 local surface = {
     disclosure="legal",
-    fields={facts:withReceipts()},
+    fields={facts:withReceipts{causes=function(cause,actor)
+        return actor==1 and cause.name=="Pair"
+    end}},
     candidates={{command="Pair"},{command="Empty"},{command="Reject",offer=true}},
 }
 local game = {
@@ -50,6 +52,9 @@ local function pair(ui)
         assert(not value.event and not value.internal and not value.viewer)
     end
     assert(rows[1].evidence.occurrence~=rows[2].evidence.occurrence)
+    local cause = rows[1].evidence.causes[1].occurrence
+    assert(cause==rows[2].evidence.causes[1].occurrence)
+    assert(#ui:consequences(cause).log==0)
     assert(not ui:play(row) and not ui:play(receipt))
     return receipt
 end
