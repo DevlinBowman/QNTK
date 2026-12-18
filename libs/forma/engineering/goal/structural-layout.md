@@ -2,8 +2,8 @@
 
 [Authoring contract](authoring.md) · [Performance evidence and acceptance cases](../audit/layout-work.md) · [Current runtime](../progress.md)
 
-**Implemented for fixed visuals.** The [standard row and column](../../forma/standard/linear.lua)
-and an [application row and Spread](../../tests/layout/definitions.lua) use the
+**Implemented for fixed visuals.** The [standard row and column](../../forma/standard/layout/linear.lua)
+and an [application row and Spread](../../tests/support/layouts.lua) use the
 same public API. A layout needs no cache, mounted tree access or drawing code.
 
 ## Begin with two meters

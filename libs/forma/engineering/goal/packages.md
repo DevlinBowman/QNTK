@@ -5,7 +5,7 @@
 ## Implemented boundary
 
 See the [runnable example](../../README.md#share-a-family-across-screens)
-and [scope tests](../../tests/scopes.lua). `F.package` owns typed defaults
+and [scope tests](../../tests/features/authoring/package_scopes.lua). `F.package` owns typed defaults
 and ordinary named exports. `initial` can supply a value for a descriptor
 such as `F.color`. A reference is valid anywhere a compatible property
 input is valid. Unscoped mounts use the package defaults. An explicit

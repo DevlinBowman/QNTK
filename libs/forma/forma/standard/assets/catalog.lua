@@ -1,7 +1,7 @@
 -- Describe native sources without opening files. A sheet and its clips
 -- share one validated mapping between logical frames and atlas coordinates.
 local Catalog = {}
-local Regions=require("forma.standard.assets.regions")
+local Regions=require("forma.standard.assets.sheets.regions")
 
 local function integer(n)
     return type(n) == "number" and n > 0 and n % 1 == 0
@@ -51,7 +51,7 @@ local function source(kind, spec)
     return data
 end
 
-local clip=require("forma.standard.assets.sequence")
+local clip=require("forma.standard.assets.sheets.sequence")
 
 local function catalog(name, wrap, read)
     local entries, methods = {}, {}
@@ -94,7 +94,7 @@ function Catalog.compatible(a, b)
 end
 
 function Catalog.install(F)
-    F.aseprite=require("forma.standard.assets.aseprite")
+    F.aseprite=require("forma.standard.assets.sheets.aseprite")
     local methods = {}
     local wrap, read = F.record("Forma asset", methods)
     function F.assets(input)

@@ -79,8 +79,8 @@ A sampler is pure. Forma owns the exact starting and ending values and
 calls the sampler for intermediate progress between zero and one. Outputs
 must satisfy the same range as a direct write. Timing handles support
 `:describe()` and `:extend { duration = ... }` or replacement of `sample`.
-The [standard transition](../../forma/standard/motion.lua) uses this public
-constructor. The [application version](../../tests/motion/application.lua)
+The [standard transition](../../forma/standard/motion/transitions.lua) uses this public
+constructor. The [application version](../../tests/support/applications/motion.lua)
 takes the same tests with a different interpolation expression.
 
 ## Project the settled box

@@ -117,7 +117,7 @@ the host. Custom shader code owns any nonrectangular input mapping.
 - `ui:release_bakes()` drops retained Canvases and preserves the visits.
   `ui:unmount()` retires visits, playback, resource subscriptions and bakes.
 
-Compare the [bundled implementation](../../forma/standard/material.lua)
-with an [independent public implementation](../../tests/surfaces/application.lua).
+Compare the [bundled implementation](../../forma/standard/rendering/material.lua)
+with an [independent public implementation](../../tests/support/applications/surfaces.lua).
 The Quali pilot (`quali-on-forma/tests/surfaces.lua`) replaces one
 named part without changing the face builder or the shipping client.

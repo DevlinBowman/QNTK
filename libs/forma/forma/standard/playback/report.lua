@@ -1,6 +1,6 @@
 -- Snapshot current prerequisites and poses on demand. Terminal handles keep
 -- identity and outcome, while completed graphs leave the player's indices.
-local Timeline = require("forma.standard.playback.timeline")
+local Timeline = require("forma.standard.playback.execution.timeline")
 
 local function describe(p, node)
     local item = node.item

@@ -29,9 +29,9 @@ local run = player:play(group, {
 })
 ```
 
-The [strike fixture](../../tests/playback/strike.lua) reads Quali's sheet,
+The [strike fixture](../../tests/features/playback/strike.lua) reads Quali's sheet,
 contact and feedback profile. A second independent consumer builds a
-[badge entrance](../../tests/playback/application.lua). Neither the player
+[badge entrance](../../tests/support/applications/playback.lua). Neither the player
 nor the renderer knows what a badge or a strike means.
 
 - `F.clip` takes seconds, an optional clock name (default `motion`) and

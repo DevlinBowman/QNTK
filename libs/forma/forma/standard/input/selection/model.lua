@@ -31,33 +31,35 @@ end
 
 -- The original two-key picker skips a final alternative when there is
 -- only one. An explicit path keeps every step, including a sole option.
-local function index(root,item,first,second,alternative)
+local function index(root,item,first,...)
     if first==nil then return end
     local compact = type(first)~="table"
-    local path = compact and {first,second,alternative} or first
-    if compact then assert(second~=nil,"missing selection target")
+    local path = compact and {first,...} or first
+    if compact then assert(path[2]~=nil,"missing selection target")
     else checkPath(path) end
     local current = root
     for i=1,#path do
-        if compact and i==3 then current.optional=true end
+        if compact and i>=3 then current.optional=true end
         current = extend(current,path[i])
+        current.sample = current.sample or item
+        current.depth = i
     end
     assert(not current.direct and current.count==0,"ambiguous selection: supply a distinct choice ID")
-    current.direct = item
+    current.direct,current.count = item,1
 end
 
 local function finalize(branch)
     for _,key in ipairs(branch.order) do
         local child = branch.targets[key]
-        finalize(child)
+        child = finalize(child)
+        branch.targets[key] = child
         if child.direct then
             branch.choices = branch.choices or {}
             branch.choices[key] = child.direct
         end
     end
-    if branch.optional and branch.count==1 then
-        branch.direct = branch.targets[branch.order[1]].direct
-    end
+    if branch.optional and #branch.order==1 then return branch.targets[branch.order[1]] end
+    return branch
 end
 
 function Selection:clear()

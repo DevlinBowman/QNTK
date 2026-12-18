@@ -1,10 +1,10 @@
 -- A player owns one host timeline. Only due nodes and explicitly released
 -- waits enter the work queue. Draw and inspection never advance elapsed time.
 local Author = require("forma.standard.playback.author")
-local Due = require("forma.standard.playback.due")
-local Timeline = require("forma.standard.playback.timeline")
-local Lifetime = require("forma.standard.playback.lifetime")
-local Submission = require("forma.standard.playback.submission")
+local Due = require("forma.standard.playback.execution.due")
+local Timeline = require("forma.standard.playback.execution.timeline")
+local Lifetime = require("forma.standard.playback.execution.lifetime")
+local Submission = require("forma.standard.playback.execution.submission")
 local methods = {}
 
 local function process(p)

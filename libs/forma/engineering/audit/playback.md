@@ -6,24 +6,24 @@
 
 ## What passed
 
-From `sandbox/forma`, run `lua tests/run.lua` and `luajit tests/run.lua`.
+From `libs/forma`, run `lua tests/run.lua` and `luajit tests/run.lua`.
 Both passed the original suites and six playback suites. Each playback suite
 runs with [standard](../../forma/standard/playback/library.lua) and
-[independent application](../../tests/playback/application.lua) definitions.
+[independent application](../../tests/support/applications/playback.lua) definitions.
 Both use the same public player. The standard library imports only its own
 playback modules. The player uses the same property schema and invalidation
 path as ordinary edits through the [lease](../../forma/runtime/presentation/lease.lua).
 
 | Case | Observable check |
 | --- | --- |
-| [Basic Strike](../../tests/playback/strike.lua) | Canonical sheet, contact and feedback duration. Separate target lanes, exact occurrence, duplicate host delivery, zero rate, changed rates, skipped clips and two receivers. |
-| [Badge and notifications](../../tests/playback/groups.lua) | A specialized entrance releases a glow before finishing. Time-zero cues, order, overlapping slots, same-slot remainder, stagger, cancellation and settlement. |
-| [Cover and hand gap](../../tests/playback/gates.lua) | Both readiness orders, abort, reduced motion, two holds, blocked time, stale and duplicate acknowledgements, offscreen and failed draws, zero scale, viewport and ancestor clips. |
-| [Retained departure](../../tests/playback/departure.lua) | Removal cancels old input capture and waits. The original green texture moves under its own identity. A red replacement with the same key alone wins hits. The host releases the transferred Canvas. |
-| [Contracts](../../tests/playback/contracts.lua) | Invalid specialization, times, cycles, missing source, concurrent writers, binding and transition conflicts, unbounded joins, invalid and impure samples, final stepped endpoint, reset and remount. |
-| [Population](../../tests/playback/population.lua) | Recorded draws and counting Font agree with the work counters. Cancel arbitrary sleepers and wake only the remaining due nodes. |
+| [Basic Strike](../../tests/features/playback/strike.lua) | Canonical sheet, contact and feedback duration. Separate target lanes, exact occurrence, duplicate host delivery, zero rate, changed rates, skipped clips and two receivers. |
+| [Badge and notifications](../../tests/features/playback/groups.lua) | A specialized entrance releases a glow before finishing. Time-zero cues, order, overlapping slots, same-slot remainder, stagger, cancellation and settlement. |
+| [Cover and hand gap](../../tests/features/playback/gates.lua) | Both readiness orders, abort, reduced motion, two holds, blocked time, stale and duplicate acknowledgements, offscreen and failed draws, zero scale, viewport and ancestor clips. |
+| [Retained departure](../../tests/features/playback/departure.lua) | Removal cancels old input capture and waits. The original green texture moves under its own identity. A red replacement with the same key alone wins hits. The host releases the transferred Canvas. |
+| [Contracts](../../tests/features/playback/contracts.lua) | Invalid specialization, times, cycles, missing source, concurrent writers, binding and transition conflicts, unbounded joins, invalid and impure samples, final stepped endpoint, reset and remount. |
+| [Population](../../tests/features/playback/population.lua) | Recorded draws and counting Font agree with the work counters. Cancel arbitrary sleepers and wake only the remaining due nodes. |
 
-The approved [native LÖVE run](../../tests/native/playback.lua) passed real
+The approved [native LÖVE run](../../tests/native/runtime/playback.lua) passed real
 red and green pixels, a transparent gap, independent holds, window versus
 Canvas submission and host target, transform and color restoration. It exited
 with status zero. Later host-clock precision and admission changes were

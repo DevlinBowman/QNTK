@@ -34,11 +34,10 @@ track layout, fonts, selected colors and DPI. These are different dependencies.
 A live style system needs to propagate changes through both paths where
 relevant. The probe did not reproduce a stale cache in the shipping client.
 
-Run `lua engineering/audit/quali/menus.lua` or the same command with
-`luajit` from `sandbox/forma`. Both passed. The probe (`quali/menus.lua`)
-uses actual Main and Settings descriptors, original layout queries,
-[ordinary components](menus/list.lua) and a deliberately small
-[application owner](menus/family.lua). One +2 edit changed three mounted
+The Quali sandbox ran `sandbox/forma/engineering/audit/quali/menus.lua`
+with Lua and LuaJIT. Both passed. The probe combined the actual Main and
+Settings descriptors and layout queries with the sandbox's menu components
+and shared settings in `engineering/audit/menus/`. One +2 edit changed three mounted
 lists to 54, 54 and 38 and reached a later mount. The focused visit survived.
 A same-valued explicit pin remained 52. A separate capped list needed zero
 new solves or bakes and followed the next edit below its cap. Repeating
@@ -64,7 +63,7 @@ button artwork. It demonstrates how much public bindings already handle.
 The menu probe passed the original context resolver Forma's arranged rows.
 The same gap retained the most recent preview from either side, had no
 face or activation hit, and moving the artwork kept the target fixed.
-A [popup probe](menus/popups.lua) reused the same menu under one overlay.
+The sandbox's popup probe (`menus/popups.lua`) reused the same menu under one overlay.
 Its action channel passed through, then claimed only its control, then
 consumed the blank panel interior too. Flipping the hit policy cost no
 bakes. Adding a panel region repainted one surface with no layout. This

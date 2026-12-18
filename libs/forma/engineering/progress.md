@@ -5,19 +5,19 @@
 ## 16 December 2026 · Milestone 1 verified
 
 All nine [acceptance cases](goal/first-milestone.md#acceptance-checks) passed
-for both the [standard meter](../forma/standard/meter.lua) and a separately
-authored [application copy](../tests/fixtures/application.lua). Both use the
+for both the [standard meter](../forma/standard/components/meter.lua) and a separately
+authored [application copy](../tests/support/applications/meter.lua). Both use the
 [public entry point](../forma.lua). The standard factory receives the constructors
 before the entry point exports the meter. It needs no internal imports.
 
 | Check | Observed result |
 | --- | --- |
-| [Headless suite](../tests/milestone.lua) on Lua 5.5 and LuaJIT 2.1 | 18 passes per interpreter. The filled widths were 120 and 40, then 20 after the compact edit. Reuse, promotion, part patches, rejection and inspection preserved independent values. |
-| [Replacement](../tests/fixtures/application.lua) | Four ticks became two. A missing fraction input failed during specialization. |
-| [Additional contracts](../tests/contracts.lua) | Scalar defaults, nested bindings, invalid and narrower ranges, malformed property tables and inherited bindings passed on both interpreters. |
-| [LÖVE 11.5 native check](../tests/native/main.lua) | Both meters passed canvas pixel checks, translated drawing, direct host drawing, callback preservation and color, transform and canvas restoration on success and error. The process exited with status 0. |
+| [Headless suite](../tests/features/components/meter.lua) on Lua 5.5 and LuaJIT 2.1 | 18 passes per interpreter. The filled widths were 120 and 40, then 20 after the compact edit. Reuse, promotion, part patches, rejection and inspection preserved independent values. |
+| [Replacement](../tests/support/applications/meter.lua) | Four ticks became two. A missing fraction input failed during specialization. |
+| [Additional contracts](../tests/features/authoring/contracts.lua) | Scalar defaults, nested bindings, invalid and narrower ranges, malformed property tables and inherited bindings passed on both interpreters. |
+| [LÖVE 11.5 native check](../tests/native/runtime/main.lua) | Both meters passed canvas pixel checks, translated drawing, direct host drawing, callback preservation and color, transform and canvas restoration on success and error. The process exited with status 0. |
 
-The [recorder](../tests/fixtures/graphics.lua) checks calls independently of
+The [recorder](../tests/support/graphics/recorder.lua) checks calls independently of
 the native pixel samples. A follow-up example exposed a binding inherited
 through a visual specialization that reset to the replacement's default.
 [Composition](../forma/authoring/composition.lua) now retains that binding
@@ -28,21 +28,21 @@ authoring fix and exercised direct bindings. Graphics code did not change.
 ## 16 December 2026 · Milestone 2 verified
 
 The [layout contract](goal/structural-layout.md) is implemented for fixed
-visuals. [Standard row and column](../forma/standard/linear.lua) and the
-[application row, Readout and Spread](../tests/layout/definitions.lua)
+visuals. [Standard row and column](../forma/standard/layout/linear.lua) and the
+[application row, Readout and Spread](../tests/support/layouts.lua)
 use only public constructors. No engine or Quali dependency was added.
 
 - Lua and LuaJIT passed the 18 original meter checks, additional contracts,
-  and all seven [layout suites](../tests/run.lua). The [matrix](../tests/layout/matrix.lua)
+  and all seven [layout suites](../tests/run.lua). The [matrix](../tests/features/layout/matrix.lua)
   covers both row implementations. Width 248 became 188 and x 168 became
-  108 after coalesced edits. [Spread](../tests/layout/structure.lua) moved
-  from 0/30/60 to 0/48/96. [Phase tests](../tests/layout/phases.lua)
+  108 after coalesced edits. [Spread](../tests/features/layout/structure.lua) moved
+  from 0/30/60 to 0/48/96. [Phase tests](../tests/features/layout/phases.lua)
   retained the previous geometry after ten rejected edits.
-- [Pixel reuse](goal/baking.md) and [text regions](../tests/layout/regions.lua)
+- [Pixel reuse](goal/baking.md) and [text regions](../tests/features/layout/regions.lua)
   preserve hover independently of current actions. The [performance report](audit/layout-work.md#measured-work-on-16-december-2026)
   records the stationary population, one-card edit, mixed animation, M1
   comparison, elapsed distributions, allocation costs and retained pixels.
-- The [native check](../tests/native/layouts.lua) passed both meter definitions,
+- The [native check](../tests/native/runtime/layouts.lua) passed both meter definitions,
   live and baked rows, pixel boundaries before and after an edit, overlapping
   placement, retained text hit testing, and host state after a throwing sibling.
   LÖVE exited with status 0. Two later changes were verified headlessly.

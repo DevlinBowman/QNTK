@@ -32,31 +32,32 @@ end
 
 local function base()
     local F = constructors()
-    F.reflow = require("forma.standard.reflow")
+    F.reflow = require("forma.standard.motion.reflow")
     F.gamepadKey = require("forma.standard.input.gamepad")
-    F.navigation = require("forma.standard.navigation").new
-    F.gesture = require("forma.standard.gesture").new
-    require("forma.standard.drag.recipe").install(F)
-    F.pointer = require("forma.standard.pointer").new
-    require("forma.standard.button")(F)
-    local linear = require("forma.standard.linear")
+    F.navigation = require("forma.standard.input.navigation").new
+    F.gesture = require("forma.standard.input.pointer.gesture").new
+    require("forma.standard.input.pointer.drag").install(F)
+    F.pointer = require("forma.standard.input.pointer.hover").new
+    require("forma.standard.components.button")(F)
+    local linear = require("forma.standard.layout.linear")
     F.row = linear(F, false)
     F.column = linear(F, true)
     function F.slot(name, fallback)
         return Definition.part(name, fallback or F.column {}, true)
     end
-    F.grid = require("forma.standard.grid")(F)
+    F.grid = require("forma.standard.layout.adaptive_grid")(F)
     require("forma.standard.layout.install")(F)
-    F.window = require("forma.standard.window")
+    F.window = require("forma.standard.layout.virtual_window")
     F.hstack, F.vstack = F.row, F.column
     F.typography = require("forma.standard.text.typography")
-    F.meter = require("forma.standard.meter")(F)
+    F.meter = require("forma.standard.components.meter")(F)
     require("forma.standard.assets.manager")(F)
     require("forma.standard.text.init")(F)
     require("forma.standard.assets.visual")(F)
-    require("forma.standard.placement")(F)
-    require("forma.standard.motion")(F)
-    require("forma.standard.material")(F)
+    require("forma.standard.layout.placement")(F)
+    F.panel = require("forma.standard.components.panel")(F)
+    require("forma.standard.motion.transitions")(F)
+    require("forma.standard.rendering.material")(F)
     return F
 end
 
@@ -67,7 +68,7 @@ return function(profile)
     F.pixels=require("forma.geometry.pixels")
     function F.grid.arena(spec) return require("forma.standard.arena.view")(F,spec) end
     require("forma.standard.pixels.art")(F)
-    function F.blur(radius) return require("forma.standard.blur")(F,radius or 1) end
+    function F.blur(radius) return require("forma.standard.rendering.blur")(F,radius or 1) end
     if profile=="core" then return F end
     require("forma.standard.editing.field")(F)
     require("forma.standard.input.scroller")(F)

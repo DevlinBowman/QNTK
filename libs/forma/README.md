@@ -5,7 +5,9 @@ Use the same public API to define a visual, a component or a layout.
 Forma retains geometry between edits. You can opt a stable subtree into
 pixel reuse and keep animation and hover independent.
 
-The [standalone picker](tests/standard/actions.lua) binds ordinary items to
+[Source guide](forma/README.md) · [Runtime behavior](#find-a-runtime-behavior) · [Design and audits](#engineering-guides-and-historical-audits)
+
+The [standalone picker](tests/features/input/actions.lua) binds ordinary items to
 `F.selection` with `items`, `locate`, `publication`, `activate` and optional
 `preview` callbacks. `locate(item)` returns source, target and an optional
 choice key. For arbitrary depth return a dense ordered array of keys instead.
@@ -29,7 +31,7 @@ shared canvases and invalidation history.
 
 The [standard library guide](docs/standard-library.md) covers the optional control
 kit, relative layout, UTF-8 editing, focus, scrolling, touch gestures, scalable artwork
-and smaller distributions. The [Switchboard example](examples/switchboard/game.lua)
+and smaller distributions. The [Switchboard example](../../examples/forma/switchboard/game.lua)
 connects a playable puzzle to the kit and owns its input callbacks.
 
 ## Prefab library
@@ -44,7 +46,7 @@ searchable list of defaults. Run `lua tools/prefabs.lua fall` here.
 
 The [pixel and arena guide](docs/pixel-arena.md) covers device-pixel sizing,
 palette art, sprite pivots, trimmed Aseprite exports, texture projection and polygon
-picking. Run `love examples/pixel_arena` for [Lantern Court](examples/pixel_arena/scene.lua).
+picking. From the QNTK root, run `love examples/forma/lantern_court` for [Lantern Court](../../examples/forma/lantern_court/scene.lua).
 Click a tile to move the courier and press P to change the palette.
 
 ## Use the meter
@@ -75,7 +77,8 @@ to follow the live binding. The fraction accepts 0 through 1. Each UI has one
 root. Mounting another declaration replaces the displayed root.
 
 From this directory run `lua tests/run.lua` or `luajit tests/run.lua` for the
-headless checks. The separate `love tests/native` check opens a small window,
+headless checks. Add `--examples` in the QNTK checkout to exercise Switchboard
+and Lantern Court. The separate `love tests/native/runtime` check opens a small window,
 samples a canvas, prints the result and exits.
 
 ## Compose and retain a screen
@@ -121,7 +124,7 @@ localMenu:inherit(Menu.values.ink)
 ```
 
 [Package contracts](engineering/goal/packages.md) describe local pins and
-publication. The [scope tests](tests/scopes.lua) demonstrate local overrides.
+publication. The [scope tests](tests/features/authoring/package_scopes.lua) demonstrate local overrides.
 
 ## Measure and bake text
 
@@ -268,8 +271,8 @@ local progress = Segmented { value = 0.5 }
 ```
 
 The [meter example](engineering/goal/first-milestone.md) defines the Ticks visual.
-Compare the [standard component](forma/standard/meter.lua) with the independently
-authored [application meter and ticks](tests/fixtures/application.lua).
+Compare the [standard component](forma/standard/components/meter.lua) with the independently
+authored [application meter and ticks](tests/support/applications/meter.lua).
 
 ## Further design proposal · Reuse a composition
 

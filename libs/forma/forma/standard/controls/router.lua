@@ -1,6 +1,6 @@
 -- Translate host events once for all controls, including capture outside a
 -- slider and exclusive editing. Modal filters share Forma's focus stack.
-local same = require("forma.standard.pointer").same
+local same = require("forma.standard.input.pointer.hover").same
 local gamepadKey = require("forma.standard.input.gamepad")
 local Router={}
 Router.__index=Router

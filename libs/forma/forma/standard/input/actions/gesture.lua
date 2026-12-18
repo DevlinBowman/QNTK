@@ -1,7 +1,7 @@
 -- Turn pointer samples or navigation focus into one captured interaction.
 -- Modal eligibility and the original Forma visit must survive until release.
-local same = require("forma.standard.pointer").same
-local Capture = require("forma.standard.gesture")
+local same = require("forma.standard.input.pointer.hover").same
+local Capture = require("forma.standard.input.pointer.gesture")
 local Gesture = {}
 Gesture.__index = Gesture
 

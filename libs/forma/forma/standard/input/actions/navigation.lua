@@ -1,7 +1,7 @@
 -- All devices address Forma's published action regions. Restrict a modal
 -- to its active keys and re-resolve focus by owner, key and occurrence.
-local Pointer = require("forma.standard.pointer")
-local Spatial = require("forma.standard.navigation")
+local Pointer = require("forma.standard.input.pointer.hover")
+local Spatial = require("forma.standard.input.navigation")
 local Navigation = {}
 Navigation.__index = Navigation
 

@@ -1,10 +1,10 @@
 # Pixel art and projected boards
 
-Run `love examples/pixel_arena` from the Forma directory. In Lantern Court, click a
+Run `love examples/forma/lantern_court` from the QNTK root. In Lantern Court, click a
 tile or use arrows and Enter to relocate the courier. Press P to change the floor
-palette. Resize to check the letterboxing. The [scene](../examples/pixel_arena/scene.lua)
+palette. Resize to check the letterboxing. The [scene](../../../examples/forma/lantern_court/scene.lua)
 keeps the floor, two highlights and the blinking courier independent. All its
-[artwork](../examples/pixel_arena/art.lua) is editable Lua.
+[artwork](../../../examples/forma/lantern_court/art.lua) is editable Lua.
 
 ## Existing images
 
@@ -68,7 +68,7 @@ Offsets are in destination samples. An outline one source pixel thick spans
 Fine and Screen expect uniform axis-aligned scaling. At odd magnifications,
 Fine steps round to physical pixels. Attach `motion.stabilize` to a drag
 recipe to prevent small reversals at a rounding boundary. These options
-affect rendering only. See the [motion tests](../tests/pixels/motion.lua).
+affect rendering only. See the [motion tests](../tests/features/pixels/motion.lua).
 
 ## Authoring small icons
 
@@ -178,7 +178,7 @@ dx, dy, scale and optional perspective scaling. Change its `spot` to preserve
 the child visit. Empty keys hide highlights. Keep the floor independently baked
 so moving a highlight or a piece does not redraw the floor.
 
-The [headless parity suite](../tests/arena/board.lua) compares generated and
-imported geometry, facing anchors and picks against a [fixed projection](../tests/arena/projection.lua).
-The [native check](../tests/native_pixels/main.lua) samples real 1× and 2×
+The [headless parity suite](../tests/features/arena/board.lua) compares generated and
+imported geometry, facing anchors and picks against a [fixed projection](../tests/support/arena_projection.lua).
+The [native check](../tests/native/pixels/main.lua) samples real 1× and 2×
 canvases, mirrored trim placement, pixel edges and the interactive example.

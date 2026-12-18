@@ -4,7 +4,7 @@
 
 ## Whole-button targets
 
-[Buttons](../../forma/standard/button.lua) and [pointer routing](../../forma/standard/pointer.lua)
+[Buttons](../../forma/standard/components/button.lua) and [pointer routing](../../forma/standard/input/pointer/hover.lua)
 are available now. A button publishes its entire arranged rectangle as
 an action. Its content can be empty or a single child of any kind.
 A custom measure, arrange or draw hook can change the presentation without
@@ -41,7 +41,7 @@ the last draw cannot activate their old actions.
 Use `pointer:button` on a channel of buttons. For mixed regions,
 `pointer:pick(x, y)` returns a key and owner without changing any properties.
 Clear transient hover with `pointer:hover(nil)` on focus loss. The host
-owns drag capture and coordinates outside the root. See the [public tests](../../tests/buttons.lua)
+owns drag capture and coordinates outside the root. See the [public tests](../../tests/features/components/buttons.lua)
 and Rice family (`quali-on-forma/app/desktop/style.lua`).
 [Drag attachments](../../docs/using-components.md#attaching-drag-behavior)
 are available through `F.drag` and `F.draggable`. The broader feedback and

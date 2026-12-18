@@ -114,7 +114,7 @@ return its resolved timing as a second result. Set impact, rotation or landing
 to false to omit it. The approach drives grip recovery. Rotation inherits
 flight duration unless it declares its own. Each child receives `inputs`. Use `Return:parts(use)` to bind
 the individual invocations for custom sequencing or marker dependencies.
-The [inventory test](../tests/prefabs/motion.lua) shows this with a flash.
+The [inventory test](../tests/features/prefabs/motion.lua) shows this with a flash.
 
 The [drag effects](using-components.md#attaching-drag-behavior) in the same
 motion module are per-grab behaviors. Use `lift`, `swing` and `bob` in the

@@ -1,10 +1,10 @@
 -- Retain annotations, native advances and fitted plans independently.
 -- Child identities and paint colors never enter a shared geometry result.
 local Cache = require("forma.standard.text.cache")
-local Document = require("forma.standard.text.document")
-local Metrics = require("forma.standard.text.metrics")
-local Lines = require("forma.standard.text.lines")
-local Placement = require("forma.standard.text.placement")
+local Document = require("forma.standard.text.layout.document")
+local Metrics = require("forma.standard.text.layout.metrics")
+local Lines = require("forma.standard.text.layout.lines")
+local Placement = require("forma.standard.text.layout.placement")
 
 local function sizes(m, doc)
     assert(m.count == #doc.bodies, "changed embedded population requires a new mount")

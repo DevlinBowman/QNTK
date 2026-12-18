@@ -6,9 +6,9 @@
 
 ## What passed
 
-Run `lua tests/run.lua` and `luajit tests/run.lua` in `sandbox/forma`.
+Run `lua tests/run.lua` and `luajit tests/run.lua` in `libs/forma`.
 The earlier suites and 4C checks passed in both interpreters. The
-[application visual and material](../../tests/surfaces/application.lua)
+[application visual and material](../../tests/support/applications/surfaces.lua)
 use only `require("forma")` and LÖVE calls. The standard implementations
 use the same public resource lookup, measurement, drawing and surface hooks.
 The runtime owns retained targets, scoped graphics restoration, publication
@@ -17,10 +17,10 @@ Quali rules.
 
 | Proof | Observed result |
 | --- | --- |
-| [Resource clients](../../tests/surfaces/resources.lua) | Two independently animated uses of the canonical Rope Tornado sheet shared one image and one Quad for the first frame. The next distinct frame added one Quad. The last client released the Quads before the image. |
-| [Contracts](../../tests/surfaces/contracts.lua) | Duplicate declarations, malformed frames, incomplete uniform sets and incompatible use failed. A pinned host borrow kept its previous revision. A failed measure kept its previous source. A subtree override reached a later insertion, restored the original image and left its sibling clean. A sound borrow never triggered playback. |
-| [Material clients](../../tests/surfaces/materials.lua) | Two users rebound one shader independently. Movement and uniform changes reused the same source. A changed inner effect rebuilt its parent. An explicitly live child forced group capture until removal. A failed painter and a failed mapping restored state. |
-| [Native LÖVE pixels](../../tests/native/surfaces.lua) | At 1× and 2×, an opaque green tile, a half-alpha red tile, a nested red/green mix and an unaffected red sibling matched expected pixels. A clipped two-frame sprite used actual ImageData and Quads. A throwing surface restored host target, transform, color, scissor, Shader and blend mode. A padded departure retained its filtered pixels after Shader release. |
+| [Resource clients](../../tests/features/surfaces/resources.lua) | Two independently animated uses of the canonical Rope Tornado sheet shared one image and one Quad for the first frame. The next distinct frame added one Quad. The last client released the Quads before the image. |
+| [Contracts](../../tests/features/surfaces/contracts.lua) | Duplicate declarations, malformed frames, incomplete uniform sets and incompatible use failed. A pinned host borrow kept its previous revision. A failed measure kept its previous source. A subtree override reached a later insertion, restored the original image and left its sibling clean. A sound borrow never triggered playback. |
+| [Material clients](../../tests/features/surfaces/materials.lua) | Two users rebound one shader independently. Movement and uniform changes reused the same source. A changed inner effect rebuilt its parent. An explicitly live child forced group capture until removal. A failed painter and a failed mapping restored state. |
+| [Native LÖVE pixels](../../tests/native/runtime/surfaces.lua) | At 1× and 2×, an opaque green tile, a half-alpha red tile, a nested red/green mix and an unaffected red sibling matched expected pixels. A clipped two-frame sprite used actual ImageData and Quads. A throwing surface restored host target, transform, color, scissor, Shader and blend mode. A padded departure retained its filtered pixels after Shader release. |
 
 The native process exited successfully. Native fixtures prove LÖVE behavior
 for those cases. Later inspection counters, pointer-cache optimization and
@@ -29,7 +29,7 @@ and timings on target hardware are unmeasured.
 
 ## Work budget
 
-[Population case](../../tests/surfaces/population.lua) uses 120 tiles of
+[Population case](../../tests/features/surfaces/population.lua) uses 120 tiles of
 10 × 8 logical units at 1×. The graphics recorder counts submissions
 independently of the UI counters. The first draw is excluded below.
 

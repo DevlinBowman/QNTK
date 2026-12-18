@@ -1,0 +1,30 @@
+-- Exercise the example using keyboard and pointer events. Repeated draws
+-- must leave the measured geometry intact.
+local F=require("forma")
+local fixture=require("tests.support.graphics.text")
+local g=fixture.graphics()
+local font=fixture.font(12)
+g.getFont=function() return font end
+local ui,input,name,switches=require("examples.forma.switchboard.game")(F,font)
+ui:draw()
+assert(input:press(22,20))
+input:release(22,20)
+assert(input:textinput("Café"))
+input:key("left",false,true)
+assert(name.editor:selected()=="é")
+ui:draw()
+local box=switches[2].root:bounds("presented")
+assert(input:press(box.x+4,box.y+4))
+input:release(box.x+4,box.y+4)
+ui:draw()
+assert(switches[1].value and switches[2].value and switches[3].value)
+input:key("tab")
+input:key("tab")
+input:key("tab")
+input:key("return")
+ui:draw()
+assert(switches[4].value and switches[5].value)
+local before=ui:stats().solves
+for i=1,100 do ui:draw() end
+assert(ui:stats().solves==before)
+ui:unmount()

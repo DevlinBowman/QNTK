@@ -24,7 +24,7 @@ return function(F,spec)
         return require("forma.standard.controls.router")(F,ui,self.owners)
     end
     for _,name in ipairs({"basic","fields","choices","containers","feedback"}) do
-        require("forma.standard.controls."..name)(F,kit)
+        require("forma.standard.controls.widgets."..name)(F,kit)
     end
     return kit
 end

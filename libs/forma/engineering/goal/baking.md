@@ -74,7 +74,7 @@ are reusable until geometry or region contents change.
 
 This follows Quali's capture of local hint anchors (`quali/ui/love/cards/designs/display_capture.lua`)
 and current ability rebinding (`quali/tests/suites/ui/cards/love_full_inspector_cache.lua`).
-See the [headless checks](../../tests/layout/regions.lua) for two cards with
+See the [headless checks](../../tests/features/layout/regions.lua) for two cards with
 the same words, different identities and overlapping hover and action regions.
 
 ## Decide what changes together

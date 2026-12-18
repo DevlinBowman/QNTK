@@ -14,14 +14,14 @@ published measurement. The same layout drives hit projection and inspection.
 
 | Case | Observed outcome |
 | --- | --- |
-| [Isolated standard factory](../../tests/text/public.lua) | A fresh typography library received only `F.layout`, `F.record`, `F.property` and `F.number`. The separate plot fixture shared a label advance across marker placement, picking and inspection. |
-| [Independent author](../../tests/text/measurement.lua) | A public measured visual and standard label placed the following meter at x 15. Neither called a font again in 120 draws. |
+| [Isolated standard factory](../../tests/features/text/public.lua) | A fresh typography library received only `F.layout`, `F.record`, `F.property` and `F.number`. The separate plot fixture shared a label advance across marker placement, picking and inspection. |
+| [Independent author](../../tests/features/text/measurement.lua) | A public measured visual and standard label placed the following meter at x 15. Neither called a font again in 120 draws. |
 | Wrapping and color | Narrowing 40 to 20 moved the following meter from y 11 to y 23 with no more annotation or font calls. Shortening the source moved it back. Recoloring left the solve count at one. |
-| [Fragments](../../tests/text/rich.lua) | Main Phase split across two lines. Both rectangles shared an occurrence. The next occurrence differed. The enclosing action survived. Translation and 120 tooltip edits left one paint and one bake. |
+| [Fragments](../../tests/features/text/rich.lua) | Main Phase split across two lines. Both rectangles shared an occurrence. The next occurrence differed. The enclosing action survived. Translation and 120 tooltip edits left one paint and one bake. |
 | Mixed runs and icons | Styled AV retained the kerning pair. Larger text shared its baseline. A 5 × 5 live symbol occupied a 10 × 10 slot and moved together with its amount. The symbol drew 120 times. The prose baked once. |
-| [Fitting and rollback](../../tests/text/ownership.lua) | A shared size changed back to the preferred candidate on a shorter caption. An unsupported child failed. A failed annotation restored the prior text, annotator and lines. Invalid colors, bindings and replacement inputs cannot change another mount. |
-| [Population](../../tests/text/population.lua) | 120 initial measurements of text and one column layout. A second mount reused the first preparation. 14,400 warm Canvas replays, one stationary pick, zero new preparations, font calls or visual callbacks. A new phrase caused one measurement, one new flow, one bake and 119 reuses. The edited result matched a fresh mount. |
-| [Native check](../../tests/native/typography.lua) | Native wrap count and first-line advance agreed. Both retained copies had the same positive count of green glyph pixels per line. A scaled inline icon painted the expected red pixel, hit its projected bounds and restored the host state. |
+| [Fitting and rollback](../../tests/features/text/ownership.lua) | A shared size changed back to the preferred candidate on a shorter caption. An unsupported child failed. A failed annotation restored the prior text, annotator and lines. Invalid colors, bindings and replacement inputs cannot change another mount. |
+| [Population](../../tests/features/text/population.lua) | 120 initial measurements of text and one column layout. A second mount reused the first preparation. 14,400 warm Canvas replays, one stationary pick, zero new preparations, font calls or visual callbacks. A new phrase caused one measurement, one new flow, one bake and 119 reuses. The edited result matched a fresh mount. |
+| [Native check](../../tests/native/runtime/typography.lua) | Native wrap count and first-line advance agreed. Both retained copies had the same positive count of green glyph pixels per line. A scaled inline icon painted the expected red pixel, hit its projected bounds and restored the host state. |
 
 ## Reproduce the Quali comparison
 
@@ -73,8 +73,8 @@ published result. No shipping files or authored card records were changed.
 
 ## Performance sample
 
-From `sandbox/forma`, run `luajit engineering/audit/typography-profile.lua baked`
-and substitute `live` or `edit`. The [profile](typography-profile.lua)
+From `libs/forma`, run `luajit tools/profiles/typography.lua baked`
+and substitute `live` or `edit`. The [profile](../../tools/profiles/typography.lua)
 uses 120 distinct two-line labels and a command sink. Six fresh processes
 ran live, baked, edit, edit, baked, live. Each row shows both observations.
 Cold CPU includes mount and first draw. After 100 warmup frames each sample

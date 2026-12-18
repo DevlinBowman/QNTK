@@ -23,11 +23,11 @@ local plan = grid:measurement()
 ```
 
 The adaptive grid measures all children. For a large, fixed-pitch list use
-[F.grid.range and F.window](../tests/layout/windows.lua). A window holds only the supplied slice. Keys must be stable strings. Change a live child's properties explicitly or give replacement content a new identity. The builder runs only for incoming keys. Its optional second return value runs after successful reconciliation. Quali owns its card dimensions and selection rules.
+[F.grid.range and F.window](../tests/features/layout/windows.lua). A window holds only the supplied slice. Keys must be stable strings. Change a live child's properties explicitly or give replacement content a new identity. The builder runs only for incoming keys. Its optional second return value runs after successful reconciliation. Quali owns its card dimensions and selection rules.
 
 ## Controls
 
-Use [F.pointer](../forma/standard/pointer.lua) to read a channel after drawing. Call
+Use [F.pointer](../forma/standard/input/pointer/hover.lua) to read a channel after drawing. Call
 `pointer:refresh()` after each presentation. Pass the pointer to `F.navigation(pointer)`
 for directional `move`, `activate` and `modal(predicate)`. Dismiss with `modal(nil)`.
 Route pointer events through `navigation:pick` while a modal is active.
@@ -37,7 +37,7 @@ An application must still decide which commands to accept.
 `press(x,y)`. Supply elapsed seconds to `move(x,y,dt)` during a hold.
 Call `release(x,y)` or `cancel()` on focus loss. Separate streams can hold the same
 visit. A drag stays active after crossing its threshold, including on release.
-Use [button state painters](../tests/feedback.lua) for disabled, pressed,
+Use [button state painters](../tests/features/components/button_states.lua) for disabled, pressed,
 selected, hovered, focused and normal appearances, in descending precedence.
 A missing state falls back to the normal painter or the button's draw function.
 
@@ -96,7 +96,7 @@ local floating = F.drag {
 }
 ```
 
-See the [drag checks](../tests/standard/drag.lua) for custom effects and
+See the [drag checks](../tests/features/input/drag.lua) for custom effects and
 capture retirement. The effects module loads only on explicit request.
 
 ## Structural movement
@@ -108,7 +108,7 @@ remounting, call `F.reflow.apply(poses, next_by_id, { reduced = false })`.
 Both maps use stable IDs and mounted layer handles in the same root coordinate
 system. A new item may receive an `origin` with x and y. The operation translates
 the new layer from the prior presented position. It does not transfer ownership,
-copy focus, animate size or handle removal. Use [departure](../tests/playback/departure.lua)
+copy focus, animate size or handle removal. Use [departure](../tests/features/playback/departure.lua)
 to keep outgoing pixels independently of the old visit.
 
 ## Sharing raster results

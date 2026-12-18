@@ -1,8 +1,8 @@
 -- Bind typed catalog handles to a host resource pool. Scopes replace
 -- selected roles without duplicating the rest of their parent's resources.
 local Catalog = require("forma.standard.assets.catalog")
-local Native = require("forma.standard.assets.native")
-local Pool = require("forma.standard.assets.pool")
+local Native = require("forma.standard.assets.resources.native")
+local Pool = require("forma.standard.assets.resources.pool")
 
 local function slotFor(scope, asset)
     local slot = scope.slots[asset]

@@ -111,7 +111,7 @@ replacement only invalidates captured pixels. Font and size changes
 invalidate metric readers. A failed layout retains the previous measurement
 borrow. Unmounting or retiring the visit releases its subscriptions.
 
-See the [application-authored sprite](../../tests/surfaces/application.lua)
+See the [application-authored sprite](../../tests/support/applications/surfaces.lua)
 and [verification](../audit/surfaces.md). The current manager loads on
 demand or explicit borrow. Background decoding, automatic file watching
 and cross-device streaming remain outside this build.

@@ -1,7 +1,7 @@
 # Forma standard library
 
-The [Switchboard puzzle](../examples/switchboard/game.lua) is a complete small integration.
-Run `love examples/switchboard` from the Forma directory. Turn on all five switches.
+The [Switchboard puzzle](../../../examples/forma/switchboard/game.lua) is a complete small integration.
+Run `love examples/forma/switchboard` from the QNTK root. Turn on all five switches.
 Each press also flips its neighbors. Tab moves forward, Shift-Tab moves back, and
 Space or Enter activates the focused switch. The name field exercises the input method.
 
@@ -65,7 +65,7 @@ The painter gets the same pressed, hovered, disabled, selected and focused state
 ## Editing and accessibility
 
 Route `love.textinput` and `love.textedited` to the matching router methods.
-The [example host](../examples/switchboard/main.lua) enables the system input method
+The [example host](../../../examples/forma/switchboard/main.lua) enables the system input method
 while editing. A clipboard is opt-in. Supply `clipboard = {read = readText, write = writeText}`
 using host functions for ordinary editable content. Neither the editor nor its tests
 read the system clipboard by default.
@@ -129,7 +129,7 @@ Call `controller:key(key)` for Home, End and paging, or
 rows use `controller:window(items,pitch,key,build)` on a keyed column.
 Refresh that window after scrolling, resizing or changing membership.
 Use `:reveal(start,size)` before mounting an offscreen row.
-See [virtual rows](../tests/standard/input.lua) and [nested views](../tests/standard/scrolling.lua).
+See [virtual rows](../tests/features/input/devices.lua) and [nested views](../tests/features/controls/scrolling.lua).
 
 `F.touch()` handles separate multi-touch gestures. Pass absolute seconds to
 `:press`, `:move` and `:release` after the ID and coordinates. A transform
@@ -170,5 +170,5 @@ exports `require("forma")`. The destination must be new. Keep each application's
 asset handles, definitions and controllers within one distribution.
 
 Run `luajit tests/run.lua` or `lua tests/run.lua` for headless checks.
-`love tests/native_standard` opens one short-lived window and samples real
+`love tests/native/standard` opens one short-lived window and samples real
 canvas pixels for the puzzle, text input, clipping, stretch artwork and blur.

@@ -57,9 +57,9 @@ function Input:point(key)
     self:sync()
     if not self.decision then return end
     local selection = self.selection
-    local id = self.value(key,selection.choices)
+    local id = self.value(key,selection.choices or selection.order)
     if self.spec.focus then
-        local inspect = selection.choices and selection.selected or id
+        local inspect = selection.order and selection.selected or id
         self.focus = self.spec.focus(self.guide,inspect,selection.selected)
     end
     local preview = selection:point(id)
@@ -90,7 +90,7 @@ function Input:activate(key)
     elseif self.spec.control and self.spec.control(self,key) then
         return
     else
-        local id = self.value(key,self.selection.choices)
+        local id = self.value(key,self.selection.choices or self.selection.order)
         if self.spec.focus then self.focus = self.spec.focus(self.guide,id) end
         self.preview = nil
         ok,why,receipt,detail = self.selection:activate(id)

@@ -31,10 +31,10 @@ a measured size and an interaction binding have different lifetimes.
 
 ## Reproduce the observations
 
-Run the [Quali probe](quali-layout-probe.lua) from the repository root with
-`luajit sandbox/forma/engineering/audit/quali-layout-probe.lua`. It reads public
-presentation modules in the local checkout. Neither Forma nor its test suite
-depends on Quali. These are headless operation counts on 16 December 2026.
+The Quali sandbox recorded these headless operation counts on 16 December
+2026 using `sandbox/forma/engineering/audit/quali-layout-probe.lua`.
+That probe reads Quali's hand layout, virtual rows and instrumentation.
+The standalone Forma probe below measures a separate part of the work.
 
 - Five cards, two requests in each of 120 frames. At a fixed origin there
   was 1 build and 239 hits. Moving the origin by one unit per frame produced
@@ -47,8 +47,8 @@ depends on Quali. These are headless operation counts on 16 December 2026.
   These are calls to a supplied callback. A production caller may already
   have retained its expensive metrics. No timing or font work is inferred.
 
-Run `luajit engineering/audit/forma-context-probe.lua` from `sandbox/forma`.
-The [Forma probe](forma-context-probe.lua) replaced the meter's bar through
+Run `luajit tools/profiles/visual_context.lua` from `libs/forma`.
+The [Forma probe](../../tools/profiles/visual_context.lua) replaced the meter's bar through
 the public API and observed 120 distinct context tables across 120 unchanged
 draws in milestone 1. It keeps the tables alive to count identities. This
 cannot measure normal garbage collection or prove a bottleneck. Preserve
@@ -114,25 +114,25 @@ passing throughout.
 
 ## Measured work on 16 December 2026
 
-The [matrix](../../tests/layout/matrix.lua) passed with both row definitions.
+The [matrix](../../tests/features/layout/matrix.lua) passed with both row definitions.
 Cold Readout used six visits, one measurement and one arrangement. Two
 contexts served 242 paints through the initial and 120 unchanged draws.
-The unchanged [single-meter probe](forma-context-probe.lua) now observes
+The unchanged [single-meter probe](../../tools/profiles/visual_context.lua) now observes
 one context in 120 draws. A width edit resized four visits and a gap edit
 resized two. Both preserved the second meter and its visual. Nested Readouts
 ran the edited row and the enclosing column, leaving the other row untouched.
 
 | Workload | Cold work | Subsequent work |
 | --- | --- | --- |
-| [120 card fixtures](../../tests/layout/population.lua), 361 visits | 120 card measures, arrangements and paints, one column layout, two pointer searches | 120 frames with 14,400 equal writes, 14,400 Canvas reuses and zero extra layout, paint callbacks or searches. One changed word then caused one bake, one search and 119 reuses. |
-| [Loop between static layers](../../tests/layout/animation.lua) | One solve, two bakes and one loop draw | 119 more loop draws and 238 reuses. No new solves, bakes or stationary pointer searches. |
-| [Two moving faces](../../tests/layout/baking.lua) | Two Canvases | 240 reuses. A bound edit changed one face. Resizing it replaced one Canvas. Changing DPI replaced both. Remount released all. |
+| [120 card fixtures](../../tests/features/layout/population.lua), 361 visits | 120 card measures, arrangements and paints, one column layout, two pointer searches | 120 frames with 14,400 equal writes, 14,400 Canvas reuses and zero extra layout, paint callbacks or searches. One changed word then caused one bake, one search and 119 reuses. |
+| [Loop between static layers](../../tests/features/layout/animation.lua) | One solve, two bakes and one loop draw | 119 more loop draws and 238 reuses. No new solves, bakes or stationary pointer searches. |
+| [Two moving faces](../../tests/features/layout/baking.lua) | Two Canvases | 240 reuses. A bound edit changed one face. Resizing it replaced one Canvas. Changing DPI replaced both. Remount released all. |
 
 ### Timing and heap comparison
 
-Run `luajit engineering/audit/layout-profile.lua` from `sandbox/forma`.
+Run `luajit tools/profiles/layout.lua` from `libs/forma`.
 An optional first argument points to an unmodified milestone 1 directory
-containing `forma.lua` and `forma/`. The [profile](layout-profile.lua)
+containing `forma.lua` and `forma/`. The [profile](../../tools/profiles/layout.lua)
 ran in four separate LuaJIT processes in M1, M2, M2, M1 order. Both manual
 paths mounted the same two meters separately with host translation. Only
 M2 supports the remaining fixtures. Each pair of results is in run order.
