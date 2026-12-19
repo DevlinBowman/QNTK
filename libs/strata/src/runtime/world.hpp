@@ -135,6 +135,7 @@ public:
     bool has_value(const Name &, Number) const;
     void validate(Type, Number) const;
     void validate_arguments(const Signature &, const Args &) const;
+    const Rule *current_rule(const Frame &) const;
     const Instruction &current_instruction(const Frame &) const;
     bool in_scope(const Execution &, bool Instruction::*) const;
     bool protected_choice() const;

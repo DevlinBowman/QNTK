@@ -84,6 +84,11 @@ uint64_t fingerprint(Game &game) {
         auto &s = def.signature;
         codec::record(io, s.name, s.text, s.kind, s.result, def.exported);
         if (!def.scope.empty()) io.string(def.scope);
+        // Only a live re-entry guard changes how an admitted program runs.
+        if (def.recursion==Recursion::guarded) {
+            Name version="nonrecursive.1";
+            io.string(version);
+        }
         encode_program(io, def.body);
         for (auto rules : {&def.before, &def.after}) {
             count(rules->size());
@@ -108,8 +113,11 @@ uint64_t fingerprint(Game &game) {
 // A suspended caller has dispatched its callee, and the innermost frame
 // has dispatched its question. Both lookups use the preceding instruction.
 static void validate_frames(const World &w, const Execution &s) {
+    std::set<Name> protected_calls;
     for (const auto &f : s.frames) {
         const auto &d = w.game->definition(f.name);
+        if (d.recursion!=Recursion::allowed)
+            check(protected_calls.insert(f.name).second,"recursive continuation");
         check(f.args.size() == d.signature.params.size() && f.args.size() == f.original.size(), "bad frame");
         check(f.phase <= 2 && f.anchor && f.anchor <= f.parent && f.parent <= w.journal.size(), "bad continuation");
         if (f.phase == 1) check(f.pc && f.pc <= d.body.size(), "bad instruction");

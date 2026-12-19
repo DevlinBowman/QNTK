@@ -56,6 +56,9 @@ int st_record(const st_session *, const char *collection, const char *id, const 
 // Declare every signature before submitting bodies. Signature syntax is "a:ref n:int".
 // Kinds are command, interrupt, procedure, query, ability and fact. Facts have result void.
 int st_declare(st_game *, const char *kind, const char *name, const char *signature, const char *result);
+// Forbid synchronous re-entry of a query or procedure. Bound paths are
+// checked at open. A computed dispatch is checked when it selects a target.
+int st_nonrecursive(st_game *, const char *name);
 // Label trusted procedures or commands "action" or "chain". Abilities always open a chain.
 int st_scope(st_game *, const char *name, const char *role);
 // Assign an operation to a positive priority tier for a pending-work query before attaching its body.
@@ -74,9 +77,11 @@ uint32_t st_count(const st_game *);
 int st_describe(const st_game *, uint32_t index, const char **kind, const char **name,
                 const char **signature, const char **result);
 
-// Advisory whole-book checks from commands and interrupts. A null output counts
-// findings. Strings belong to the frozen session. Unranked work names its query.
-enum { ST_MISSING_ROUTE_KEY, ST_UNREACHABLE_ABILITY, ST_UNRANKED_WORK };
+// Check all queries for cycles and trace work from commands and interrupts.
+// Null output counts findings. Strings belong to the frozen session.
+enum { ST_MISSING_ROUTE_KEY, ST_UNREACHABLE_ABILITY, ST_UNRANKED_WORK, ST_QUERY_CYCLE_EDGE };
+// Each query cycle is a contiguous run of caller -> callee edges in
+// operation and constraint. The last callee equals the first caller.
 typedef struct {
     int32_t kind;
     const char *operation, *constraint, *via;

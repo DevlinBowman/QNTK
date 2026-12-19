@@ -8,7 +8,7 @@ template<class F> void admit(const char *owner, F fn) {
     try { fn(); }
     catch (const CatalogError &error) {
         auto &d = diagnostics.add("catalog",error.code,"compile",error.what());
-        label(d.operation,owner);
+        label(d.operation,owner ? owner : error.operation.c_str());
         label(d.constraint,error.dependency.c_str());
         d.instruction = error.instruction;
         throw;

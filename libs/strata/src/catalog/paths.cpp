@@ -43,6 +43,10 @@ struct Checks {
 
 uint32_t check_paths(const Game &game, std::vector<st_path_issue> *issues) {
     Checks report{issues,{}};
+    for (const auto &cycle:query_cycles(game)) {
+        for (size_t i=1;i<cycle.size();++i)
+            report.report({ST_QUERY_CYCLE_EDGE,cycle[i-1]->c_str(),cycle[i]->c_str(),nullptr,0});
+    }
     auto paths=walk_paths(game,PathScope::authoring,report);
     report.coverage(game,paths.reachable);
     return report.count;

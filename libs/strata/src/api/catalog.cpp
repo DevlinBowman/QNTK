@@ -66,6 +66,17 @@ int st_declare(st_game *g, const char *kind, const char *name, const char *signa
     });
 }
 
+int st_nonrecursive(st_game *g, const char *name) {
+    return catalog_status(name,[&] {
+        auto &game=required(g).value;
+        const auto &s=game.definition(text(name)).signature;
+        check(s.kind=="query" || s.kind=="procedure","expected a query or procedure");
+        auto &d=game.definitions.at(s.name);
+        check(d.recursion==Recursion::allowed && d.body.empty(),"declare nonrecursive once before the body");
+        d.recursion=Recursion::forbidden;
+    });
+}
+
 int st_scope(st_game *g, const char *name, const char *role) {
     return catalog_status(name,[&] {
         auto &defs = required(g).value.definitions;

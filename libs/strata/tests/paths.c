@@ -29,7 +29,44 @@ static st_session *catalog(void) {
     return s;
 }
 
+// The same literal route can be legal recursive code or an invalid
+// nonrecursive declaration. The native host needs no Lua source for either.
+static void cycles(int forbid) {
+    st_game *g=st_create();
+    CHECK(g && st_entity(g,1));
+    CHECK(st_declare(g,"query","Ask","","bool"));
+    CHECK(st_declare(g,"query","Again","","bool"));
+    CHECK(st_route(g,"Answers",3,"Again"));
+    if (forbid) {
+        CHECK(st_nonrecursive(g,"Ask"));
+        CHECK(!st_nonrecursive(g,"Ask"));
+    }
+    const st_code ask[]={{"int",0,0,3},{"dispatch","Answers",0,0},{"return",0,0,0}};
+    const st_code again[]={{"call","Ask",0,0},{"return",0,0,0}};
+    CHECK(st_program(g,"body","Ask","Ask",ask,3));
+    CHECK(st_program(g,"body","Again","Again",again,2));
+    st_session *s=st_open(g);
+    if (forbid) {
+        st_diagnostic d;
+        CHECK(!s && st_diagnostic_at(0,&d));
+        CHECK(!strcmp(d.code,"compile.recursive_call") && !strcmp(d.operation,"Ask"));
+        CHECK(!strcmp(d.constraint,"Again") && strstr(d.message,"Ask -> Again -> Ask"));
+    }
+    st_destroy(g);
+    if (forbid) return;
+    st_path_issue rows[2];
+    uint32_t n=0;
+    CHECK(s && st_check_paths(s,NULL,0,&n) && n==2);
+    CHECK(st_check_paths(s,rows,n,&n) && n==2);
+    CHECK(rows[0].kind==ST_QUERY_CYCLE_EDGE && rows[1].kind==ST_QUERY_CYCLE_EDGE);
+    CHECK(!strcmp(rows[0].constraint,rows[1].operation));
+    CHECK(!strcmp(rows[1].constraint,rows[0].operation));
+    st_close(s);
+}
+
 int main(void) {
+    cycles(0);
+    cycles(1);
     st_session *s=catalog();
     uint32_t n=0;
     st_path_issue rows[2];

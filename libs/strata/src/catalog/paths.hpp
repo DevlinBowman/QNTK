@@ -1,4 +1,4 @@
-// Enumerate possible execution from the admitted instructions. Both consumers
+// Enumerate possible execution from the admitted instructions. All consumers
 // follow the same relationships, with different roots and route precision.
 #pragma once
 #include "catalog/model.hpp"
@@ -13,6 +13,10 @@ struct PathCoverage {
 };
 
 uint32_t check_paths(const Game &, std::vector<st_path_issue> *);
+
+void check_recursion(Game &);
+using QueryCycle = std::vector<const Name *>;
+std::vector<QueryCycle> query_cycles(const Game &);
 
 namespace paths {
 template<class Follow, class Missing>
@@ -39,6 +43,18 @@ void dependencies(const Game &game, const Instruction &i, PathScope scope, Follo
     }
     default: break;
     }
+}
+
+// A scheduled operation outlives the call that scheduled it. Resolution
+// and computed dispatch select their actual synchronous target during play.
+template<class Follow>
+bool synchronous(const Game &game,const Instruction &i,Follow follow) {
+    if (i.op==Op::resolve || (i.op==Op::dispatch && !i.fixed_route)) return false;
+    auto visit=[&](const Name &name,Link link) {
+        if (link==Link::direct || link==Link::addressed) follow(game.definition(name));
+    };
+    dependencies(game,i,PathScope::authoring,visit,[](const Name &,Number){});
+    return true;
 }
 
 class Frontier {

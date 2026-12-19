@@ -62,6 +62,7 @@ struct Instruction {
     bool exclusive = false;
     bool mandatory = false;
     bool atomic = false;
+    bool conditional = false; // Inside a lexical block that a query can skip.
     bool fixed_route = false; // The key was a literal operand at admission.
     Name name;
     Number value = 0;
@@ -84,6 +85,7 @@ struct Instruction {
 };
 using Program = std::vector<Instruction>;
 struct Rule { Name name; Program code; };
+enum class Recursion { allowed, forbidden, guarded };
 struct Definition {
     Signature signature;
     Program body;
@@ -91,6 +93,7 @@ struct Definition {
     bool transient = false;
     bool inspect_field = false; // Derived on the frozen game. Never changes committed execution.
     bool exported = false;
+    Recursion recursion = Recursion::allowed;
     Name scope = {};
 };
 struct Record;

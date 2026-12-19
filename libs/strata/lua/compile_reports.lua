@@ -4,6 +4,7 @@ local diagnostic=require("lua.authoring.diagnostic")
 local application=require("lua.symbol.application")
 
 local hints={
+    ["compile.recursive_call"]="Break the return path to this operation. Check its rules and any admission or execution questions.",
     ["history.lifetime_conflict"]="Read the retention report without the limit to see all readers. Keep raw events longer or use a bounded reduction.",
     ["compile.unknown_field"]="Declare the field and its type in the game setup or correct the field name.",
     ["compile.unknown_route"]="Register a compatible target for this route family with D.route.",

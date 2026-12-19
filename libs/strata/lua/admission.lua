@@ -44,6 +44,10 @@ local function declare(lib, game, spec, ok, number)
                 ok(lib,lib.st_rank(game,d.name,text(entry.name),number(entry.tier)))
             end
         end
+        if d.nonrecursive~=nil then
+            assert(type(d.nonrecursive)=="boolean",d.name.." expected boolean nonrecursive")
+            if d.nonrecursive then ok(lib,lib.st_nonrecursive(game,d.name)) end
+        end
         if d.scope then ok(lib,lib.st_scope(game,d.name,text(d.scope))) end
         if d.exported then ok(lib,lib.st_export(game,d.name)) end
     end

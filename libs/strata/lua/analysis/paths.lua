@@ -1,6 +1,7 @@
 -- Translate native path findings into author-facing warnings. The declaring
 -- policy supplies the public label for a generated ranking query.
 local ffi=require("ffi")
+local cycle=require("lua.analysis.queries")
 
 local function describe(row,policies)
     local owner=ffi.string(row.operation)
@@ -31,9 +32,18 @@ return function(lib,handle,book,warn)
     if n[0]==0 then return end
     local rows=ffi.new("st_path_issue[?]",n[0])
     read(rows,n[0])
-    local policies={}
-    for _,definition in ipairs(book.definitions) do
+    local policies,order={},{}
+    for i,definition in ipairs(book.definitions) do
+        order[definition.name]=i
         if definition.resolution then policies[definition.name]=definition.resolution.name end
     end
-    for i=0,n[0]-1 do warn(describe(rows[i],policies)) end
+    local i=0
+    while i<n[0] do
+        if rows[i].kind==ffi.C.ST_QUERY_CYCLE_EDGE then
+            i=cycle(rows,i,order,warn)
+        else
+            warn(describe(rows[i],policies))
+            i=i+1
+        end
+    end
 end

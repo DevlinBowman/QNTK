@@ -2,10 +2,30 @@
 #include "runtime/world.hpp"
 
 namespace strata {
+// Follow the actual call stack for routes selected from live data. A restored
+// frame may still be waiting to have its definition pointer rebound.
+static void reject_reentry(const World &world,const Execution &execution,const Name &name) {
+    Name path;
+    const Rule *rule=nullptr;
+    for (const auto &frame:execution.frames) {
+        if (path.empty() && frame.name!=name) continue;
+        path+=frame.name+" -> ";
+        rule=world.current_rule(frame);
+        if (rule) path+=rule->name+" -> ";
+    }
+    if (path.empty()) return;
+    const auto message="recursive call "+path+name;
+    auto &report=diagnostics.add("fault","execution.recursive_call","execute",message.c_str());
+    label(report.operation,name.c_str());
+    label(report.constraint,rule ? rule->name.c_str() : execution.frames.back().name.c_str());
+    throw std::invalid_argument(message);
+}
+
 void Runtime::enter(const Name &name, Args args, Position parent, bool discard, Number site) {
     auto &frames = execution.frames;
     check(frames.size() < 48, "operation depth exceeded");
     const auto &definition = world.game->definition(name);
+    if (definition.recursion==Recursion::guarded) reject_reentry(world,execution,name);
     const auto &s = definition.signature;
     world.validate_arguments(s,args);
     Number controller = frames.empty() ? actor : frames.back().controller;

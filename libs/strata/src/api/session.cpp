@@ -1,5 +1,6 @@
 // Publish an isolated draft only on success. All historical reads are detached from live state.
 #include "api/admission.hpp"
+#include "catalog/paths.hpp"
 #include <algorithm>
 using namespace strata;
 
@@ -8,7 +9,10 @@ st_session *st_open(const st_game *g) {
         auto &game = required(g).value;
         admit(nullptr,[&] { game.ready(); });
         auto frozen = std::make_shared<Game>(game);
-        admit(nullptr,[&] { frozen->compile_history(); });
+        admit(nullptr,[&] {
+            check_recursion(*frozen);
+            frozen->compile_history();
+        });
         frozen->digest = fingerprint(*frozen);
         return new st_session{World(std::move(frozen))};
     });

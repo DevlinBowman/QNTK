@@ -45,6 +45,7 @@ struct Compiler {
 
     void push(Type t, Op op, Name name = {}, size_t slot = 0, Number value = 0) {
         code.emplace_back(op, name, value, slot);
+        code.back().conditional = !blocks.empty();
         code.back().exclusive = exclusive_depth != 0;
         code.back().mandatory = mandatory_depth != 0;
         code.back().atomic = atomic_depth != 0;

@@ -23,6 +23,9 @@ local function verify(definitions,root)
 end
 
 return function(row)
+    -- Composition can report direct references without a loaded library.
+    -- Native admission also checks the final bodies, routes and reactions.
+    row.nonrecursive=true
     return linking.linked(row,function(definitions)
         verify(definitions,row.name)
         return row

@@ -5,10 +5,16 @@
 namespace strata {
 // The caller's instruction stays current until its callee returns. Looking up
 // that instruction also works on restored frames with no bound pointers.
+const Rule *World::current_rule(const Frame &frame) const {
+    if (frame.phase==1) return nullptr;
+    const auto &def=game->definition(frame.name);
+    const auto &rules=frame.phase==0 ? def.before : def.after;
+    return &rules.at(frame.rule);
+}
+
 const Instruction &World::current_instruction(const Frame &frame) const {
-    const auto &def = game->definition(frame.name);
-    const auto &rules = frame.phase == 0 ? def.before : def.after;
-    const auto &program = frame.phase == 1 ? def.body : rules.at(frame.rule).code;
+    const auto *rule=current_rule(frame);
+    const auto &program=rule ? rule->code : game->definition(frame.name).body;
     return program.at(frame.pc - 1);
 }
 

@@ -5,7 +5,7 @@
 namespace strata {
 struct CatalogError : std::invalid_argument {
     const char *code;
-    Name dependency;
+    Name dependency, operation;
     uint32_t instruction = 0;
 
     CatalogError(const char *code, Name key, const Name &message, uint32_t position = 0)
