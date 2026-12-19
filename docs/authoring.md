@@ -212,6 +212,8 @@ Pass `choice.params` and `choice.requires` to `S.Declaration.define`, use `base`
 
 ## Share the public move
 
+For an action with [declared finite inputs](../libs/strata/docs/standard.md#declare-finite-inputs), pass the Action handle to `S.Route`. The [Chess2 route](../examples/chess2/route.lua) names the public fields and `Move:candidates(session)` reads the input domains. The [warehouse](../tests/integration/transfer.lua) applies the same restrictions to direct commands, including service zero. The string form below keeps explicit discovery for existing games.
+
 A [route declaration](../examples/chess/rules/route.lua) identifies the command inputs the player may see. Chess uses public square labels. The game can declare the route with `S.Route` using Strata alone. `Q.bindRoute(route)` adds `:selection(controls)` and `:input(controls, options)` for Forma. `Q.Route` combines declaration and binding, and `Q.View` exposes `S.View` directly.
 
 ```lua

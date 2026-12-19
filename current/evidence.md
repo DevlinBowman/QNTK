@@ -2,6 +2,13 @@
 
 [Current direction](README.md) · [Work](work.md)
 
+## Strata authoring
+
+- [Damage](../libs/strata/tests/features/intervention/proposals/contract_damage_shield.lua) declares its range once. Two fixed applications keep their own sites and actual returns across amendment, replay and restore. A failed parent assembly can be retried.
+- [Warehouse](../tests/integration/transfer.lua) declares crates, dependent bays and service codes. The [standalone test](../libs/strata/tests/features/targets/contract_domains.lua) checks partial bindings, short circuiting, zero, empty choices, late refusal and a fourth input.
+- [Chess2](../examples/chess2/rules/move.lua) shares the same input domains with the player, command and reply search. [Repetition](../examples/chess2/rules/repetition.lua) declares observations. [Endings](../examples/chess2/rules/endings.lua) supplies precedence, reason and winner. The former candidate adapter and first-promotion shortcut are gone.
+- **Open work** includes returning multiple named results from mixed action families, connecting paid and deferred domains without treating them as synchronous, and bounding costs for large sparse products and multiset projections. Keep scene labels and disclosure policy explicit. Review each further change against the [coverage audit](../libs/strata/engineering/audit/ownership.md#authoring-coverage).
+
 ## Declaration and composition checks
 
 - **Quali Discard** · The external Quali composition's `tests/discard_roles.lua` pays with one card and suspends for another. Both go through `Operation.DiscardCard`. Only the first result pays the bill. Resubmitting the spent card fails. Restore and replay preserve both physical identities.

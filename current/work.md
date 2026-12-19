@@ -2,6 +2,8 @@
 
 [Current direction](README.md) · [Goals](goals.md) · [Evidence](evidence.md)
 
+The [Strata authoring review](../libs/strata/engineering/audit/ownership.md#authoring-coverage) extends the existing owner matrix. See [verification and open work](evidence.md#strata-authoring) for the December 18 pass. Use the consumer examples to judge how much work each declaration still leaves to the author.
+
 The ordering reflects the December 17 review. Close a claim only for the paths tested. A passing example can coexist with an open general guarantee.
 
 | Order | Owner and guarantee | Acceptance case | State |

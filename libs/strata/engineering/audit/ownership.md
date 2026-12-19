@@ -10,6 +10,32 @@
 
 The [history planner](../../src/catalog/history/plan.cpp) recognizes a query that reads one field of its only reference argument. [Inspection](../../src/runtime/publication.cpp) still validates the live reference and charges the original execution budget. Reactions, scopes, history readers, measures and result dependencies keep the framed call. A reachable query cursor conservatively disables this optimization across the book. [The field query test](../../tests/features/history/retention/contract_field_query.lua) checks separate identities over the same field, rollback, historical values, an observing query, replay and restore.
 
+## Authoring coverage
+
+Read these alongside the [owner matrix](ownership-matrix.md). An exposed callable establishes reachability. The following checks ask which assembly decisions still escape to game code. Each row groups the related functions from the standard surface.
+
+| Scope | Author supplies | Existing owner and derived evidence | Repeated work to remove or keep |
+| --- | --- | --- | --- |
+| Authoring | Named action, fields and uses | Parameter, Action and Catalog preserve scalar bounds and application sites | Derive the operation signature and forwarding. Keep opaque setup builders explicit. |
+| Operations | Effect and result | Rulebook.action compiles requirements, admission and proposal | Replace manual parent command attribution and result locals for ordered uses. |
+| State | Fields and rules of equivalence | Typed reads and conditions expose current values | Declare observations once. Do not infer equality from all fields. |
+| Collections | Membership, identity and order | Existing list, lookup and membership operations | Derive grouping and comparison. Keep set versus multiset a game choice. |
+| Space | Patterns and occupancy policy | Grid search compiles candidate queries | Reuse candidates in domain search. A candidate alone proves no legal move. |
+| Turns | Players, endpoints, priority and reason | MatchResult stores checkpoint results | Share ordered outcome choice with games that derive their result on demand. |
+| Time | Windows, scheduling and expiration | Clock and duration builders own transitions | Preserve lifecycle checks. A period is not an execution promise. |
+| Choices | Ordered sources and dependencies | Target requests pack and discover values | Derive guards, proposals and bounded completion search from one input description. |
+| Costs | Price, payer, timing and products | Payment and Declaration own reservations and receipts | Keep cost roles distinct from free inputs. Never charge during discovery. |
+| Execution | Synchronous body or deferred policy | Decisions and permits test actual programs | Generate trials from the same body. Exclude command-only gates from underlying searches. |
+| Intervention | When to amend, prevent or replace | Proposal records retain requested and applied values | Preserve distinct sibling sites. Zero applied and vetoed are different. |
+| Consequences | Mandatory responses and their ordering | Settlement and watches already reconsider effects | Keep the existing settlement boundary in each trial. |
+| Inspection | Audience, names, history interval and reset | History, Route and receipts expose authorized evidence | Derive visits and binding traversal. Host still owns presentation and disclosure. |
+
+**Before and after.** Damage previously repeated the amount in the family, input assembly and forwarding builder. [Strike](../../tests/features/intervention/proposals/contract_damage_shield.lua) now supplies two fixed hits. One bound drives construction, original input checks and checks after Shield. Transfer previously offered tool 1 in the viewer and accepted tool 2 by direct command. [Transfer](../../../../tests/integration/transfer.lua) now explicitly limits crates to the loader. The route and command derive their respective offers and restrictions from that choice.
+
+[Finite domain tests](../../tests/features/targets/contract_domains.lua) compare 144 partial execution questions with direct submissions across four option lists. They cover a fourth input, late refusal, an empty domain, an unvisited fault, a fixed fault, missing dependencies and static call cycles through generated queries or trial procedures. Dynamic dispatch and arbitrary recursive game code remain outside this cycle check. The compact-history [queue test](../../tests/features/history/contract_observation.lua) varies equality policy without changing the scan. The [outcome test](../../tests/features/match/contract_outcomes.lua) changes precedence while holding the state fixed at the decision. Chess2 checks both players, direct commands, proposed claims and restored outcomes.
+
+**Remaining boundaries.** The convenience operation handles bounded integer uses and a single return. Domain traversal handles reference queries and finite integer alternatives. Timing, payment, mixed families, custom scalar observations and hidden information retain their existing explicit owners. A successful execution trial answers the underlying question only. The game must still identify command-only work, the observation boundary and which results may be disclosed.
+
 ## Testing a declared procedure
 
 [permits](../../src/runtime/transaction.cpp) runs a synchronous procedure under the existing transaction boundary. Success and refusal both roll back. [The session test](../../tests/features/session/contract_permits.lua) compares writes, pending work, random draws and history with a control. A suspended choice or an exhausted budget fails the enclosing evaluation.

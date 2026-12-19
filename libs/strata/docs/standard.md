@@ -10,6 +10,65 @@ Use `require("lua.standard")` to build fragments for a game. Compose each fragme
 
 [Declare targets and selections](targets.md) to derive command routes, candidate queries, suspension and revalidation from the same bindings. The [courier example](../../../examples/strata/courier/dispatch.lua) uses this public API without a separate input compiler.
 
+## From one declaration to play
+
+### Use a bounded action
+
+The [two-hit example](../tests/features/intervention/proposals/contract_damage_shield.lua) declares the bounds on Damage once. With `S = require("lua.standard")`, `a = S.Author` and a recipient reference in `target`, the operation and its uses look like this.
+
+```lua
+local Damage = S.Action "Damage" {amount=S.Parameter.integer(0,9)}
+local damage = Damage:operation(function(input)
+    return {
+        apply={a.set(target,"health",a.sub(a.get(target,"health"),input.amount))},
+        result="int", value=input.amount,
+    }
+end)
+local Attack = S.Concept "Attack" {hits=S.Parameter.many(Damage.check)}
+local strike = Attack "Strike" {hits={Damage{amount=2}, Damage{amount=5}}}
+local game = S.Catalog()
+local attack = damage:command(game,"Attack",strike,"hits",function(hits)
+    return {a.set(target,"total",a.add(hits[1],hits[2]))}
+end)
+```
+
+Include `attack` in the definitions and compose the `damage` fragment before `game:compile`. The command captures one return per use in declaration order. An independent before rule may amend the amount. The requested and amended arguments must both fit the original range. The family retains each application site and the proposal retains the actual result. A reduction to zero still completes. A veto follows the ordinary intervention policy.
+
+This convenience form handles direct uses of a single family with required bounded integer arguments. Use explicit composition for setup values, payment, multiple output roles or mixed families. A fixed value on a use creates no player prompt.
+
+### Declare finite inputs
+
+[Transfer](../../../tests/integration/transfer.lua) uses two typed list queries and an ordered set of integer services.
+
+```lua
+local transfer = S.TargetsAction("Transfer", {
+    {name="crate", query=Crates},
+    {name="bay", query=Bays},
+    {name="rate", options=S.Options{7,0,3}},
+})
+local run = S.TargetsExecute(transfer, {apply=deliverySteps})
+local reachable = S.TargetsPossible(transfer, "admission", {bay=a.ref(5)})
+local deliverable = S.TargetsPossible(transfer, "execution", {bay=a.ref(5)})
+```
+
+Compose `run` and the referenced queries. Bays declares `crate:ref`, so Strata supplies the chosen crate. Source queries may depend on any earlier named inputs of matching type. Use `accepts` for a boolean query over a proposed reference and earlier inputs. An integer slot can use a boolean `when` query with an explicit `otherwise` value. An empty option set has no completion. Zero is a supplied integer.
+
+| Question | Public path |
+| --- | --- |
+| What can be explored next? | `S.TargetsChoices(session,actor,transfer,{},bindings)` returns a name and the current values. |
+| Which complete proposals can the host present? | Pass the Action handle to `S.Route` and call `route:candidates(session)`. The host controls visibility and reference translation. |
+| May this actor declare the full input? | Query `transfer.admitted`. The optional `admission` predicate and outcome gate apply here. |
+| Is any completion admitted? | Use `S.TargetsPossible` with `"admission"` and any fixed bindings. |
+| Can any completion perform the underlying operation? | Use `"execution"`. Each trial checks the declared domain and applies the actual synchronous body under rollback. The first success stops the search. |
+
+Keep final restrictions in `apply`. Command-only `snapshot` bindings and `commit` steps surround the body during play. They do not run in an underlying trial. A rule can therefore look for replies without consulting its own terminal gate. Nested choices, budget exhaustion and evaluation faults are errors. Use the existing target and timing plans for deferred input. Sparse alternatives expand at assembly, so large Cartesian products can reach the [program limits](api.md#limits). An arbitrary Lua validator cannot supply a searchable domain.
+
+### Compare positions and decide outcomes
+
+[HistoryKey and HistoryVisits](../tests/features/history/contract_observation.lua) compare a declared projection with recorded samples. Use `identity` for one reference, `sequence` for ordered references, `set` for distinct references or `multiset` for unordered references with multiplicity. A grouped key uses `each` and a `parts(group)` function. Its group identities delimit observations and must be disjoint from observed members. A fixed leading `subject` may identify the active participant. Compose both queries. Record the key at the game’s sampling boundary, specify the sample event and argument, and supply any index or reset boundary. The count includes the current observation once. [Chess2](../../../examples/chess2/rules/repetition.lua) samples the position that each move leaves.
+
+[MatchOutcomes](../tests/features/match/contract_outcomes.lua) evaluates ordered conditions and returns the first reason's index or zero while open. Each entry names a reason and may supply a zero-argument winner query. A boolean query reason supplies its own condition by default. With `exhausted=action`, the builder defines the named reason query from its `when` condition and absence of an executable reply. Pass the result to `TargetsExecute` as `outcome`. A successful action already proves that it had a completion, so its execution gate can skip its own exhaustion test. Other endings still block it. Read `S.MatchInspectResult(session,result,actor)` for the reason and winner. Use the existing staged match policy when a decision must be stored and published at a clock checkpoint.
+
 ## Composing declarations
 
 The [courier game](../tests/features/match/participants/couriers.lua) deals six parcels among three seats. Two couriers on the map can respond. A private choice decides which parcel changes hands. The courier leaves the map on scoring, before the result is decided. One roster supplies all three decisions.
