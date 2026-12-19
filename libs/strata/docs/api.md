@@ -13,6 +13,8 @@ For named Lua calls, game concepts, permissions and a runnable Ability, start wi
 3. Call `st_export(game,name)` for each trusted procedure or query that Abilities may call. The default is private. Pair `st_is_exported(game,name,&flag)` with `st_describe` to enumerate the public vocabulary. Attach programs with `st_program`. Give each callable one body named after itself. Attach uniquely named before and after rules in evaluation order. Facts only accept after rules. Queries accept read-only before rules that may amend the query's local arguments. They cannot suspend or run after rules.
 4. Open with `st_open`. The session owns an independent frozen catalog. The game handle may be destroyed. Use `st_count` and `st_describe` on the game to enumerate signatures alphabetically from index zero. Close each session with `st_close`.
 
+A query or procedure can forbid synchronous re-entry. Call `st_nonrecursive(game,name)` once after declaring it and before attaching its body. In a Lua definition the equivalent is `nonrecursive=true`. The [standard action builder](standard.md) supplies this automatically for its admission query, completion query and trial procedure. The check follows even conditional references to known targets. `st_open` rejects a cycle through the protected definition with `compile.recursive_call`. A computed route or pending resolution can select a target during play. Actual re-entry then fails with `execution.recursive_call` and rolls back. In both reports `operation` identifies the protected definition and `constraint` names the caller or rule closing the loop.
+
 Use `st_check_paths(session, NULL, 0, &count)` to count advisory findings for a frozen catalog, then supply an array of `st_path_issue` with that capacity. Each call analyzes the catalog without playing a command. Copy strings before closing the session. The [native example](../tests/paths.c) checks the buffer contract.
 
 | Finding | Meaning |
@@ -20,8 +22,9 @@ Use `st_check_paths(session, NULL, 0, &count)` to count advisory findings for a 
 | `ST_MISSING_ROUTE_KEY` | The body or rule in `operation` uses an unregistered literal `key` in the family named by `constraint`. |
 | `ST_UNREACHABLE_ABILITY` | No command or interrupt reaches the Ability named by `operation`. |
 | `ST_UNRANKED_WORK` | The ranking query in `operation` omits the pending operation in `constraint`. The body or rule in `via` can schedule it. |
+| `ST_QUERY_CYCLE_EDGE` | A query calls another on a cycle. Read consecutive `operation` → `constraint` rows until the callee equals the first caller. Each edge counts as one row. |
 
-These checks consider the entire rulebook, including branches that depend on live state. They follow only the selected target for a literal route key and every alternative for a computed key. Lua’s `Session.check` presents the declaring policy name for a generated ranking query.
+Cycle warnings include all queries, even those without a command. They follow unconditional query calls and literal routes before a possible exit. The other checks consider the entire rulebook, including branches that depend on live state. They follow only the selected target for a literal route key and every alternative for a computed key. Lua’s `Session.check` presents the declaring policy name for a generated ranking query.
 
 On a failed `st_program`, read `st_diagnostic_at(0,&report)` before attaching the next program. A [compile report](decisions.md#trusted-diagnostics) identifies the body or rule in `operation`, the dependency in `constraint` when known and the one-based instruction number when available. A rejected program remains unattached. The host can correct it and retry against the same declarations.
 

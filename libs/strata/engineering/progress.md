@@ -2,6 +2,8 @@
 
 [Execution dependencies](audit/ownership.md#execution-dependencies) now have one native traversal for history retention and authoring checks. A replacement procedure can rely on earlier facts in compact matches. Native clients can request the same path findings through `st_check_paths`.
 
+[Synchronous call cycles](audit/ownership.md#synchronous-call-cycles) now use the admitted catalog. Generated action questions reject fixed return paths at open. Dynamic re-entry reports the call path and rolls back. Ordinary query cycles remain advisory.
+
 [Authoring coverage](audit/ownership.md#authoring-coverage) tracks which assembly steps remain visible to a game. The [authoring examples](../docs/standard.md#from-one-declaration-to-play) use existing proposals, target requests, rollback, indexed history and match evaluation. The standalone checks cover repeated Damage applications, dependent service choices, reference equality policies and ordered outcomes. Chess2 applies these contracts to movement, promotion, legal replies, repetition and terminal admission.
 
 [Grid search](audit/ownership.md#indexed-grid-candidates) can expose derived candidates as a rulebook query. Chess2 uses it both for player choices and for finding legal replies. [Testing a declared procedure](audit/ownership.md#testing-a-declared-procedure) lets a rule check the effects of a move without committing them. Repetition, draw claims and endings now survive replay and restore through the rulebook.
