@@ -53,7 +53,7 @@ enum class Op {
     times, next_time, finish_abilities, stabilize, recheck, exclusive, protected_choice, history_by, is_event, distinct_options, within_limits, lookup_pair, changed, merge_unique, mandatory, results, disposition, work_is, work_end, work_transition, queue_revision, queued_since, count_by, work_of, between, copy_resolved, copied_from, copy_pending, copy_cancelled, work_items, offer_event, unique_by, work_controller, work_handoff, queue_removal, offer_for, offer_event_for, request_event, request_work, linked_work, linked_source, select_by, align, map_refs, has_value, merge_ids, veto, selection_options, can_reserve, work_position, removed_work,
     atomic, outcomes, optional_items, flat_refs, events_by, history_through, existed, any, and_then, gather_refs,
     collect_events, index_events, index_next, group_heads, group_key, group_members, ranked_work, measure, admitted,
-    created_since, retired_since, packet, packet_end, packet_of, packet_anchor, enqueue
+    created_since, retired_since, packet, packet_end, packet_of, packet_anchor, enqueue, permits
 };
 struct Instruction {
     Instruction(Op operation, const Name &label, Number argument = 0, size_t index = 0, const Name &key = {})

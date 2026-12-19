@@ -97,6 +97,7 @@ end
 function A.may(key,question,steps)
     return {op="provided",name=key,inputs={question},steps=assert(steps)}
 end
+function A.permits(name, ...) return node("permits", name, pack("a.permits inputs",...)) end
 function A.attempt(name, ...) return node("attempt", name, pack("a.attempt inputs",...)) end
 function A.require_pool(chooser,minimum,eligible,reason)
     return node("require_pool",reason,{chooser,minimum,eligible})

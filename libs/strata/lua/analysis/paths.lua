@@ -1,6 +1,6 @@
 -- Trace possible execution from game inputs. Include every conditional branch and every
 -- registered target for a dynamic key so a missing path is meaningful even with dynamic routing.
-local direct={call=true,attempt=true,again=true,emit=true,publish=true}
+local direct={call=true,attempt=true,permits=true,again=true,emit=true,publish=true}
 local queued={enqueue=true,queue=true}
 local M={}
 

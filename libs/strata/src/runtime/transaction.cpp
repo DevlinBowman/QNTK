@@ -81,12 +81,51 @@ Number apply_input(World &world, Position expected, const Input &input, Report r
     return result;
 }
 
+// Test the actual synchronous procedure inside the caller's rollback boundary.
+// Keep caller depth and bound the work of both a single trial and the whole search.
+static bool permits(Runtime &rt, Position parent, const Name &name, Args args) {
+    Transaction tx(rt);
+    auto reports = diagnostics.mark();
+    const auto boundary = rt.execution.frames.size();
+    auto staged = std::move(rt.staged);
+    auto batch = std::move(rt.batch);
+    const bool batching = std::exchange(rt.batching, false);
+    rt.staged.clear();
+    rt.batch.clear();
+    const bool outer = !std::exchange(rt.probing,true);
+    const auto remaining = rt.budget;
+    const auto allowance = std::min(rt.probe_steps, Runtime::steps);
+    if (outer) rt.budget = allowance;
+    rt.enter(name, std::move(args), parent, true);
+    rt.run(boundary);
+    if (outer) {
+        rt.probe_steps -= allowance - rt.budget;
+        rt.budget = remaining;
+        rt.probing = false;
+    }
+    const bool allowed = !rt.blocked.status;
+    rt.execution.frames.resize(boundary);
+    rt.staged = std::move(staged);
+    rt.batch = std::move(batch);
+    rt.batching = batching;
+    rt.blocked = {};
+    rt.atomic_failure = rt.denied = rt.unavailable = false;
+    rt.veto_source = 0;
+    diagnostics.rewind(reports);
+    return allowed;
+}
+
 // Only an explicit denial is recoverable inside an attempt. A failed guard stops the whole input.
 void Runtime::attempt(Frame &f, const Instruction &i) {
     check(f.stack.size() >= i.slot, "attempt stack underflow");
     const auto first = f.stack.end() - i.slot;
     Args args(first, f.stack.end());
     f.stack.erase(first, f.stack.end());
+    if (i.op == Op::permits) {
+        const bool allowed = permits(*this, f.parent, i.name, std::move(args));
+        f.stack.push_back(allowed);
+        return;
+    }
     auto parent = record(f.parent, "attempt", i.name, args);
     const size_t boundary = execution.frames.size();
     {

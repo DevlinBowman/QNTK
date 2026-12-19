@@ -86,6 +86,11 @@ void Compiler::effect(const Name &op, const Name &name, Number site) {
     }
     const auto &s = game.definition(name).signature;
     check((op == "emit" || op == "publish") == (s.kind == "fact") && s.kind != "interrupt", "incorrect invocation of " + name);
+    if (op == "permits") {
+        check(s.kind == "procedure", "expected synchronous procedure");
+        for (auto i = s.params.rbegin(); i != s.params.rend(); ++i) expect(i->type);
+        return push(Type::boolean, Op::permits, name, s.params.size());
+    }
     const bool collect = publishing && !filters && op == "emit";
     check(collect || !pure() || (s.kind == "query" && op == "call"), "read only program");
     for (auto i = s.params.rbegin(); i != s.params.rend(); ++i) expect(i->type);

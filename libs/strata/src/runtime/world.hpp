@@ -196,7 +196,12 @@ struct Runtime {
     Number actor;
     const size_t initial_rows = world.journal.size();
     Execution execution{};
-    uint32_t budget = 65536;
+    static constexpr uint32_t steps = 65536;
+    uint32_t budget = steps;
+    // All top-level procedure probes share a finite allowance. Nested
+    // probes spend their parent's fuel, never a fresh allowance.
+    uint32_t probe_steps = 64 * steps;
+    bool probing = false;
     bool inspecting = false; // Set only by the read-only API inside QueryScope.
     Edits edits{};
     std::vector<Draft> staged{};

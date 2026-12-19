@@ -163,7 +163,7 @@ end
 -- Only operations that address programs can link a bare name. A variable,
 -- field or prompt with the same spelling has no such dependency.
 local targets={
-    call=true,attempt=true,again=true,queue=true,enqueue=true,emit=true,publish=true,
+    call=true,attempt=true,permits=true,again=true,queue=true,enqueue=true,emit=true,publish=true,
     rewrite=true,rewrite_at=true,retarget=true,retarget_at=true,pending=true,pending_at=true,
     matching=true,matching_at=true,copy_resolved=true,copy_pending=true,copy_cancelled=true,
     history=true,history_through=true,history_by=true,count_by=true,event_count=true,

@@ -4,73 +4,73 @@
 ---Build expressions and steps for a rulebook.
 ---@class StrataStdInstructions: StrataInstructionsCalls
 ---@field action_of fun(...: any): StrataExpression # `Std.Author.action_of(...)` · lua/author.lua:66
----@field again fun(name?: any, pos?: any): StrataExpression # `Std.Author.again(name, pos)` · lua/author.lua:134
+---@field again fun(name?: any, pos?: any): StrataExpression # `Std.Author.again(name, pos)` · lua/author.lua:135
 ---@field align fun(...: any): StrataExpression # `Std.Author.align(...)` · lua/author.lua:66
 ---@field amend fun(key?: any, value?: any): StrataExpression # `Std.Author.amend(key, value)` · lua/author.lua:40
----@field ancestor fun(name?: any, pos?: any): StrataExpression # `Std.Author.ancestor(name, pos)` · lua/author.lua:131
+---@field ancestor fun(name?: any, pos?: any): StrataExpression # `Std.Author.ancestor(name, pos)` · lua/author.lua:132
 ---@field anchor fun(...: any): StrataExpression # `Std.Author.anchor(...)` · lua/author.lua:66
 ---@field ["and"] fun(a?: any, b?: any): StrataExpression # `Std.Author["and"](a, b)` · lua/author.lua:56
 ---@field append fun(...: any): StrataExpression # `Std.Author.append(...)` · lua/author.lua:66
 ---@field assign fun(key?: any, value?: any): StrataExpression # `Std.Author.assign(key, value)` · lua/author.lua:38
 ---@field assigned fun(field?: any, member?: any): StrataExpression # `Std.Author.assigned(field, member)` · lua/author.lua:21
----@field at fun(pos?: any, id?: any, field?: any): StrataExpression # `Std.Author.at(pos, id, field)` · lua/author.lua:160
----@field atomic fun(steps?: any): StrataExpression # `Std.Author.atomic(steps)` · lua/author.lua:173
----@field attempt fun(name?: any, ...: any): StrataExpression # `Std.Author.attempt(name, ...)` · lua/author.lua:100
----@field batch fun(steps?: any): StrataExpression # `Std.Author.batch(steps)` · lua/author.lua:177
+---@field at fun(pos?: any, id?: any, field?: any): StrataExpression # `Std.Author.at(pos, id, field)` · lua/author.lua:161
+---@field atomic fun(steps?: any): StrataExpression # `Std.Author.atomic(steps)` · lua/author.lua:174
+---@field attempt fun(name?: any, ...: any): StrataExpression # `Std.Author.attempt(name, ...)` · lua/author.lua:101
+---@field batch fun(steps?: any): StrataExpression # `Std.Author.batch(steps)` · lua/author.lua:178
 ---@field between fun(...: any): StrataExpression # `Std.Author.between(...)` · lua/author.lua:66
 ---@field body fun(item?: any, compact?: any): any # Walk the admitted instruction stream once for each consumer. Nested operands and statement lists select the same compact form before grouping or emitting. `Std.Author.body(item, compact)` · lua/authoring/instructions.lua:94
 ---@field cancel fun(...: any): StrataExpression # `Std.Author.cancel(...)` · lua/author.lua:66
 ---@field cancel_at fun(...: any): StrataExpression # `Std.Author.cancel_at(...)` · lua/author.lua:66
 ---@field caused_by fun(...: any): StrataExpression # `Std.Author.caused_by(...)` · lua/author.lua:66
 ---@field chain_of fun(...: any): StrataExpression # `Std.Author.chain_of(...)` · lua/author.lua:66
----@field changed fun(field?: any, since?: any): StrataExpression # `Std.Author.changed(field, since)` · lua/author.lua:143
+---@field changed fun(field?: any, since?: any): StrataExpression # `Std.Author.changed(field, since)` · lua/author.lua:144
 ---@field choose fun(name?: any, player?: any, items?: any): StrataExpression # `Std.Author.choose(name, player, items)` · lua/author.lua:86
 ---@field chooser fun(...: any): StrataExpression # `Std.Author.chooser(...)` · lua/author.lua:66
----@field collect_events fun(list?: any, key?: any, steps?: any, events?: any): StrataExpression # `Std.Author.collect_events(list, key, steps, events)` · lua/author.lua:195
+---@field collect_events fun(list?: any, key?: any, steps?: any, events?: any): StrataExpression # `Std.Author.collect_events(list, key, steps, events)` · lua/author.lua:196
 ---@field constant fun(symbol?: any, field?: any): StrataExpression # Walk the admitted instruction stream once for each consumer. Nested operands and statement lists select the same compact form before grouping or emitting. `Std.Author.constant(symbol, field)` · lua/authoring/instructions.lua:20
 ---@field contains fun(...: any): StrataExpression # `Std.Author.contains(...)` · lua/author.lua:66
 ---@field controller fun(...: any): StrataExpression # `Std.Author.controller(...)` · lua/author.lua:66
 ---@field copied_from fun(...: any): StrataExpression # `Std.Author.copied_from(...)` · lua/author.lua:66
 ---@field copy fun(...: any): StrataExpression # `Std.Author.copy(...)` · lua/author.lua:66
 ---@field copy_at fun(...: any): StrataExpression # `Std.Author.copy_at(...)` · lua/author.lua:66
----@field copy_cancelled fun(work?: any, owner?: any, name?: any, key?: any, value?: any): StrataExpression # `Std.Author.copy_cancelled(work, owner, name, key, value)` · lua/author.lua:120
----@field copy_pending fun(work?: any, owner?: any, name?: any, key?: any, value?: any): StrataExpression # `Std.Author.copy_pending(work, owner, name, key, value)` · lua/author.lua:120
----@field copy_resolved fun(work?: any, owner?: any, name?: any, key?: any, value?: any): StrataExpression # `Std.Author.copy_resolved(work, owner, name, key, value)` · lua/author.lua:120
----@field count_by fun(name?: any, member?: any, value?: any, since?: any): StrataExpression # `Std.Author.count_by(name, member, value, since)` · lua/author.lua:154
+---@field copy_cancelled fun(work?: any, owner?: any, name?: any, key?: any, value?: any): StrataExpression # `Std.Author.copy_cancelled(work, owner, name, key, value)` · lua/author.lua:121
+---@field copy_pending fun(work?: any, owner?: any, name?: any, key?: any, value?: any): StrataExpression # `Std.Author.copy_pending(work, owner, name, key, value)` · lua/author.lua:121
+---@field copy_resolved fun(work?: any, owner?: any, name?: any, key?: any, value?: any): StrataExpression # `Std.Author.copy_resolved(work, owner, name, key, value)` · lua/author.lua:121
+---@field count_by fun(name?: any, member?: any, value?: any, since?: any): StrataExpression # `Std.Author.count_by(name, member, value, since)` · lua/author.lua:155
 ---@field create fun(...: any): StrataExpression # `Std.Author.create(...)` · lua/author.lua:66
 ---@field created_since fun(...: any): StrataExpression # `Std.Author.created_since(...)` · lua/author.lua:66
 ---@field cursor fun(...: any): StrataExpression # `Std.Author.cursor(...)` · lua/author.lua:66
----@field deny fun(reason?: any): StrataExpression # `Std.Author.deny(reason)` · lua/author.lua:108
+---@field deny fun(reason?: any): StrataExpression # `Std.Author.deny(reason)` · lua/author.lua:109
 ---@field discard fun(value?: any): StrataExpression # `Std.Author.discard(value)` · lua/author.lua:51
 ---@field dispatch fun(family?: any, key?: any, ...: any): StrataExpression # `Std.Author.dispatch(family, key, ...)` · lua/author.lua:34
 ---@field disposition fun(status?: any): StrataExpression # `Std.Author.disposition(status)` · lua/author.lua:83
----@field distinct_options fun(reserved?: any, ...: any): StrataExpression # `Std.Author.distinct_options(reserved, ...)` · lua/author.lua:232
----@field each fun(list?: any, key?: any, steps?: any): StrataExpression # `Std.Author.each(list, key, steps)` · lua/author.lua:187
+---@field distinct_options fun(reserved?: any, ...: any): StrataExpression # `Std.Author.distinct_options(reserved, ...)` · lua/author.lua:233
+---@field each fun(list?: any, key?: any, steps?: any): StrataExpression # `Std.Author.each(list, key, steps)` · lua/author.lua:188
 ---@field earlier fun(...: any): StrataExpression # `Std.Author.earlier(...)` · lua/author.lua:66
 ---@field emit fun(name?: any, ...: any): StrataExpression # `Std.Author.emit(name, ...)` · lua/author.lua:37
 ---@field empty fun(...: any): StrataExpression # `Std.Author.empty(...)` · lua/author.lua:66
 ---@field empty_events fun(...: any): StrataExpression # `Std.Author.empty_events(...)` · lua/author.lua:66
----@field enqueue fun(owner?: any, name?: any, ...: any): StrataExpression # `Std.Author.enqueue(owner, name, ...)` · lua/author.lua:118
+---@field enqueue fun(owner?: any, name?: any, ...: any): StrataExpression # `Std.Author.enqueue(owner, name, ...)` · lua/author.lua:119
 ---@field enqueue_by fun(family?: any, key?: any, owner?: any, ...: any): StrataExpression # `Std.Author.enqueue_by(family, key, owner, ...)` · lua/author.lua:35
 ---@field entities fun(...: any): StrataExpression # `Std.Author.entities(...)` · lua/author.lua:66
 ---@field erase fun(...: any): StrataExpression # `Std.Author.erase(...)` · lua/author.lua:66
----@field event_arg fun(name?: any, pos?: any, key?: any): StrataExpression # `Std.Author.event_arg(name, pos, key)` · lua/author.lua:158
----@field event_count fun(name?: any, since?: any): StrataExpression # `Std.Author.event_count(name, since)` · lua/author.lua:157
----@field event_result fun(name?: any, pos?: any): StrataExpression # `Std.Author.event_result(name, pos)` · lua/author.lua:132
----@field events fun(name?: any, key?: any, since?: any, through?: any, steps?: any): StrataExpression # `Std.Author.events(name, key, since, through, steps)` · lua/author.lua:135
----@field events_by fun(name?: any, member?: any, value?: any, since?: any, through?: any): StrataExpression # `Std.Author.events_by(name, member, value, since, through)` · lua/author.lua:145
----@field exclusive fun(steps?: any): StrataExpression # `Std.Author.exclusive(steps)` · lua/author.lua:175
----@field existed fun(pos?: any, id?: any): StrataExpression # `Std.Author.existed(pos, id)` · lua/author.lua:159
+---@field event_arg fun(name?: any, pos?: any, key?: any): StrataExpression # `Std.Author.event_arg(name, pos, key)` · lua/author.lua:159
+---@field event_count fun(name?: any, since?: any): StrataExpression # `Std.Author.event_count(name, since)` · lua/author.lua:158
+---@field event_result fun(name?: any, pos?: any): StrataExpression # `Std.Author.event_result(name, pos)` · lua/author.lua:133
+---@field events fun(name?: any, key?: any, since?: any, through?: any, steps?: any): StrataExpression # `Std.Author.events(name, key, since, through, steps)` · lua/author.lua:136
+---@field events_by fun(name?: any, member?: any, value?: any, since?: any, through?: any): StrataExpression # `Std.Author.events_by(name, member, value, since, through)` · lua/author.lua:146
+---@field exclusive fun(steps?: any): StrataExpression # `Std.Author.exclusive(steps)` · lua/author.lua:176
+---@field existed fun(pos?: any, id?: any): StrataExpression # `Std.Author.existed(pos, id)` · lua/author.lua:160
 ---@field exists fun(...: any): StrataExpression # `Std.Author.exists(...)` · lua/author.lua:66
 ---@field expire_at fun(work?: any): StrataExpression # `Std.Author.expire_at(work)` · lua/author.lua:84
 ---@field finish fun(...: any): StrataExpression # `Std.Author.finish(...)` · lua/author.lua:52
 ---@field finish_abilities fun(...: any): StrataExpression # `Std.Author.finish_abilities(...)` · lua/author.lua:66
----@field flat_refs fun(list?: any, key?: any, items?: any, mode?: any): StrataExpression # `Std.Author.flat_refs(list, key, items, mode)` · lua/author.lua:200
+---@field flat_refs fun(list?: any, key?: any, items?: any, mode?: any): StrataExpression # `Std.Author.flat_refs(list, key, items, mode)` · lua/author.lua:201
 ---@field forced fun(question?: any): StrataExpression # `Std.Author.forced(question)` · lua/author.lua:89
----@field group_heads fun(index?: any): StrataExpression # `Std.Author.group_heads(index)` · lua/author.lua:191
----@field group_key fun(index?: any, head?: any, column?: any): StrataExpression # `Std.Author.group_key(index, head, column)` · lua/author.lua:192
+---@field group_heads fun(index?: any): StrataExpression # `Std.Author.group_heads(index)` · lua/author.lua:192
+---@field group_key fun(index?: any, head?: any, column?: any): StrataExpression # `Std.Author.group_key(index, head, column)` · lua/author.lua:193
 ---@field group_member fun(...: any): StrataExpression # `Std.Author.group_member(...)` · lua/author.lua:66
----@field group_members fun(index?: any, head?: any, target?: any): StrataExpression # `Std.Author.group_members(index, head, target)` · lua/author.lua:193
+---@field group_members fun(index?: any, head?: any, target?: any): StrataExpression # `Std.Author.group_members(index, head, target)` · lua/author.lua:194
 ---@field group_of fun(...: any): StrataExpression # `Std.Author.group_of(...)` · lua/author.lua:66
 ---@field group_size fun(...: any): StrataExpression # `Std.Author.group_size(...)` · lua/author.lua:66
 ---@field handoff fun(...: any): StrataExpression # `Std.Author.handoff(...)` · lua/author.lua:66
@@ -78,13 +78,13 @@
 ---@field has_member fun(field?: any, owner?: any, member?: any): StrataExpression # `Std.Author.has_member(field, owner, member)` · lua/author.lua:19
 ---@field has_value fun(field?: any, value?: any): StrataExpression # `Std.Author.has_value(field, value)` · lua/author.lua:26
 ---@field has_work fun(...: any): StrataExpression # `Std.Author.has_work(...)` · lua/author.lua:66
----@field history fun(name?: any, ordinal?: any): StrataExpression # `Std.Author.history(name, ordinal)` · lua/author.lua:142
----@field history_by fun(name?: any, member?: any, value?: any, ordinal?: any): StrataExpression # `Std.Author.history_by(name, member, value, ordinal)` · lua/author.lua:149
----@field history_through fun(name?: any, through?: any): StrataExpression # `Std.Author.history_through(name, through)` · lua/author.lua:144
+---@field history fun(name?: any, ordinal?: any): StrataExpression # `Std.Author.history(name, ordinal)` · lua/author.lua:143
+---@field history_by fun(name?: any, member?: any, value?: any, ordinal?: any): StrataExpression # `Std.Author.history_by(name, member, value, ordinal)` · lua/author.lua:150
+---@field history_through fun(name?: any, through?: any): StrataExpression # `Std.Author.history_through(name, through)` · lua/author.lua:145
 ---@field id fun(...: any): StrataExpression # `Std.Author.id(...)` · lua/author.lua:66
----@field index_events fun(index?: any, list?: any, key?: any, columns?: any): StrataExpression # `Std.Author.index_events(index, list, key, columns)` · lua/author.lua:188
+---@field index_events fun(index?: any, list?: any, key?: any, columns?: any): StrataExpression # `Std.Author.index_events(index, list, key, columns)` · lua/author.lua:189
 ---@field instructions fun(steps?: any, compact?: any, inspect?: any, group?: any): any # Walk the admitted instruction stream once for each consumer. Nested operands and statement lists select the same compact form before grouping or emitting. `Std.Author.instructions(steps, compact, inspect, group)` · lua/authoring/instructions.lua:90
----@field is_event fun(name?: any, handle?: any): StrataExpression # `Std.Author.is_event(name, handle)` · lua/author.lua:152
+---@field is_event fun(name?: any, handle?: any): StrataExpression # `Std.Author.is_event(name, handle)` · lua/author.lua:153
 ---@field last fun(name?: any, key?: any): StrataExpression # `Std.Author.last(name, key)` · lua/author.lua:29
 ---@field last_at fun(name?: any, id?: any, field?: any): StrataExpression # `Std.Author.last_at(name, id, field)` · lua/author.lua:31
 ---@field latest fun(...: any): StrataExpression # `Std.Author.latest(...)` · lua/author.lua:66
@@ -92,35 +92,36 @@
 ---@field linked fun(...: any): StrataExpression # `Std.Author.linked(...)` · lua/author.lua:66
 ---@field linked_source fun(...: any): StrataExpression # `Std.Author.linked_source(...)` · lua/author.lua:66
 ---@field linked_work fun(...: any): StrataExpression # `Std.Author.linked_work(...)` · lua/author.lua:66
----@field list fun(...: any): StrataExpression # `Std.Author.list(...)` · lua/author.lua:235
+---@field list fun(...: any): StrataExpression # `Std.Author.list(...)` · lua/author.lua:236
 ---@field live fun(...: any): StrataExpression # `Std.Author.live(...)` · lua/author.lua:66
 ---@field lower fun(steps?: any, owners?: any, compact?: any, records?: any, item?: any): any # Walk the admitted instruction stream once for each consumer. Nested operands and statement lists select the same compact form before grouping or emitting. `Std.Author.lower(steps, owners, compact, records, item)` · lua/authoring/instructions.lua:127
----@field mandatory fun(steps?: any): StrataExpression # `Std.Author.mandatory(steps)` · lua/author.lua:171
----@field map_refs fun(list?: any, key?: any, value?: any): StrataExpression # `Std.Author.map_refs(list, key, value)` · lua/author.lua:205
----@field matching fun(name?: any): StrataExpression # `Std.Author.matching(name)` · lua/author.lua:111
----@field matching_at fun(work?: any, name?: any): StrataExpression # `Std.Author.matching_at(work, name)` · lua/author.lua:126
+---@field mandatory fun(steps?: any): StrataExpression # `Std.Author.mandatory(steps)` · lua/author.lua:172
+---@field map_refs fun(list?: any, key?: any, value?: any): StrataExpression # `Std.Author.map_refs(list, key, value)` · lua/author.lua:206
+---@field matching fun(name?: any): StrataExpression # `Std.Author.matching(name)` · lua/author.lua:112
+---@field matching_at fun(work?: any, name?: any): StrataExpression # `Std.Author.matching_at(work, name)` · lua/author.lua:127
 ---@field may fun(key?: any, question?: any, steps?: any): StrataExpression # `Std.Author.may(key, question, steps)` · lua/author.lua:97
 ---@field merge_ids fun(...: any): StrataExpression # `Std.Author.merge_ids(...)` · lua/author.lua:66
 ---@field no_ref fun(...: any): StrataExpression # `Std.Author.no_ref(...)` · lua/author.lua:66
----@field offer fun(name?: any, player?: any, items?: any, work?: any): StrataExpression # `Std.Author.offer(name, player, items, work)` · lua/author.lua:115
----@field offer_event fun(name?: any, player?: any, items?: any, work?: any): StrataExpression # `Std.Author.offer_event(name, player, items, work)` · lua/author.lua:112
+---@field offer fun(name?: any, player?: any, items?: any, work?: any): StrataExpression # `Std.Author.offer(name, player, items, work)` · lua/author.lua:116
+---@field offer_event fun(name?: any, player?: any, items?: any, work?: any): StrataExpression # `Std.Author.offer_event(name, player, items, work)` · lua/author.lua:113
 ---@field opening fun(...: any): StrataExpression # `Std.Author.opening(...)` · lua/author.lua:66
 ---@field ["or"] fun(a?: any, b?: any): StrataExpression # `Std.Author["or"](a, b)` · lua/author.lua:56
 ---@field original fun(key?: any): StrataExpression # `Std.Author.original(key)` · lua/author.lua:14
----@field outcomes fun(name?: any, receipt?: any, distinct?: any): StrataExpression # `Std.Author.outcomes(name, receipt, distinct)` · lua/author.lua:153
+---@field outcomes fun(name?: any, receipt?: any, distinct?: any): StrataExpression # `Std.Author.outcomes(name, receipt, distinct)` · lua/author.lua:154
 ---@field owner fun(...: any): StrataExpression # `Std.Author.owner(...)` · lua/author.lua:66
 ---@field owner_at fun(...: any): StrataExpression # `Std.Author.owner_at(...)` · lua/author.lua:66
 ---@field owners fun(field?: any, member?: any): StrataExpression # `Std.Author.owners(field, member)` · lua/author.lua:20
 ---@field packet_anchor fun(...: any): StrataExpression # `Std.Author.packet_anchor(...)` · lua/author.lua:66
 ---@field packet_of fun(...: any): StrataExpression # `Std.Author.packet_of(...)` · lua/author.lua:66
----@field pending fun(name?: any, key?: any): StrataExpression # `Std.Author.pending(name, key)` · lua/author.lua:110
----@field pending_at fun(work?: any, name?: any, key?: any): StrataExpression # `Std.Author.pending_at(work, name, key)` · lua/author.lua:125
+---@field pending fun(name?: any, key?: any): StrataExpression # `Std.Author.pending(name, key)` · lua/author.lua:111
+---@field pending_at fun(work?: any, name?: any, key?: any): StrataExpression # `Std.Author.pending_at(work, name, key)` · lua/author.lua:126
+---@field permits fun(name?: any, ...: any): StrataExpression # `Std.Author.permits(name, ...)` · lua/author.lua:100
 ---@field prompt fun(name?: any, player?: any, low?: any, high?: any): StrataExpression # `Std.Author.prompt(name, player, low, high)` · lua/author.lua:87
----@field protected_choice fun(): StrataExpression # `Std.Author.protected_choice()` · lua/author.lua:176
----@field publication fun(steps?: any): StrataExpression # `Std.Author.publication(steps)` · lua/author.lua:161
+---@field protected_choice fun(): StrataExpression # `Std.Author.protected_choice()` · lua/author.lua:177
+---@field publication fun(steps?: any): StrataExpression # `Std.Author.publication(steps)` · lua/author.lua:162
 ---@field publish fun(name?: any, ...: any): StrataExpression # `Std.Author.publish(name, ...)` · lua/author.lua:36
 ---@field publisher fun(...: any): StrataExpression # `Std.Author.publisher(...)` · lua/author.lua:66
----@field queue fun(owner?: any, name?: any, ...: any): StrataExpression # `Std.Author.queue(owner, name, ...)` · lua/author.lua:129
+---@field queue fun(owner?: any, name?: any, ...: any): StrataExpression # `Std.Author.queue(owner, name, ...)` · lua/author.lua:130
 ---@field queue_removal fun(...: any): StrataExpression # `Std.Author.queue_removal(...)` · lua/author.lua:66
 ---@field queue_revision fun(...: any): StrataExpression # `Std.Author.queue_revision(...)` · lua/author.lua:66
 ---@field queued fun(...: any): StrataExpression # `Std.Author.queued(...)` · lua/author.lua:66
@@ -128,37 +129,37 @@
 ---@field recover fun(...: any): StrataExpression # `Std.Author.recover(...)` · lua/author.lua:66
 ---@field ref_items fun(...: any): StrataExpression # `Std.Author.ref_items(...)` · lua/author.lua:66
 ---@field removed_work fun(...: any): StrataExpression # `Std.Author.removed_work(...)` · lua/author.lua:66
----@field report_choice fun(chooser?: any, minimum?: any, eligible?: any, policy?: any): StrataExpression # `Std.Author.report_choice(chooser, minimum, eligible, policy)` · lua/author.lua:104
+---@field report_choice fun(chooser?: any, minimum?: any, eligible?: any, policy?: any): StrataExpression # `Std.Author.report_choice(chooser, minimum, eligible, policy)` · lua/author.lua:105
 ---@field request_event fun(...: any): StrataExpression # `Std.Author.request_event(...)` · lua/author.lua:66
 ---@field request_work fun(...: any): StrataExpression # `Std.Author.request_work(...)` · lua/author.lua:66
----@field require_available fun(value?: any, reason?: any, parameter?: any): StrataExpression # `Std.Author.require_available(value, reason, parameter)` · lua/author.lua:107
----@field require_pool fun(chooser?: any, minimum?: any, eligible?: any, reason?: any): StrataExpression # `Std.Author.require_pool(chooser, minimum, eligible, reason)` · lua/author.lua:101
+---@field require_available fun(value?: any, reason?: any, parameter?: any): StrataExpression # `Std.Author.require_available(value, reason, parameter)` · lua/author.lua:108
+---@field require_pool fun(chooser?: any, minimum?: any, eligible?: any, reason?: any): StrataExpression # `Std.Author.require_pool(chooser, minimum, eligible, reason)` · lua/author.lua:102
 ---@field resolve fun(...: any): StrataExpression # `Std.Author.resolve(...)` · lua/author.lua:66
 ---@field resolve_at fun(...: any): StrataExpression # `Std.Author.resolve_at(...)` · lua/author.lua:66
----@field results fun(name?: any, key?: any, caller?: any, through?: any, steps?: any): StrataExpression # `Std.Author.results(name, key, caller, through, steps)` · lua/author.lua:139
----@field retarget fun(name?: any, key?: any, value?: any): StrataExpression # `Std.Author.retarget(name, key, value)` · lua/author.lua:130
----@field retarget_at fun(work?: any, name?: any, key?: any, value?: any): StrataExpression # `Std.Author.retarget_at(work, name, key, value)` · lua/author.lua:128
+---@field results fun(name?: any, key?: any, caller?: any, through?: any, steps?: any): StrataExpression # `Std.Author.results(name, key, caller, through, steps)` · lua/author.lua:140
+---@field retarget fun(name?: any, key?: any, value?: any): StrataExpression # `Std.Author.retarget(name, key, value)` · lua/author.lua:131
+---@field retarget_at fun(work?: any, name?: any, key?: any, value?: any): StrataExpression # `Std.Author.retarget_at(work, name, key, value)` · lua/author.lua:129
 ---@field retire fun(...: any): StrataExpression # `Std.Author.retire(...)` · lua/author.lua:66
 ---@field retired_since fun(...: any): StrataExpression # `Std.Author.retired_since(...)` · lua/author.lua:66
----@field retract fun(name?: any, pos?: any): StrataExpression # `Std.Author.retract(name, pos)` · lua/author.lua:133
----@field rewrite fun(name?: any, replacement?: any): StrataExpression # `Std.Author.rewrite(name, replacement)` · lua/author.lua:109
----@field rewrite_at fun(work?: any, name?: any, next?: any): StrataExpression # `Std.Author.rewrite_at(work, name, next)` · lua/author.lua:127
+---@field retract fun(name?: any, pos?: any): StrataExpression # `Std.Author.retract(name, pos)` · lua/author.lua:134
+---@field rewrite fun(name?: any, replacement?: any): StrataExpression # `Std.Author.rewrite(name, replacement)` · lua/author.lua:110
+---@field rewrite_at fun(work?: any, name?: any, next?: any): StrataExpression # `Std.Author.rewrite_at(work, name, next)` · lua/author.lua:128
 ---@field routed fun(family?: any, key?: any): StrataExpression # `Std.Author.routed(family, key)` · lua/author.lua:33
 ---@field sample fun(...: any): StrataExpression # `Std.Author.sample(...)` · lua/author.lua:66
----@field scan fun(list?: any, key?: any, accumulator?: any, steps?: any, keep?: any): StrataExpression # `Std.Author.scan(list, key, accumulator, steps, keep)` · lua/author.lua:207
+---@field scan fun(list?: any, key?: any, accumulator?: any, steps?: any, keep?: any): StrataExpression # `Std.Author.scan(list, key, accumulator, steps, keep)` · lua/author.lua:208
 ---@field seen fun(name?: any): StrataExpression # `Std.Author.seen(name)` · lua/author.lua:30
 ---@field select_by fun(...: any): StrataExpression # `Std.Author.select_by(...)` · lua/author.lua:66
----@field selection_options fun(reserved?: any, pools?: any, checkOnly?: any): StrataExpression # `Std.Author.selection_options(reserved, pools, checkOnly)` · lua/author.lua:224
+---@field selection_options fun(reserved?: any, pools?: any, checkOnly?: any): StrataExpression # `Std.Author.selection_options(reserved, pools, checkOnly)` · lua/author.lua:225
 ---@field shuffle fun(...: any): StrataExpression # `Std.Author.shuffle(...)` · lua/author.lua:66
 ---@field some_ref fun(...: any): StrataExpression # `Std.Author.some_ref(...)` · lua/author.lua:66
----@field stabilize fun(limit?: any, steps?: any, again?: any): StrataExpression # `Std.Author.stabilize(limit, steps, again)` · lua/author.lua:179
+---@field stabilize fun(limit?: any, steps?: any, again?: any): StrataExpression # `Std.Author.stabilize(limit, steps, again)` · lua/author.lua:180
 ---@field take fun(...: any): StrataExpression # `Std.Author.take(...)` · lua/author.lua:66
 ---@field terminate_pending fun(): StrataExpression # `Std.Author.terminate_pending()` · lua/author.lua:85
 ---@field test fun(value?: any, why?: any, parameter?: any): StrataExpression # `Std.Author.test(value, why, parameter)` · lua/author.lua:44
----@field times fun(count?: any, steps?: any): StrataExpression # `Std.Author.times(count, steps)` · lua/author.lua:186
----@field together fun(steps?: any): StrataExpression # `Std.Author.together(steps)` · lua/author.lua:162
+---@field times fun(count?: any, steps?: any): StrataExpression # `Std.Author.times(count, steps)` · lua/author.lua:187
+---@field together fun(steps?: any): StrataExpression # `Std.Author.together(steps)` · lua/author.lua:163
 ---@field transfer fun(...: any): StrataExpression # `Std.Author.transfer(...)` · lua/author.lua:66
----@field undertake fun(steps?: any): StrataExpression # `Std.Author.undertake(steps)` · lua/author.lua:164
+---@field undertake fun(steps?: any): StrataExpression # `Std.Author.undertake(steps)` · lua/author.lua:165
 ---@field union fun(...: any): StrataExpression # `Std.Author.union(...)` · lua/author.lua:66
 ---@field unique fun(...: any): StrataExpression # `Std.Author.unique(...)` · lua/author.lua:66
 ---@field unique_by fun(items?: any, field?: any): StrataExpression # `Std.Author.unique_by(items, field)` · lua/author.lua:25
@@ -167,7 +168,7 @@
 ---@field waiting fun(...: any): StrataExpression # `Std.Author.waiting(...)` · lua/author.lua:66
 ---@field withdraw fun(...: any): StrataExpression # `Std.Author.withdraw(...)` · lua/author.lua:66
 ---@field withdraw_at fun(...: any): StrataExpression # `Std.Author.withdraw_at(...)` · lua/author.lua:66
----@field within_limits fun(claims?: any): StrataExpression # `Std.Author.within_limits(claims)` · lua/author.lua:214
+---@field within_limits fun(claims?: any): StrataExpression # `Std.Author.within_limits(claims)` · lua/author.lua:215
 ---@field work_at fun(...: any): StrataExpression # `Std.Author.work_at(...)` · lua/author.lua:66
 ---@field work_controller fun(work?: any, through?: any): StrataExpression # `Std.Author.work_controller(work, through)` · lua/author.lua:80
 ---@field work_end fun(work?: any): StrataExpression # `Std.Author.work_end(work)` · lua/author.lua:82

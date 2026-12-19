@@ -232,7 +232,7 @@ struct Compiler {
             return read_value(op,name,member);
         if (op == "drop") { pop(); return push(Type::none, Op::drop); }
         if (op != "work_at" && op.size()>3 && op.compare(op.size()-3,3,"_at")==0) return addressed(op.substr(0,op.size()-3),name,member);
-        if (op == "enqueue" || op == "attempt" || op == "queue" || op == "call" || op == "emit" || op == "publish" || op == "set") return effect(op, name, token.value);
+        if (op == "permits" || op == "enqueue" || op == "attempt" || op == "queue" || op == "call" || op == "emit" || op == "publish" || op == "set") return effect(op, name, token.value);
         if (op == "require" || op == "available" || op == "return" || op == "test" || op == "veto" || op == "admitted") return control(op, name, member);
         builtin(op, name, member);
     }

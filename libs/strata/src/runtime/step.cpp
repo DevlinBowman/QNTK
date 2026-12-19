@@ -106,7 +106,7 @@ void Runtime::step(Frame &f, const Instruction &i, size_t boundary) {
     case Op::deny: denied = true; blocked = rejection(f,i); break;
     case Op::retract: retract(f, i); break;
     case Op::again: repeat(f, i); break;
-    case Op::attempt: attempt(f, i); break;
+    case Op::permits: case Op::attempt: attempt(f, i); break;
     case Op::ranked_work: ranked_work(f,i); break;
     case Op::matching: case Op::rewrite: case Op::pending: work(f, i); break;
     case Op::require_pool: case Op::report_choice: choice_requirement(f,i); break;

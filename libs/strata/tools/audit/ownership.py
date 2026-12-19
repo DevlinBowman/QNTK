@@ -63,7 +63,7 @@ AUTHORS = assign({
     "State": "get set changed entities has_value lookup lookup_pair",
     "Containers": "assigned has_member owners",
     "Collections": "align any append collect_events contains count each empty erase filter flat_refs group_heads group_key group_members index_events list map_refs merge_ids nth scan select_by take union unique unique_by",
-    "Random": "sample shuffle", "Transactions": "atomic batch attempt mandatory deny",
+    "Random": "sample shuffle", "Transactions": "atomic batch attempt permits mandatory deny",
     "Corrections": "retract", "History": "again cursor earlier latest opening at existed history history_by history_through seen last last_at events events_by event_count count_by empty_events is_event event_arg event_result",
     "Lineage": "anchor undertake packet_anchor ancestor caused_by action_of chain_of packet_of publisher results outcomes work_of",
     "Publication": "emit group_member group_of group_size publish publication together",
