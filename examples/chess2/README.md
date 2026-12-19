@@ -28,13 +28,13 @@ assert(#game:inspect():events("Capture") == 1)
 
 ## Following a decision
 
-[Game setup](rules/game.lua) derives candidate queries from Move and AttackRange. The player and the rulebook use the same search. To decide mate or stalemate, the rulebook looks for a reply through the same board changes and king safety check as Move. [Result](rules/endings.lua) supplies the reason and optional winner query to both interfaces.
+[Game setup](rules/game.lua) derives candidate queries from Reach and AttackRange. [Move](rules/move.lua) declares the source pool, destination condition and promotion options. [The route](route.lua) only selects the public names. The player and rulebook use the same input definitions. To decide mate or stalemate, the rulebook looks for a reply through the same board changes and king safety check as Move. [Result](rules/endings.lua) supplies the reason and optional winner query to both interfaces.
 
-Each reversible move records the position it left in Played. Position equality includes the player, placement by side and kind, castling rights and legal en passant. [The authority tests](tests/authority.lua) exercise direct submissions, replay and restore.
+Each move records the position it left in Played. Position equality includes the player, placement by side and kind, castling rights and legal en passant. [The authority tests](tests/authority.lua) exercise direct submissions, replay and restore.
 
 Use `game:ClaimDraw()` for the current position or `game:ClaimDraw("a1","a2")` for a proposed move. The latter tests Move and rolls it back. Only a successful claim enters history. A raw ClaimDraw takes Move's arguments, using `{C.Position.state,C.Position.state,0}` for the current position.
 
-The desktop uses a fresh `chess2-v2` save slot. Earlier saves remain separate. History retains the game's named queries and board transitions. Temporary helper queries may be omitted.
+The desktop uses a fresh `chess2-v3` save slot. Earlier saves remain separate. History retains the game's named queries and board transitions. Temporary helper queries may be omitted.
 
 ## Limits
 

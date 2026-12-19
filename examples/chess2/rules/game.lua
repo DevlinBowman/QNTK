@@ -15,7 +15,7 @@ local function search(query,operation)
     })
 end
 book = S.Compose(book,{definitions={
-    search(C.moves,C.Legality.command),search(C.attacks,C.Range),
+    search(C.moves,C.Legality.requires),search(C.attacks,C.Range),
 }})
 
 -- Keep the game's own queries and transitions. Let the standard history

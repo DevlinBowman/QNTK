@@ -1,10 +1,8 @@
--- Both consumers read the outcome of the same session, including a replay.
+-- Present the rulebook's reason and winner to the two chess interfaces.
 local C = require("chess")
+local S = require("strata").Std
 
 return function(session,turn)
-    local code = session:query(turn,C.Result,{})
-    if code==0 then return end
-    local outcome = C.Result.outcomes[code]
-    local winner = outcome.winner and session:query(turn,outcome.winner,{turn})
-    return outcome.reason.name,winner
+    local result=S.MatchInspectResult(session,C.Result,turn)
+    return result.reason and result.reason.name,result.winner
 end

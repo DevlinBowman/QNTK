@@ -11,7 +11,7 @@ local function destinations(session,p)
             for _,target in ipairs(session:query(p.turn,C.Board.cells,{})) do
                 if session:query(p.turn,C.Reach,{unit.cell,target})==1 then full[#full+1]=target end
             end
-            local narrow = session:query(p.turn,C.Destinations,{unit.cell})
+            local narrow = session:query(p.turn,C.Move.choices.target,{unit.cell})
             assert(table.concat(full,",")==table.concat(narrow,","),unit.square)
         end
     end

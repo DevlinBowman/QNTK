@@ -42,7 +42,7 @@ local flanks = {}
 for i,side in ipairs(C.Castle.flanks) do flanks[i]={side.finish-C.Castle.home,0} end
 local flank = C.grid:offset(S.Offsets(C.Castle.name)(flanks))
 C.IsCastle = pair("IsCastle",a.both(B.is(B.unit,C.Castle.piece),flank))
-C.Promotes = pair("Promotes",a.both(B.is(B.unit,C.Promotion.piece),a.eq(a.get(to,"rank"),B.last)))
+C.Promotes = pair("Promotes",a.and_then(B.is(B.unit,C.Promotion.piece),a.eq(a.get(to,"rank"),B.last)))
 local pawn = a.and_then(B.is(B.unit,C.Pawn),a.either(C.CanDouble(from,to),C.CanPass(from,to)))
 local vacant = a.either(C.Travel(from,to),a.either(C.IsCastle(from,to),pawn))
 local victim = a.var("victim")
@@ -53,6 +53,4 @@ local empty = a.negate(B.occupied(to))
 C.Reach = pair("Reach",a.either(capture,a.and_then(empty,vacant)))
 C.moves = S.Symbol("Query","MoveCells",{params="source:ref",returns="list"})
 C.attacks = S.Symbol("Query","AttackCells",{params="source:ref",returns="list"})
-C.Destinations = D:query("Destinations","source:ref","list",
-    a.filter(C.moves(from),"cell",C.Reach(from,a.var("cell"))))
 return B

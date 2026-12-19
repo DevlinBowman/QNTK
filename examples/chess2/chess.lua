@@ -43,7 +43,6 @@ C.Piece:defineAll {
     King   = {move=step, attack=step},
 }
 
-C.Move = S.Symbol("Action","Move",{board=C.Board,params="source:ref target:ref promotion:int"})
 C.Attack = S.Symbol("Operation","Attack",{pattern="attack"})
 C.Capture = S.Symbol("Action","Capture",{board=C.Board})
 C.DoubleAdvance = S.Symbol("Operation","DoubleAdvance",{piece=C.Pawn, offset={0,2}})

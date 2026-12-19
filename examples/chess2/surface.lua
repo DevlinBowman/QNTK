@@ -5,7 +5,6 @@ local C = require("chess")
 local B = require("ui.coordinates")
 local Move = require("route")
 local position = require("position")
-local candidates = require("candidates")
 
 local function attacks(s,p)
     local groups = {}
@@ -59,7 +58,7 @@ end
 
 return function(session)
     B.bind(session)
-    local proposals = candidates(session)
+    local proposals = Move:candidates(session)
     local current,revision
     local function read()
         if revision~=session:revision() then

@@ -1,7 +1,7 @@
 -- Project board members from the zone. Headless callers can additionally
 -- inspect the legal routes and the exact position used for repetition.
 local C = require("chess")
-local candidates = require("candidates")
+local Move = require("route")
 local result = require("adjudicate")
 local spec = C.Position
 local zone = spec.board
@@ -14,7 +14,7 @@ local function square(session,cell)
 end
 
 local function legal(session,p)
-    local options = candidates(session)(p,p.turn)
+    local options = Move:candidates(session)(p,p.turn)
     local mask = session:viability(p.turn,options)
     for i,row in ipairs(options) do
         assert(not mask.invalid[i],"invalid movement program")

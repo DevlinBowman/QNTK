@@ -8,5 +8,5 @@ return {
     players=#B.playerNames, entityNames=B.playerNames,
     seat=function(s) return s:at(nil,C.Position.state,C.Turn) end,
     result=function(view) return view.ending end,
-    save={name="chess2-v2",format="chess2-v2"}, undo=true,
+    save={name="chess2-v3",format="chess2-v3"}, undo=true,
 }
