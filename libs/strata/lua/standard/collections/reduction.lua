@@ -14,10 +14,10 @@ local function accumulate(method,position,value)
     error("unknown reduction "..tostring(method))
 end
 
-return function(name,params,method,iterate,matches,value,position)
+return function(name,params,method,iterate,matches,value,position,seed)
     local event=method=="first" or method=="last"
     local kind=event and "event" or method=="distinct" and "list" or "int"
-    local initial=event and a.opening() or kind=="list" and a.empty() or 0
+    local initial=seed or event and a.opening() or kind=="list" and a.empty() or 0
     if matches==nil then matches=true end
     local collect=accumulate(method,position,value)
     return {kind="query",name=name,params=params,result=kind,body={

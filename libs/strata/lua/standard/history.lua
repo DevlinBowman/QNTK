@@ -3,7 +3,8 @@ local sequence=require("lua.sequence")
 local a = require("lua.author")
 local reduce=require("lua.standard.collections.reduction")
 local measure=require("lua.standard.history.measure")
-local H = {}
+local observation=require("lua.standard.history.observation")
+local H = {key=observation.key}
 
 function H.repeat_latest(names)
     local latest = a.opening()
@@ -72,7 +73,7 @@ function H.occurrence(event,position)
     return setmetatable(row,{__call=row.field})
 end
 
-function H.query(name,params,spec)
+local function query(name,params,spec,initial,prepare)
     local pos=a.var("position")
     local row=H.occurrence(spec.event,pos)
     assert(not spec.during or not (spec.since or spec.through),"conflicting history bounds")
@@ -82,7 +83,14 @@ function H.query(name,params,spec)
     local function iterate(steps)
         local loop
         if spec.by then
-            loop=a.each(a.events_by(spec.event,spec.by,spec.match,start,stop),"position",steps)
+            local bucket=a.events_by(spec.event,spec.by,spec.match,start,stop)
+            if prepare then
+                local prior=a.var("prior")
+                loop=a.when(valid,{
+                    a.let("prior",bucket),
+                    a.when(a.lt(0,a.count(prior)),{prepare,a.each(prior,"position",steps)}),
+                })
+            else loop=a.each(bucket,"position",steps) end
         else
             loop=a.events(spec.event,"position",start,stop,steps)
         end
@@ -94,9 +102,17 @@ function H.query(name,params,spec)
     if row.available then
         if matches==nil then matches=row.available else matches=a.and_then(row.available,matches) end
     end
-    local query=reduce(name,params,spec.reduce,iterate,matches,value,pos)
+    local query=reduce(name,params,spec.reduce,iterate,matches,value,pos,initial)
     if not row.available then query.reduction=measure.query(name,params,spec,value,pos) end
     return query
+end
+
+function H.query(name,params,spec)
+    return query(name,params,spec)
+end
+
+function H.visits(name,spec)
+    return observation.visits(name,spec,query)
 end
 
 -- Pure existence needs only two suffix counts. A further predicate walks
