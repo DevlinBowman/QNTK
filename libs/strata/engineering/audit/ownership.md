@@ -6,6 +6,14 @@
 
 **The public API can already answer useful questions about composed actions. The new grouping index removed a scaling failure on the original workload.** The highest remaining risks are what a viewer may learn, whether a question is evaluated at the right moment and how much work a large result requires. Adding a card handler for any of these would put the fix in the wrong place.
 
+## Execution dependencies
+
+The [Applicative Engine](../goal/README.md#applicative-engine-and-declarative-library) owns [execution paths](../../src/catalog/paths.hpp) in the admitted catalog. The [history planner](../../src/catalog/history/plan.cpp) follows enabled match roots and retains evidence for every registered route alternative. [Authoring checks](../../src/catalog/paths.cpp) start from all commands and interrupts and can narrow a literal key. Both follow replacement operations, reactions and nested calls. Lua supplies policy labels and warning text.
+
+Previously, only the Lua checker followed rewritten work. The [replacement test](../../tests/features/history/retention/contract_rewrite_readers.lua) published one fact and observed zero after resolution in compact modes. Both rewrite forms now read one after restoration on either side of the edit. Replay reproduces the same bytes. Restricted roots still exclude the replacement. The [native test](../../tests/paths.c) checks literal keys, a missing route and an unused alternative after destroying the authoring catalog.
+
+Each walk visits each reached definition once and examines its instructions and applicable route entries. Rank coverage compares each reached ranking query with the distinct operations that may be queued. The analysis includes conditional branches regardless of feasibility. A warning does not establish that any particular execution will take the path. Query cycle and contradictory requirement warnings still use the Lua source analysis.
+
 ## Read-only field queries
 
 The [history planner](../../src/catalog/history/plan.cpp) recognizes a query that reads one field of its only reference argument. [Inspection](../../src/runtime/publication.cpp) still validates the live reference and charges the original execution budget. Reactions, scopes, history readers, measures and result dependencies keep the framed call. A reachable query cursor conservatively disables this optimization across the book. [The field query test](../../tests/features/history/retention/contract_field_query.lua) checks separate identities over the same field, rollback, historical values, an observing query, replay and restore.

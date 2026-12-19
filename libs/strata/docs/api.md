@@ -13,6 +13,16 @@ For named Lua calls, game concepts, permissions and a runnable Ability, start wi
 3. Call `st_export(game,name)` for each trusted procedure or query that Abilities may call. The default is private. Pair `st_is_exported(game,name,&flag)` with `st_describe` to enumerate the public vocabulary. Attach programs with `st_program`. Give each callable one body named after itself. Attach uniquely named before and after rules in evaluation order. Facts only accept after rules. Queries accept read-only before rules that may amend the query's local arguments. They cannot suspend or run after rules.
 4. Open with `st_open`. The session owns an independent frozen catalog. The game handle may be destroyed. Use `st_count` and `st_describe` on the game to enumerate signatures alphabetically from index zero. Close each session with `st_close`.
 
+Use `st_check_paths(session, NULL, 0, &count)` to count advisory findings for a frozen catalog, then supply an array of `st_path_issue` with that capacity. Each call analyzes the catalog without playing a command. Copy strings before closing the session. The [native example](../tests/paths.c) checks the buffer contract.
+
+| Finding | Meaning |
+| --- | --- |
+| `ST_MISSING_ROUTE_KEY` | The body or rule in `operation` uses an unregistered literal `key` in the family named by `constraint`. |
+| `ST_UNREACHABLE_ABILITY` | No command or interrupt reaches the Ability named by `operation`. |
+| `ST_UNRANKED_WORK` | The ranking query in `operation` omits the pending operation in `constraint`. The body or rule in `via` can schedule it. |
+
+These checks consider the entire rulebook, including branches that depend on live state. They follow only the selected target for a literal route key and every alternative for a computed key. Lua’s `Session.check` presents the declaring policy name for a generated ranking query.
+
 On a failed `st_program`, read `st_diagnostic_at(0,&report)` before attaching the next program. A [compile report](decisions.md#trusted-diagnostics) identifies the body or rule in `operation`, the dependency in `constraint` when known and the one-based instruction number when available. A rejected program remains unattached. The host can correct it and retry against the same declarations.
 
 | Kind | Entry |

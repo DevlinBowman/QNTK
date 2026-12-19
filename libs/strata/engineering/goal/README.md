@@ -8,6 +8,14 @@ Keep the kernel independent of game rules. Give common mechanics first-class pub
 
 [Chapter IV](engine-design.md#iv-ownership-throughout-the-lifetime-of-a-concept) adds the ownership requirement approved on December 15. Apply it to the kernel, standard mechanics, authoring and interaction APIs. Review [the ownership audit](../audit/ownership.md) when introducing or changing a concept.
 
+## Applicative Engine and Declarative Library
+
+Lua supplies the **Declarative Library**. It defines Strata’s standard vocabulary, reusable mechanics, compositions and authoring forms. A game can supply its own definitions through the same public contracts. The host binding translates declarations, requests and results.
+
+The C++ **Applicative Engine** arbitrates the facts that follow from those declarations. It accepts any well-formed input expressible through its contracts. It owns identity, types, expression evaluation, relationships, collections, constraint checks, execution, scheduling, transactions, history, attribution, inspection and optimization. Its decisions must be independent of the vocabulary and language used to express the input.
+
+When two consumers ask related questions, identify the common fact and its owner. For example, the compiler knows which operations an instruction can invoke. A host can select entry points for a match or request a diagnostic for the whole catalog. Both answers must follow the same admitted relationships.
+
 ## Decision before an engine change
 
 > **What is the irreducible logical capability that makes this behavior possible, and can Strata already express it without acquiring any knowledge of the game that requires it?**
