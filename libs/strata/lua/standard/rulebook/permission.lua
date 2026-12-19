@@ -1,5 +1,6 @@
 -- Lower an ordered permission into pure selection and a separate charge settlement. A selection references
 -- the exact decision that captured its binding, even when multiple checks use the same site.
+local unpackValues=table.unpack or rawget(_G,"unpack")
 local a=require("lua.author")
 local D=require("lua.standard.definition")
 local W=require("lua.standard.watch")
@@ -10,13 +11,13 @@ local P={}
 -- A pure reservation records exactly which grant each requirement selected. Commit spends only after all checks.
 function P.reserve(reference,key,args,settle)
     local site=Symbol.name(reference,"Permission")
-    local inputs={unpack(args)}
+    local inputs={unpackValues(args)}
     inputs[#inputs+1]=a.var("reservations")
     local selection=a.var(key)
     local cost=a.event_arg(site..".selected",selection,"cost")
     settle[#settle+1]=a.invoke(site..".use",selection)
     local reserve=a.each(cost,"charge",{a.assign("reservations",a.append(a.var("reservations"),a.var("charge")))})
-    return a.invoke(reference,unpack(inputs)),a.negate(a.eq(selection,a.opening())),reserve
+    return a.invoke(reference,unpackValues(inputs)),a.negate(a.eq(selection,a.opening())),reserve
 end
 
 local function available()
@@ -27,7 +28,7 @@ local function available()
 end
 
 local function consider(site,grant,args)
-    local answer=a.invoke(grant.name,unpack(args))
+    local answer=a.invoke(grant.name,unpackValues(args))
     local steps={}
     local cost=a.empty()
     if grant.limited then

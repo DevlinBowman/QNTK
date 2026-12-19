@@ -21,12 +21,6 @@ From the opening position White starts navigation on **e2**. Black starts on **e
 
 The gold outline tracks keyboard and controller focus. Escape, B or right click cancels. Promotion restricts focus to the four choices. The [device tests](tests/devices.lua) compare the serialized position reached by each path. [Input profiles](../../docs/input.md) map physical controls to intents.
 
-## Add a piece
-
-Load [the Scout variant](pieces/scout.lua) before loading `game`. The [roster](pieces/roster.lua) registers the declaration, stable board code, FEN letter and material policy together. The ordinary catalog supplies movement, inspection and rendering. Artwork is a separate choice. Scout reuses the knight sheet.
-
-Registration leaves the starting position and promotion choices alone. For example, use `7k/8/8/8/3S4/8/8/7K w - - 0 1` to place a white Scout on d4. This example counts it as sufficient mating material. Give a variant its own save format as in the [screen test](tests/scout_screen.lua).
-
 ## Artwork
 
 Board and piece art by [GCHOC / bz.gamedev](https://bzgamedev.itch.io), released under [CC0](assets/ReadMe.txt). [The board](ui/board.lua) uses bordered variant 1. Set `variant` to `3` for the black frame. The [six piece sheets](assets/Chess%20Pieces/) each contain four 16×16 poses across, with White above Black. [The renderer](ui/pieces.lua) uses the same sheets for pieces and move silhouettes. The board and held piece use separate Forma clocks with a 250 ms pose interval.
@@ -52,7 +46,9 @@ Try **e2–e4**, then **d7–d5**. Both pawns are attacked. Select the pawn on *
 
 ## Define a piece
 
-Start with [all six piece declarations](pieces/standard.lua). [Chess](chess.lua) defines their vocabulary with [QNTK authoring tools](../../docs/authoring.md). The pieces supply the attack patterns and sprite sheets. The pawn also supplies the two advances, captures and promotion options.
+The [opening](data/opening.lua) places the same named pieces on both sides. Only supplied position strings load the [FEN importer](import/fen.lua).
+
+Start with [all six piece declarations](data/pieces.lua). [Chess](chess.lua) defines their vocabulary with [QNTK authoring tools](../../docs/authoring.md). Travel and Attack are separate abilities. Each uses the pattern supplied in its declaration. Chess selects sprite sheets by name. The pawn also supplies the two advances, captures and promotion options.
 
 Read each offset as `{dx, dy}` in files and ranks. The knight and king use board offsets. The pawn sets `relative = true`, so Black rotates the same offsets by half a turn. The two capture offsets drive attacks, ordinary captures and en passant. Sliding pieces use lines because blockers affect how far they can travel.
 
@@ -68,18 +64,18 @@ Start at [Move](rules/play.lua) to see what happens in order. The [rulebook](rul
 
 | Decision | Where it lives |
 | --- | --- |
-| Which squares are attacked, including by pinned pieces? | [Geometry](rules/geometry.lua) uses the piece patterns. Castling, check and the player view use its queries. |
+| Which squares are attacked, including by pinned pieces? | [Threats](rules/threats.lua) uses the piece patterns. Castling, check and the player view use its queries. |
 | Which destinations can a piece try? | [Movement](rules/movement.lua) shares Reachable between validation and destination filtering. Move checks king safety after the transfer. |
-| Which occupant moves or leaves? | [Transfer](rules/transfer.lua) preserves the unit and vacates squares. [Capture](rules/capture.lua) observes the occupant before the writes. |
-| What travels with a special move? | [Castling](rules/castling.lua) defines each lane and its companion transfer. [En passant](rules/pawn.lua) specifies the consumed grant separately from the victim. |
+| Which occupant moves or leaves? | [Transfer](rules/transfer.lua) uses Strata’s Move and LeaveGrid operations. Both publish Board.departed and a relocation also publishes Board.moved. [Capture](rules/capture.lua) observes the occupant before the writes. |
+| What travels with a special move? | [Castling](rules/castling.lua) derives the crossing, landing and rook transfer for each side. [En passant](rules/pawn.lua) specifies the consumed grant separately from the victim. |
 | What can the player choose? | [Choices](rules/choice.lua) supplies the command inputs and Moved payload. [Promotion](rules/promotion.lua) owns the available replacements, their validation and the kind change. |
 | What breaks a run of quiet moves? | [The clock](rules/clock.lua) owns the increment, the pawn and capture resets and the draw threshold. |
 
-A named Lua definition and a recorded application answer different questions. In v6, promotion is visible as the Moved choice and a kind write. It has no separate Promote occurrence. Several queries are visible by program name without a corresponding symbol record.
+A named Lua definition and a recorded application answer different questions. In this example, promotion is visible as the Moved choice and a kind write. It has no separate Promote occurrence. Several queries are visible by program name without a corresponding symbol record.
 
 ## Position identity and save compatibility
 
-This example uses **chess-v6**. Its rule catalog includes the declared range for pawn advances. A unit keeps its starting square number as its match-local ID even when another occupant takes that square. Empty squares use zero. Promotion retains the unit. A move links to the selected movement event when applicable, and an en passant capture links back to the step that granted it. An en passant right supplied by an initial FEN has no previous event.
+This example starts a fresh **chess-v8** game. Its rule catalog includes the declared range for pawn advances. A unit keeps its starting square number as its match-local ID even when another occupant takes that square. Empty squares use zero. Promotion retains the unit. A move links to the selected movement event when applicable, and an en passant capture links back to the step that granted it. An en passant right supplied by an initial FEN has no previous event.
 
 The [Capture rule](rules/capture.lua) reads the displaced square as Transfer begins. If occupied, it publishes Captured under the same Move as Moved. In the Inspector follow Move → Transfer → Captured and open Application to identify the rule. The [clock](rules/clock.lua) responds to this fact. The fact records the two unit IDs, the victim’s original kind and side, the source, the destination, the victim’s square and the movement step when present. This also covers en passant and promotion captures. The public `captures` history and the submitting player’s receipt use the same fact. Failed moves roll back the fact with the board changes.
 

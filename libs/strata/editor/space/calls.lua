@@ -1,0 +1,36 @@
+---@meta
+-- Describe the public grid, movement and projection constructors shared by Std and Std.Space.
+---@class StrataSpaceCalls
+---@field MatchGrid fun(spec: StrataMatchSpec): StrataMatcher # Bind movement patterns to custom source and target expressions.
+---@field Offset fun(dx: integer, dy: integer): integer[] # Check a signed coordinate pair.
+---@field Offsets fun(name: string): fun(points: integer[][]): StrataOffsetPattern # Name a set of distinct coordinate pairs for reuse.
+---@field At fun(x: StrataValue, y: StrataValue, spec?: StrataLookup): StrataExpression # Look up members at absolute coordinates. Supply the zone's cell concept to select cells instead.
+---@field Neighbors fun(zone: StrataGridZone, origin: StrataValue, options?: table): StrataExpression # Select neighboring cells or members using the zone's adjacency.
+---@field Range fun(zone: StrataGridZone, origin: StrataValue, radius: StrataValue, options?: table): StrataExpression # Select members within the radius. Set cells to true for cells.
+---@field Within fun(zone: StrataGridZone, origin: StrataValue, target: StrataValue, radius: StrataValue): StrataExpression # Test distance using the declared grid metric.
+---@field Move fun(zone: StrataGridZone, name: StrataName, spec?: table): StrataMove # Declare a displacement action with entry checks and movement facts.
+---@field Place fun(zone: StrataGridZone, name: StrataName, spec?: table): StrataGridAction # Declare placement into a zone.
+---@field Exchange fun(zone: StrataGridZone, name: StrataName, spec?: table): StrataGridAction # Exchange two members' positions.
+---@field LeaveGrid fun(zone: StrataGridZone, name: StrataName, spec?: table): StrataGridAction # Remove a member from the grid.
+---@field MoveTo fun(zone: StrataGridZone, operation: StrataName, subject: StrataValue, destination: StrataValue): StrataExpression # Invoke movement using a destination's coordinates.
+---@field Destinations fun(zone: StrataGridZone, operation: StrataName, subject: StrataValue, candidates?: StrataValue): StrataExpression # Filter candidate cells by the movement permission.
+---@field Destination fun(zone: StrataGridZone): StrataExpression, StrataExpression # Compute the destination x and y for a displacement.
+---@field CanAdvance fun(grid: StrataBoard, offset: integer[], spec?: StrataAdvanceOptions): StrataExpression # Check displacement, destination and intervening cells.
+---@field SamePosition fun(zone: StrataGridZone, first: StrataValue, second: StrataValue): StrataExpression # Test whether both subjects occupy the same location.
+---@field MovementFacts fun(zone: StrataGridZone): StrataDefinition[] # Declare departure and movement facts.
+---@field InspectMovement fun(session: table, zone: StrataGridZone, event: integer): table # Read the committed change for one movement event.
+---@field Project fun(spec: table): StrataExpression # Build an inline projection of offsets.
+---@field Pattern fun(name: string, spec: table): StrataFragment # Declare projection and membership queries for a pattern.
+---@field Displacement fun(origin: StrataValue, forward: StrataValue, right: StrataValue, spec?: table): StrataExpression, StrataExpression # Rotate relative offsets into x and y deltas.
+---@field Contains fun(projection: StrataSymbol, origin: StrataValue, item: StrataValue, source?: StrataValue): StrataExpression # Test one item against a projected range.
+---@field OffsetRange fun(name: string, spec: table): StrataExecutable # Declare a range backed by a pattern catalog.
+---@field Traversal fun(name: string, spec: table): StrataFragment # Declare a reachability query.
+---@field Patterns fun(name: string, storage: table|function): StrataPatterns # Allocate named sets of offsets for reuse in projections.
+local calls = {}
+
+---Build a board with `Grid {width=8, height=8}`. Add name, cell and member for an occupied zone.
+---Use `Grid(name, spec)` for geometry alone.
+---@overload fun(name: string, spec: StrataDimensions): StrataGeometry
+---@param spec StrataBoardSpec
+---@return StrataBoard|StrataOccupiedBoard
+function calls.Grid(spec) end

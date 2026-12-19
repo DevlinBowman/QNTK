@@ -32,6 +32,7 @@ Number evaluate(Runtime &rt, const Name &name, const Number *args, uint32_t n, T
     else if (kind == Type::list) check(collection, "expected collection query");
     else check(sig.output == kind, "unexpected query result type");
     check(n == sig.params.size() && (!n || args), "invalid arguments");
+    rt.inspecting = true;
     rt.enter(sig.name, n ? Args(args, args+n) : Args{}, 0);
     const auto result = rt.run();
     if (rt.blocked.status) throw Rejection(rt.blocked);

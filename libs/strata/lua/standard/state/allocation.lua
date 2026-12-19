@@ -104,11 +104,11 @@ end
 
 -- Only the obligation coordinator may move a hold. The same account can back
 -- several obligation types, while an ordinary debit sees only its free funds.
-local function holds(name)
+local function holds(name,available)
     local held=name..".held"
     return {
         operation=name..".debit",
-        available=function(who) return a.invoke(name..".available",who) end,
+        available=available,
         reserve=function(who,n) return a.set(who,held,a.add(a.get(who,held),n)) end,
         release=function(who,n) return a.set(who,held,a.sub(a.get(who,held),n)) end,
         debit=function(who,n,key)
@@ -123,10 +123,13 @@ local function construct(name,default,spec)
     assert(order=="oldest" or order=="newest","unknown allocation order")
     local total,held=a.get(owner,name..".total"),a.get(owner,name..".held")
     local available=a.sub(total,held)
+    local query=require("lua.symbol").define("Query",name..".available",{
+        params="account:ref",returns="int",balanceField=name..".total",
+    })
     return {
-        holds=holds(name),
+        holds=holds(name,query),
         select=function(query,policy) return select_line(name,query,policy) end,
-        records={Allocation={[name]={order=order,available=name..".available",spent=name..".spent"}}},
+        records={Allocation={[name]={order=order,available=query.name,spent=name..".spent"}}},
         fields={{name..".account","ref",default},{name..".remaining","int",0},{name..".source","event",0},
             {name..".receipt","event",0},{name..".lot","ref",default},{name..".units","int",0},
             {name..".obligation","event",0},{name..".unspent","bool",false},
@@ -136,7 +139,7 @@ local function construct(name,default,spec)
             D.fact(name..".reversed","receipt:event"),
             D.query(name..".balance","account:ref","int",total),
             D.query(name..".reserved","account:ref","int",held),
-            D.query(name..".available","account:ref","int",available),
+            D.query(query,query.params,query.returns,available),
             D.query(name..".debit.allowed","account:ref amount:int","bool",a.between(amount,1,available)),
             D.procedure(name..".debit","account:ref amount:int",{},"event",
                 a.invoke(name..".charge",owner,amount,a.opening())),

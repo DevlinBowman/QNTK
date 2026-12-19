@@ -3,9 +3,24 @@
 #include "runtime/world.hpp"
 
 namespace strata {
+// In a discarded query, a field projection with no evidence readers only needs
+// the live read. Preserve the two event identities and normal dispatch budget.
+static bool inspect_read(Runtime &rt,const Instruction &i,Number &argument) {
+    constexpr unsigned cost=7; // before, arg, get, finish, completion, after, pop
+    if (rt.budget<cost || rt.execution.frames.size()>=48 || rt.world.watermark>INT32_MAX-2) return false;
+    const auto &d=rt.world.game->definition(i.name);
+    if (!d.inspect_field) return false;
+    argument=rt.world.read(argument,d.body[1].name);
+    rt.world.reserve_event();
+    rt.world.reserve_event();
+    rt.budget-=cost;
+    return true;
+}
+
 void Runtime::invoke(Frame &f, const Instruction &i) {
     auto &stack = f.stack;
     check(stack.size() >= i.slot, "call stack underflow");
+    if (inspecting && i.op==Op::invoke && i.slot==1 && inspect_read(*this,i,stack.back())) return;
     auto first = stack.end() - i.slot;
     Args args(first, stack.end());
     stack.erase(first, stack.end());

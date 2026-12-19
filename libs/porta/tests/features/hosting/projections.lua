@@ -16,10 +16,11 @@ local host = Porta.create { provider = provider, patch = Patch,
     policy = { checkpoint = 2, reconnect = { grace = 10 } },
     players = { Porta.human(), Porta.bot(function(page) return page.rows[1] end) } }
 local exchange, _, socket = host:bind(1)
-local replies, corrupt = {}, false
+local replies, corrupt, refused = {}, false, false
 local function deliver(request)
     local reply = exchange(request)
     replies[#replies + 1] = reply
+    if refused then reply.reason, refused = "checkpoint required", false end
     if corrupt then reply.base, corrupt = -1, false end
     return reply
 end
@@ -41,6 +42,19 @@ assert(replies[6].value and not replies[6].patch)
 assert(player:view().count == 4 and #replies == 6)
 assert(player:submit(player:actions()[1]) and counts.revision == 5)
 assert(player:view().count == 5 and replies[#replies].patch)
+-- An unusable result from the codec needs the same single full read as a bad base.
+local count = #replies
+local apply = Patch.apply
+Patch.apply = function() return {} end
+local repaired = assert(player:view())
+assert(repaired.count == 5)
+assert(#replies == count + 2 and replies[count + 1].patch and replies[count + 2].value)
+Patch.apply = apply
+
+-- A server diagnostic cannot instruct the client to retry a read.
+refused = true
+local value, reason = player:view()
+assert(not value and reason == "checkpoint required" and #replies == count + 3)
 remote:close()
 host:close()
 print("Projection patches, periodic checkpoints, drift repair and fresh recovery passed")

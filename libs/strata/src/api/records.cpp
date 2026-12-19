@@ -16,7 +16,9 @@ struct Record {
     }
 };
 
-static CatalogRow freeze(const st_node *input, uint32_t n) {
+const std::vector<st_node> &CatalogRow::nodes() const { return data->nodes; }
+
+CatalogRow CatalogRow::freeze(const st_node *input, uint32_t n) {
     check(!n || input, "missing record nodes");
     check(n <= 65536, "record too large");
     auto data = std::make_shared<Record>();
@@ -38,6 +40,17 @@ static CatalogRow freeze(const st_node *input, uint32_t n) {
     }
     return {data,codec::digest(io.data.data(),io.data.size())};
 }
+
+void Game::publish_record(const Name &collection, const Name &key, CatalogRow row) {
+    auto found = records.find(collection);
+    if (found == records.end()) {
+        std::map<Name,CatalogRow> rows;
+        rows.emplace(key,std::move(row));
+        records.emplace(collection,std::move(rows));
+    } else {
+        check(found->second.emplace(key,std::move(row)).second,"duplicate record");
+    }
+}
 }
 using namespace strata;
 
@@ -45,13 +58,7 @@ int st_define_record(st_game *g, const char *collection, const char *id, const s
     return catalog_status(collection,[&] {
         auto name = identifier(text(collection)), key = text(id);
         check(!key.empty(),"empty record id");
-        auto row = freeze(nodes,n);
-        auto &game = required(g).value;
-        if (name == "Takeback") {
-            auto scope = takeback_scope(nodes,n);
-            check(game.takebacks.emplace(key,std::move(scope)).second,"duplicate takeback");
-        }
-        check(game.records[name].emplace(key,std::move(row)).second,"duplicate record");
+        required(g).value.publish_record(name,key,CatalogRow::freeze(nodes,n));
     });
 }
 
@@ -72,7 +79,7 @@ int st_record(const st_session *s, const char *collection, const char *id, const
         auto it = all.find(text(collection));
         auto key = text(id);
         check(it != all.end() && it->second.count(key),"unknown record");
-        const auto &data = it->second.at(key).data->nodes;
+        const auto &data = it->second.at(key).nodes();
         required(nodes) = data.data();
         required(count) = uint32_t(data.size());
     });

@@ -1,0 +1,16 @@
+---@meta
+-- Public builders compose definitions into the same rulebook used by the execution engine.
+---@class StrataOperationsCalls
+---@field Command StrataProgramBuilder # Declare a command that can be submitted by a host.
+---@field Procedure StrataProgramBuilder # Declare a reusable procedure for other programs to invoke.
+---@field Interrupt StrataProgramBuilder # Declare work that can intervene during resolution.
+---@field Ability StrataProgramBuilder # Declare an ability program.
+---@field Compose fun(setup: table, ...: table): StrataFragment # Merge setup and rulebook fragments in order.
+---@field Invoker fun(definition: StrataDefinition): StrataInvoker # Build calls checked against the definition's input count.
+---@field Query fun(name: StrataName, params: string, result: string, value: StrataValue): StrataDefinition # Define a read-only program.
+---@field GuardedQuery fun(name: StrataName, params: string, result: string, condition: StrataValue, value: StrataValue, fallback: StrataValue): StrataDefinition # Evaluate the read only when the condition holds.
+---@field Fact fun(name: StrataName, params?: string): StrataDefinition # Declare the signature of an occurrence.
+---@field Emit fun(fact: StrataDefinition, fields: table): StrataExpression # Emit a fact using named arguments in signature order.
+---@field Publish fun(fact: StrataDefinition, fields: table): StrataExpression # Publish a fact using named arguments in signature order.
+---@field Export fun(definition: StrataDefinition): StrataDefinition # Expose a procedure or query to the host.
+---@field Steps fun(...: StrataExpression|StrataExpression[]): StrataExpression[] # Combine steps and step lists in order.

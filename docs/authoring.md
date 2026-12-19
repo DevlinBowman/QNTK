@@ -1,22 +1,22 @@
 # Author a piece
 
-[Quickstart](quickstart.md) · [Pieces](../examples/chess/pieces/standard.lua) · [Chess vocabulary](../examples/chess/chess.lua) · [Benchmark](chess-benchmark.md)
+[Quickstart](quickstart.md) · [Pieces](../examples/chess/data/pieces.lua) · [Chess vocabulary](../examples/chess/chess.lua) · [Benchmark](chess-benchmark.md)
 
-Start with the pawn in the [piece declarations](../examples/chess/pieces/standard.lua). Remove the second `Move.Advance` and both sides lose the initial double step. The one-step move, attacks and captures remain. To change promotion, edit only `choices`. The order controls presentation and initial focus. The same set controls admission, including when the codes have gaps.
+Start with the pawn in the [piece declarations](../examples/chess/data/pieces.lua). Remove the second `Advance` and both sides lose the initial double step. The one-step move, attacks and captures remain. To change promotion, edit only `choices`. The order controls presentation and initial focus. The same set controls admission, including when the codes have gaps.
 
 Try rule edits with a fresh test match. Strata checks the compiled rulebook when it restores a checkpoint. An intentional rule change can require a different save or a migration. The [variant test](../tools/audits/pawn.lua) uses an isolated in-memory store.
 
 ## Use Strata on its own
 
-Load `local S = require("lua.standard")` with Strata on the Lua path. The QNTK names below refer directly to `S.Action`, `S.Rule`, `S.Concept`, `S.Parameter`, `S.Options`, `S.Space.matchGrid`, `S.Space.offset` and `S.Space.offsets`. The [chess rules](../examples/chess/chess.lua) and [Damage and Shield example](../libs/strata/tests/features/intervention/proposals/contract_damage_shield.lua) use Strata directly.
+Use `local S = require("qntk").Std` in QNTK or `local S = require("lua.standard")` with Strata on the Lua path. Browse the [standard library by purpose](../libs/strata/docs/standard-calls.md). A scoped name such as `S.Space.Move` and its short form `S.Move` point to the same implementation. The [occupied grid example](../libs/strata/tests/features/space/grid/contract_direct.lua) moves a member by coordinates. Chess uses `S.Grid` with mobile units. `S.Move` relocates a unit and `S.LeaveGrid` removes a captured member. The QNTK names below refer directly to `S.Action`, `S.Rule`, `S.Concept`, `S.Parameter`, `S.Options`, `S.MatchGrid`, `S.Offset` and `S.Offsets`. The [chess rules](../examples/chess/chess.lua) and [Damage and Shield example](../libs/strata/tests/features/intervention/proposals/contract_damage_shield.lua) use Strata directly.
 
 A failed `:compose` undoes the whole ordered group in its catalog, including earlier uses in that call. Correct the cause and retry with the same scope. Builders own any changes they make to external tables or other application state.
 
-Read `S.Symbols.describe(session, action.symbol).contract.literalConstraints` for the integer ranges and scalar alternatives used by the binder. These records participate in checkpoint identity. Games with previously saved typed actions should version their rulebooks. [Chess](../examples/chess/game.lua) upgrades older positions through the existing move replay.
+Read `S.Symbols.describe(session, action.symbol).contract.literalConstraints` for the integer ranges and scalar alternatives used by the binder. These records participate in checkpoint identity. Games with previously saved typed actions should version their rulebooks. [Chess](../examples/chess/game.lua) uses a fresh slot for its example.
 
 ## Declare what a move causes
 
-A pawn's `Move.Capture` describes which destination it can choose. [Chess.Capture](../examples/chess/rules/capture.lua) describes what happens when **any** piece displaces an occupant. The transfer takes the destination as its displaced square unless the selected step supplies another square, as en passant does.
+A pawn's `Move.Attack` describes which destination it can choose. [Chess.Capture](../examples/chess/rules/capture.lua) describes what happens when **any** piece displaces an occupant. The transfer takes the destination as its displaced square unless the selected step supplies another square, as en passant does.
 
 Here is a smaller version for a game that records just the occupant and square. It assumes the game has declared a Transfer operation with a `square` argument and a board field called `unit`.
 
@@ -44,9 +44,9 @@ local jumps = Q.Offsets "Jumps" {{-2, 1}, {1, 2}, {2, -1}}
 assert(jumps.offsets[1][1] == -2)
 ```
 
-Pass `jumps.offsets` directly to a [Strata pattern catalog](../libs/strata/docs/targets.md). The rule using the offsets chooses its coordinate frame. In chess, `Move.Advance {offset={0,2}}` gives the displacement in one value. The pawn's `relative = true` rotates each pair for Black. The optional `direction=Chess.forward, distance=2` spelling resolves to the same pair. Supply only one form. The [offset test](../tests/integration/offsets.lua) uses one asymmetric pattern in both frames.
+Pass `jumps.offsets` directly to a [Strata pattern catalog](../libs/strata/docs/targets.md). The rule using the offsets chooses its coordinate frame. In chess, `Move.Advance {offset={0,2}}` gives the displacement in one value. The pawn's `relative = true` rotates each pair for Black. The [offset test](../tests/integration/offsets.lua) uses one asymmetric pattern in both frames.
 
-A chess `Move.Advance {offset={-1,3}}` lands on an empty square one file left and three ranks forward in its coordinate frame. Either sign is allowed on either axis. A stationary displacement or one outside the board fails during assembly. `through=Chess.Empty` checks every intervening grid point on the segment. For example, `{2,2}` checks `{1,1}`. A displacement without an intermediate square cannot take that condition. Granting en passant still requires the forward double step.
+A chess `Move.Advance {offset={-1,3}}` lands on an empty square one file left and three ranks forward in its coordinate frame. Either sign is allowed on either axis. A stationary displacement or one outside the board fails during assembly. `Std.Space.CanAdvance(grid, offset, options)` matches the displacement and checks the destination and intervening grid points against the board's blocker predicate. For example, `{2,2}` checks `{1,1}`. Use `jump=true` to skip intermediate cells while keeping the destination check. Granting en passant still requires the forward double step.
 
 ## Declare a grid once
 
@@ -72,7 +72,7 @@ local reach = grid:match {
 
 Use `reach` as a Strata expression. A rail shares a level and checks blockers strictly between the two columns. Supply more pairs to allow additional lines. The game decides whether endpoints may coincide or be occupied. The grid assumes both positions are inside the declared spans. Use `grid.offsets` for one bounded offset pattern and `grid.patterns` for a pattern or ordered list including lines registered here.
 
-For a half turn, supply `halfTurn(amount, item)` to `grid:match`. Return the amount or its negation, applying the same sign to both axes. Symmetric sets can skip rotation. [Chess](../examples/chess/rules/geometry.lua) lets the occupying side determine the sign only for relative patterns.
+For a half turn, supply `halfTurn(amount, item)` to `grid:match`. Return the amount or its negation, applying the same sign to both axes. Symmetric sets can skip rotation. [Chess](../examples/chess/rules/threats.lua) lets the occupying side determine the sign only for relative patterns.
 
 Assign dense codes starting at one. Keep them stable when saves depend on them. `tools.code(loader)` returns 1 and `tools.items()[1]` returns the same definition. A lookalike with the same name cannot stand in for the registered definition.
 
@@ -145,7 +145,7 @@ This checks presence in the installed program. The game still determines when a 
 
 ## Inspect an input before building
 
-Use `Chess.Move.Advance:describe().inputs` in the chess project. Its `distance` entry exposes the integer bounds, optionality and literal type. Its `requires.choices[1]` is the original condition declaration. Changing this returned description cannot edit the constructor. `Chess.Piece:describe().inputs.relative.default` is false. `Q.Parameter.describe(check)` exposes the same information for a single validator. A custom check with no declared metadata reports `kind="custom"`. The description does not predict arbitrary Lua results or live legality.
+Use `Chess.Move.Advance:describe().inputs` in the chess project. Its `offset` entry requires a pair of integers. Its `requires.choices[1]` is the original condition declaration. Changing this returned description cannot edit the constructor. `Chess.Piece:describe().inputs.relative.default` is false. `Q.Parameter.describe(check)` exposes the same information for a single validator. A custom check with no declared metadata reports `kind="custom"`. The description does not predict arbitrary Lua results or live legality.
 
 ## Keep the argument attached to its use
 
@@ -192,7 +192,7 @@ if use.requires then
 end
 ```
 
-`derive("requires")` resolves this use's actual declaration and calls its builder with the composition context. To adapt a declaration to a different role, pass a function that receives the declaration and returns a Strata expression or step. For a list, use `derive("requires."..i, adapt)` for each position. The enclosing assembler gets the same function. Chess [binds the capture pattern](../examples/chess/rules/attack_move.lua) when it builds the common attack test.
+`derive("requires")` resolves this use's actual declaration and calls its builder with the composition context. To adapt a declaration to a different role, pass a function that receives the declaration and returns a Strata expression or step. For a list, use `derive("requires."..i, adapt)` for each position. The enclosing assembler gets the same function. Chess [binds the capture pattern](../examples/chess/rules/steps.lua) when it builds the common attack test.
 
 Keep the returned instruction in the result. Wrapping it in a larger expression is supported. Reading the field, mutating a derived guard, dropping a returned part or substituting another site's guard can fail during composition or book compilation. A complete check requires publishing the assembled programs with their graph. See [repeated restrictions](../tests/integration/restrictions.lua) and [Strata's contract](../libs/strata/docs/symbols.md#bind-named-declaration-inputs).
 
@@ -257,22 +257,24 @@ The chess example assigns each initial occupant a match-local unit number. Castl
 
 ### Two ways to reach one square
 
-A chess piece without a movement list uses its attack pattern and the game's ordinary movement rules. A list supplies its own alternatives. No match makes the destination unavailable. Two matching automatic alternatives are a conflict. The diagnostic names the owner and both uses. Refine the conditions if the overlap is accidental. When a player should decide which matching use runs, set `chooseMovement = true` on that piece. The [rook fixture](../tests/integration/movers.lua) adds these fields to its standard declaration before the catalog is built.
+Only declared abilities can authorize a move. Travel enters an empty square. Attack threatens its pattern and can displace an enemy there. No match makes the destination unavailable. Two matching automatic alternatives are a conflict. The diagnostic names the owner and both uses. Refine the conditions if the overlap is accidental. When a player should decide which matching use runs, set `chooseMovement = true` on that piece. The [rook fixture](../tests/integration/movers.lua) adds these fields to its standard declaration before the catalog is built.
 
 ```lua
 spec.relative = true
 spec.chooseMovement = true
 spec.movement = {
-    Chess.Move.Travel {},
+    Chess.Move.Travel {pattern=Chess.grid.orthogonal},
     Chess.Move.Advance {
         offset = {0,2},
+        jump = true,
         requires = Chess.OnStartingRank,
         grants = Chess.EnPassantVulnerability,
     },
+    Chess.Move.Attack {pattern=Chess.grid.orthogonal},
 }
 ```
 
-`Travel` uses the rook's existing attack lines, including blockers. The advance has no `through` condition, so it can jump over a blocker. Only the advance offers the reply. [The move choice](../examples/chess/rules/choice.lua) uses the list position as the option. Strata checks each proposal and records the actual application. Reordering a list can change the meaning of saved inputs. Give rule variants their own save format.
+Travel follows clear orthogonal lines. The advance explicitly allows a jump. Only the advance offers the reply. [The move choice](../examples/chess/rules/choice.lua) uses the list position as the option. Strata checks each proposal and records the actual application. Reordering a list can change the meaning of saved inputs. Give rule variants their own save format.
 
 Standard chess keeps the three inputs `source, target, promotion`. A variant with selectable movement uses `source, target, option, promotion`. Zero means automatic movement or no promotion in the respective slot. [The combined variant](../tests/integration/independent_choices.lua) selects the movement and replacement independently on both sides. Each full proposal passes through the original Move checks. Give older experimental variants with a different command signature their own save format.
 

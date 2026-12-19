@@ -5,15 +5,16 @@ local S = require("lua.standard.symbols")
 package.path = package.path..";examples/chess/?.lua"
 local Chess = require("chess")
 local B = require("rules.board")
-require("pieces.standard")(Chess,function(name,spec)
+Chess.Piece:variant(function(name,spec)
     if name~="Rook" then return end
     spec.relative = true
     spec.chooseMovement = true
     spec.movement = {
-        Chess.Move.Travel {},
+        Chess.Move.Travel {pattern=Chess.grid.orthogonal},
         Chess.Move.Advance {
-            offset={0,2},requires=Chess.OnStartingRank,grants=Chess.EnPassantVulnerability,
+            offset={0,2},jump=true,requires=Chess.OnStartingRank,grants=Chess.EnPassantVulnerability,
         },
+        Chess.Move.Attack {pattern=Chess.grid.orthogonal},
     }
 end)
 local game = require("game")
@@ -51,7 +52,7 @@ local function choose(match,from,to,option)
     assert(actual.movement==Chess.Rook.movement[option].definition.name)
     assert(actual.option==option and actual.promotion==0 and actual.unit==from)
     assert(actual.site=="movement."..option and actual.site==match.view.moves[1].site)
-    assert(match.view.quiet==10 and match.session:get(to,"kind")==B.rook)
+    assert(match.view.quiet==10 and Chess.Occupant.read(match.session,to,"kind")==B.rook)
     return inspect(match.session,1,Chess.Rook,option)
 end
 
@@ -60,7 +61,7 @@ local function captured(s,from,to,reply,destination)
     local capture = inspect(s,2,Chess.Pawn,4)
     assert(leap.inputs.unit==from and capture.inputs.unit==reply)
     assert(capture.inputs.consumed==leap.event and leap.inputs.grant==destination)
-    assert(s:get(to,"unit")==0 and s:get(destination,"unit")==reply)
+    assert(Chess.Occupant.read(s,to,"unit")==0 and Chess.Occupant.read(s,destination,"unit")==reply)
     assert(s:get(1,"grant")==0 and s:get(1,"ep")==1)
 end
 

@@ -30,7 +30,7 @@ local function fragment(piece)
     if built.name and (built.body or built.kind=="fact") and built.kind then
         return {definitions={built}}
     end
-    assert(built.definitions or built.rules or built.fields or built.routes or built.records or built.expose,
+    assert(built.definitions or built.rules or built.fields or built.routes or built.takebacks or built.records or built.expose,
         "expected rulebook fragment from "..piece.id)
     return built
 end
@@ -52,6 +52,11 @@ return function(setup, ...)
             for _, item in ipairs(sequence(piece[family] or {},family)) do table.insert(output[family], item) end
         end
         for _,rule in ipairs(sequence(piece.rules or {},"rules")) do placeRule(output.rules,rule) end
+        for name,scope in pairs(piece.takebacks or {}) do
+            output.takebacks=output.takebacks or {}
+            assert(not output.takebacks[name],"duplicate takeback "..name)
+            output.takebacks[name]=scope
+        end
         for collection,rows in pairs(piece.records or {}) do
             local target=output.records[collection] or {}
             output.records[collection]=target

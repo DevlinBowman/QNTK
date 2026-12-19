@@ -94,7 +94,7 @@ static int rejected_scope(void) {
     CHECK(before && st_save(before,NULL,0,&n));
     char *data=malloc(n);
     CHECK(data && st_save(before,data,n,&n));
-    CHECK(!st_define_record(g,"Takeback","broken",NULL,0));
+    CHECK(!st_define_takeback(g,"broken",NULL,0));
     st_session *after=st_open(g);
     CHECK(after);
     st_session *restored=st_restore(after,data,n);

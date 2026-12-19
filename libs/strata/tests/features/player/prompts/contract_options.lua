@@ -19,8 +19,17 @@ assert(not pcall(menu,"stop"))
 local game=graph:compile({entities={{id=1},{id=2}},definitions={
     D.fact("Arrived","parcel:int"),
     D.command(owner,"parcel:int",{step}),
+    D.command("Manual","",{},"int",a.prompt("OptionsFor.route",a.ref(2),1,2)),
 }})
 local s=require("lua.strata").open(arg[1],game)
+
+-- The prompt text and range alone cannot identify a menu invocation.
+local manual=s:fork()
+assert(manual:submit(1,"Manual",{}))
+manual=C.recover(manual)
+local plain=assert(manual:pending(2))
+assert(plain.name=="OptionsFor.route" and plain.options==nil)
+assert(manual:answer(2,plain,2)==2)
 assert(s:submit(1,"Dispatch",{27}))
 s=C.recover(s)
 local request=assert(s:pending(2))

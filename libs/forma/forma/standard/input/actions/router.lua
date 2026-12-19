@@ -105,8 +105,7 @@ end
 function Router:release(owner,key)
     self.devices:release(owner,key)
     if not self:sync() then return end
-    local item = self.focus.nav:resolve()
-    if item then self.gesture:finish(owner,key,center(item)) end
+    self.gesture:finish(owner,key)
     self:sync()
 end
 

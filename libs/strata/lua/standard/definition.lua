@@ -78,7 +78,7 @@ local annotate=transformations.annotate
 -- A proposal admits its inputs before exposing a single intervention point.
 -- Keep the split explicit even when the action contains no permission costs.
 function D.proposal(name,params,checks,apply,result,value)
-    local body={unpack(sequence(checks,"proposal checks"))}
+    local body={unpackValues(sequence(checks,"proposal checks"))}
     body[#body+1]={op="admitted"}
     for _,step in ipairs(sequence(apply,"action steps")) do body[#body+1]=step end
     local definition=D.procedure(name,params,body,result,value)

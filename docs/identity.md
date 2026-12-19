@@ -33,6 +33,12 @@ A square can survive a turn. Its available actions change. If a player selects e
 7. **Failure.** Conflicts, missing choices and stale input fail without guessing the user's next choice. Disconnect, loss of application focus and cancellation end held input. A delayed release cannot commit a retired operation.
 8. **Verification.** Change the declaration once and compare observable behavior through each supported route. Exercise rejection and interruption as well as success.
 
+## Independent agreement tests for authored identity
+
+Keep independent agreement tests as a permanent architectural requirement. An authoring feature that establishes an identity is complete only when tests demonstrate that compilation, execution, querying, inspection, restoration and replay all preserve that identity within its declared lifetime.
+
+Derive the expected identity from the authored example. Check each stage independently against that expectation. Two consumers can agree on the same wrong answer if they share a lookup. The tests must catch a lost or misattributed identity even when the gameplay outcome stays the same.
+
 ## Evidence and limits
 
 [Framework checks](../qntk/tests/matches.lua) exercise independent matches, recovery, prompts and answer substitution. [Identity checks](../examples/chess/tests/identity.lua) cover typed alternatives, equivalent-looking rows, stale actions and cross-device intent. [Device checks](../examples/chess/tests/devices.lua) compare serialized results and exercise held input and handoff.

@@ -1,5 +1,25 @@
 # What works in Strata
 
+[Read-only field queries](audit/ownership.md#read-only-field-queries) can use the admitted field directly when no rule or history consumer needs the nested call. Commands still record the original definitions. [Grid search](audit/ownership.md#indexed-grid-candidates) follows command guards and pair queries to select [indexed grid candidates](../tests/features/space/grid/contract_candidates.lua). It recognizes standard pattern and offset expressions including those inside advances. Unrecognized alternatives preserve all cells. Chess2 uses this for Move and AttackRange. Promotion choices and final command probes still belong to the game’s projection.
+
+[Grid departures](audit/ownership.md#grid-departures) preserve the last coordinates. Indexed `At` expressions can use the same zone and result type as grid projections.
+
+[CanAdvance](audit/ownership.md#fixed-grid-lines) checks an offset on a material grid. Games can use it in their own movement queries and admission checks. It does not transfer the occupant.
+
+[Intermediate offsets](audit/ownership.md#fixed-grid-lines) now serve both advance path restrictions and castling clearance. They describe straight displacements only.
+
+[One grid declaration](audit/ownership.md#fixed-grid-lines) supplies indexed cells, patterns and optional moving members. The named geometry constructor remains available.
+
+[Fixed grid lines](audit/ownership.md#fixed-grid-lines) share coordinate setup and clear-line queries. A scanner and Chess use the same patterns. Catalog code lookup returns a single value when passed directly as the final query argument.
+
+[Game-scoped Things](audit/ownership.md#game-scoped-things) bind named tables to existing Concept declarations. Setup decides which instances exist.
+
+The [standard library by purpose](../docs/standard-calls.md) exposes scoped and direct names through the [same implementations](audit/ownership.md#standard-library-names). The list covers exported functions. A returned object's methods stay on that object.
+
+[Takeback registration](audit/ownership.md#what-grants-permission-to-retract-a-command) separates executable scopes from inert records. [Payment admission](audit/ownership.md#which-charges-compete-for-one-balance) checks concurrent charges against their shared storage and preserves the separate operations on receipts.
+
+[Option labels](../tests/features/player/prompts/contract_options.lua) follow the procedure that issued the pending request. The regression covers a manual prompt sharing a menu’s exact name and range across a fork and restore.
+
 [Named fact inputs and instruction lists](../docs/symbols.md#compose-instructions-and-publish-named-fields) use existing signatures and checked instructions. [Chess](../../../examples/chess/rules/play.lua) composes the move this way. Its v6 query definitions can be shared by callers while still lacking a catalog owner. A shared definition alone does not establish application identity.
 
 [Conditional facts](audit/ownership.md#conditional-facts) let a game declare what an operation publishes before changing state. The catalog derives the output signature and records the checked application. Computed output types and intervention timing remain outside this constructor.

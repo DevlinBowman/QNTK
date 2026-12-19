@@ -53,13 +53,13 @@ C.unchanged("outside scope",closed,saved)
 C.recover(closed)
 
 -- Permitting traversal of the closing fact changes the required history.
-setup.records.Takeback.Changes.facts.End=true
+setup.takebacks.Changes.facts.End=true
 local function refused()
     local ok,issues=engine.check(arg[1],setup)
     C.equal("insufficient history",ok,false)
     assert(issues[1].message:find("takeback verification",1,true),issues[1].message)
 end
 refused()
-setup.records.Takeback.Changes.facts.End=nil
+setup.takebacks.Changes.facts.End=nil
 table.insert(setup.definitions,D.command("Revert","",{a.retract("Edit",a.history("Edit"))}))
 refused()

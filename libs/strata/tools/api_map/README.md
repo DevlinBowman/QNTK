@@ -5,9 +5,13 @@ Edit [the task descriptions](../../docs/handbook/map.md) once. The handbook, pri
 Run from the Strata root with Python 3.10 or later and LuaJIT. The printable guide uses ReportLab and Pillow. The full handbook uses the existing Pandoc and Typst pipeline.
 
 ```sh
+python3 -B tools/api_map/standard.py
+python3 -B tools/api_map/standard.py --check
 python3 -B tools/api_map/build.py --pdf
 python3 -B tools/manual/build.py docs/Strata-Handbook.pdf
 ```
+
+The [scope definitions](../../lua/standard/authoring/scopes.lua) group public families by purpose. The [direct calls](../../docs/standard-calls.md), LuaLS completions and searchable map all use that grouping. Run `standard.py` after changing the exports, then use `--check` to verify that the files match.
 
 Omit `--pdf` for just the offline HTML. Keep the file in `docs/` for source links. The directory extracts Lua parameter names from the callable exports selected in [exports.lua](exports.lua) and reads C prototypes from [the header](../../include/strata.h). Aliases are counted separately. Lua argument names describe the implementation and cannot establish requiredness, visibility or live legality.
 

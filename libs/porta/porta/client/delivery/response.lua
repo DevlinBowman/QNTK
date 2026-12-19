@@ -10,7 +10,7 @@ local function decision(link, response, data)
     end
     if link.current and link.current.generation == response.generation
         and link.current.revision ~= state.revision then return nil, "inconsistent revision" end
-    return true, nil, data
+    return true
 end
 
 return function(link, request, response)
@@ -35,8 +35,12 @@ return function(link, request, response)
     if response.reason then return true end
     if request.kind == "read" then
         local data, reason = Projection.expand(link, request, response)
-        if reason then return nil, reason end
-        return decision(link, response, data)
+        local valid, problem = decision(link, response, data)
+        if not valid then
+            local retry = response.patch and request.base ~= nil and not request.recover
+            return nil, reason or problem, nil, retry
+        end
+        return true, nil, data
     end
     if response.generation ~= request.generation then return nil, "stale response" end
     if response.value and response.value.revision and response.value.revision ~= request.revision then

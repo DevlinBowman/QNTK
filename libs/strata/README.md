@@ -4,7 +4,7 @@ Strata is a library for authoring and enforcing game rules. You define the conce
 
 Strata evaluates those declarations against the current match. It applies accepted changes, enforces declared constraints and maintains a history your rules can query. Your application supplies player decisions and presents the results.
 
-[A note from the author](docs/authors-note.md) · **[Get started](docs/start.md)** · **[Authoring Handbook](docs/handbook/README.md)** · [Subject index](docs/handbook/index.md) · [Documentation](docs/README.md) · [Examples](../../examples/strata/README.md)
+[A note from the author](docs/authors-note.md) · **[Get started](docs/start.md)** · **[Standard library by purpose](docs/standard-calls.md)** · **[Authoring Handbook](docs/handbook/README.md)** · [Subject index](docs/handbook/index.md) · [Documentation](docs/README.md) · [Examples](../../examples/strata/README.md)
 
 **[Current design goal](engineering/goal/README.md)** · **[Normative implementation guide](engineering/goal/implementation-guide.md)** · [Approved design](engineering/goal/engine-design.md) · [Composition checks](engineering/audit/design-tests.md#composition-checks-for-every-family)
 

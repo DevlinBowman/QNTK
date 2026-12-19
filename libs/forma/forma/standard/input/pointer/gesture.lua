@@ -9,7 +9,9 @@ function Gesture.new(pointer, options)
     options = options or {}
     local threshold = options.threshold or 8
     assert(threshold > 0 and threshold < math.huge, "invalid drag threshold")
+    local function pick(x,y) return pointer:pick(x,y) end
     return setmetatable({ pointer = pointer, stream = options.stream or "pointer",
+        resolve = options.resolve or pick,
         threshold = threshold, hold = options.hold or math.huge, grab = options.grab }, Gesture)
 end
 
@@ -28,7 +30,7 @@ end
 
 function Gesture:press(x,y)
     self:cancel()
-    local key, owner, b = self.pointer:pick(x,y)
+    local key, owner, b = self.resolve(x,y)
     if not owner then return end
     self.config = Drag.config(owner)
     if not self.config or self.config.capture~="on_claim" then
@@ -81,12 +83,12 @@ function Gesture:release(x,y)
     local pose = self:pose()
     if self.claim then self.claim:release() end
     finish(self)
-    local _, _, target = self.pointer:pick(x,y)
-    if phase == "drag" then return "drop", source, target, pose end
-    if not same(source,target) then
+    local _, _, destination = self.resolve(x,y)
+    if phase == "drag" then return "drop", source, destination, pose end
+    if not same(source,destination) then
         return "cancelled", source
     end
-    return phase == "hold" and "hold" or "click", source, target
+    return phase == "hold" and "hold" or "click", source, destination
 end
 
 return Gesture

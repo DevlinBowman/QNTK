@@ -1,10 +1,11 @@
 # QNTK examples
 
-Start in the [QNTK checkout](../README.md). Chess and Relay use the framework. Each library has its own directory here for demonstrations that use its public API directly.
+Start in the [QNTK checkout](../README.md). Chess, Chess2 and Relay use the framework. Each library has its own directory here for demonstrations that use its public API directly.
 
 | Example | What to try | Run from the checkout root |
 | --- | --- | --- |
 | [Chess](chess/README.md) | Play a turn, preview choices and undo a move | `./bin/qntk examples/chess` |
+| [Chess2](chess2/README.md) | Play the Strata rulebook with the Chess screen | `./bin/qntk examples/chess2` |
 | [Relay](relay/README.md) | Interrupt a payment and resume a private response | `./bin/qntk examples/relay` |
 | [Lantern Court](forma/lantern_court/scene.lua) | Pick a tile, move the courier and switch palettes | `love examples/forma/lantern_court` |
 | [Switchboard](forma/switchboard/game.lua) | Turn on all five switches with pointer or keyboard input | `love examples/forma/switchboard` |

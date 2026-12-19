@@ -52,7 +52,7 @@ local function constructor(symbol,checks)
     return tool
 end
 
-local function concept(symbol,checks)
+local function concept(symbol,checks,things)
     local tool = constructor(symbol,checks)
     function tool.check(value,path)
         assert(matches(value,symbol),path.." expected "..symbol.name)
@@ -67,7 +67,7 @@ local function concept(symbol,checks)
             items[id],codes[item] = item,id
         end
         local function code(item)
-            return assert(codes[item],"unregistered "..symbol.name)
+            return (assert(codes[item],"unregistered "..symbol.name))
         end
         local function definitions()
             local result = {}
@@ -76,11 +76,13 @@ local function concept(symbol,checks)
         end
         return args.exports(symbol.name.." catalog.",{code=code,items=definitions})
     end
+    if things then things(tool) end
     local function construct(_,name)
         assert(type(name)=="string",symbol.name.." expected a definition name")
         return args.call(name,function(values)
             local contract = validate(checks,values,name)
             contract.extends = symbol
+            if things then return require("lua.symbol").thing(name,contract) end
             return Symbols.define("Concept",name,contract)
         end)
     end
@@ -150,6 +152,16 @@ local function Concept(name)
     end)
 end
 
+-- A Thing is a nominal Concept owned by this game's catalog.
+local function Thing(game,name)
+    return args.call(name,function(fields)
+        assert(not fields.build,"build belongs to an action")
+        assert(fields.classification==nil,"reserved Thing field classification")
+        local family = require("lua.symbol").thing(name,{})
+        return concept(family,schema(nil,fields),require("lua.standard.authoring.thing")(game))
+    end)
+end
+
 local function Action(name)
     return args.call(name,function(fields)
         local checks = schema(nil,fields,true)
@@ -158,4 +170,4 @@ local function Action(name)
     end)
 end
 
-return args.exports("S.",{Concept=Concept,Action=Action})
+return args.exports("S.",{Concept=Concept,Thing=Thing,Action=Action})

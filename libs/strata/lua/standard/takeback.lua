@@ -3,6 +3,7 @@
 local sequence=require("lua.sequence")
 local a=require("lua.author")
 local S=require("lua.symbol")
+local unpackValues=table.unpack or rawget(_G,"unpack")
 local M={}
 
 local function names(values)
@@ -28,12 +29,12 @@ function M.scope(name,spec)
         subjects[index]=assert(change.subject,"missing takeback subject")
         bind(record,change,index)
     end
-    local scope={records={Takeback={[name]=record}}}
+    local scope={takebacks={[name]=record}}
     local function attempt(command,inverse)
         command=S.name(command)
         assert(record.commands[command],"unknown takeback command "..command)
         return {op="takeback",member=name,name=command,value=inverse and 1 or 0,
-                inputs={a.history(command),unpack(subjects)}}
+                inputs={a.history(command),unpackValues(subjects)}}
     end
 
     function scope:undo(command)
@@ -48,7 +49,7 @@ function M.scope(name,spec)
             local test=a.eq(a.arg(key),a.sub(0,a.last(command,key)))
             match=match and a.both(match,test) or test
         end
-        local steps={unpack(sequence(checks or {},"inverse checks"))}
+        local steps={unpackValues(sequence(checks or {},"inverse checks"))}
         steps[#steps+1]=attempt(command,true)
         return a.when(a.is_event(command,a.history(command)),{
             a.when(assert(match,"missing inverse component"),steps),

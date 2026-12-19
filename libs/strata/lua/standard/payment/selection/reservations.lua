@@ -1,38 +1,19 @@
--- Reserve preselected objects first. A private choice is offered only when
--- the other slots can still be filled with distinct remaining subjects.
+-- Check the final priced amounts against bound accounts and reserve distinct
+-- subjects before offering a private choice that could exhaust another slot.
 local a=require("lua.author")
 local Symbol=require("lua.symbol")
 local products=require("lua.standard.payment.selection.products")
 local M={}
 local reserved=a.var("payment.reserved")
 
--- A field or single-account symbolic query identifies the same balance
--- across spending methods. More complex expressions can name a pool.
-function M.claim(spec,term)
-    local balance=spec.balance
-    local field=type(balance)=="table" and balance.op=="get"
-    local pool=field and "field."..Symbol.name(balance.name,"Field") or "method."..Symbol.name(term.operation,"Operation")
-    local account=field and balance.inputs[1] or term.supplier
-    if type(balance)=="table" and balance.op=="call" and Symbol.is(balance.name,"Query")
-        and #balance.inputs==1 and type(balance.name.params)=="string" and balance.name.params:match(":ref%s*$") then
-        pool="query."..balance.name.name
-        account=balance.inputs[1]
-    end
-    if spec.pool~=nil then
-        assert(type(spec.pool)=="string" and #spec.pool>0,"invalid resource pool")
-        pool="named."..spec.pool
-    end
-    return {pool=pool,account=spec.account or account,amount=term.amount,limit=balance}
-end
-
-local function reserve(self,claim)
-    local group=self.byPool[claim.pool]
+local function reserve(self,balance,amount)
+    local group=self.byPool[balance.pool]
     if not group then
         group={}
-        self.byPool[claim.pool]=group
+        self.byPool[balance.pool]=group
         self.groups[#self.groups+1]=group
     end
-    group[#group+1]=claim
+    group[#group+1]={account=balance.account,limit=balance.limit,amount=amount}
 end
 
 function M.new()
@@ -40,7 +21,7 @@ function M.new()
 end
 
 function M:add(index,term,checks)
-    if term.claim then reserve(self,term.claim) end
+    if term.balance then reserve(self,term.balance,term.amount) end
     if term.kind=="selection" then
         local key="payment."..index
         self.slots[#self.slots+1]={key=key,term=term,prompt=Symbol.name(term.operation,"Operation")..".select"}

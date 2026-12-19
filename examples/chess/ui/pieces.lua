@@ -10,7 +10,7 @@ local square = {x=0,y=0,w=80,h=80}
 local frames = {width=16,height=16,columns=4,count=8}
 local corner = {x=3,y=3,w=36,h=36}
 local catalog = F.assets {name="chess.pieces"}
-local definitions = require("pieces.catalog").items()
+local definitions = require("chess").Piece:items()
 local pieces = {}
 for kind,name in ipairs(B.pieceNames) do
     local appearance = definitions[kind].appearance

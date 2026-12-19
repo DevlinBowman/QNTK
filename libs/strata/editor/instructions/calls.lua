@@ -1,0 +1,32 @@
+---@meta
+-- Give core instruction builders operand names and describe the reads and writes they request.
+---@class StrataInstructionsCalls
+---@field get fun(subject: StrataValue, field: StrataName): StrataExpression # Read a field on the subject at execution time.
+---@field set fun(id: StrataValue, field: StrataName, value: StrataValue): StrataExpression # Write a field on the specified entity.
+---@field arg fun(key: string): StrataExpression # Read a named program input.
+---@field var fun(key: string): StrataExpression # Read a local binding.
+---@field let fun(key: string, value: StrataValue): StrataExpression # Bind the evaluated value to a local name.
+---@field actor fun(): StrataExpression # Read the acting participant.
+---@field ref fun(id: integer): StrataExpression # Refer to an entity by its numeric identity.
+---@field invoke fun(name: StrataName, ...: StrataValue): StrataExpression # Invoke a program by name or declaration.
+---@field guard fun(value: StrataValue, why: string, parameter?: string): StrataExpression # Reject a false condition with a reason.
+---@field when fun(condition: StrataValue, steps: StrataExpression[]): StrataExpression # Execute the steps only when the condition holds.
+---@field nth fun(items: StrataValue, index: StrataValue): StrataExpression # Select an item by its one-based index.
+---@field count fun(items: StrataValue): StrataExpression # Read the list length.
+---@field filter fun(list: StrataValue, key: string, test: StrataValue): StrataExpression # Keep each item for which the test succeeds.
+---@field any fun(list: StrataValue, key: string, test: StrataValue): StrataExpression # Test whether at least one item matches.
+---@field and_then fun(test: StrataValue, more: StrataValue): StrataExpression # Evaluate the second expression only if the first succeeds.
+---@field add StrataBinary # Add two integer expressions.
+---@field sub StrataBinary # Subtract the right operand from the left.
+---@field mul StrataBinary # Multiply two integer expressions.
+---@field div StrataBinary # Divide the left integer by the right.
+---@field min StrataBinary # Select the smaller value.
+---@field max StrataBinary # Select the larger value.
+---@field eq StrataBinary # Test two values for equality.
+---@field lt StrataBinary # Test whether the left value is smaller.
+---@field both StrataBinary # Require both conditions. Use and_then for a guarded read.
+---@field either StrataBinary # Accept either condition.
+---@field negate fun(value: StrataValue): StrataExpression # Negate a boolean expression.
+---@field abs fun(value: StrataValue): StrataExpression # Take the absolute value of an integer.
+---@field lookup fun(field: StrataName, value: StrataValue): StrataExpression # Find entities with a matching field value.
+---@field lookup_pair fun(field: StrataName, value: StrataValue, other: StrataName, match: StrataValue): StrataExpression # Find entities matching both field values.

@@ -12,15 +12,27 @@ function Gesture.new(focus,profile)
     local self = setmetatable({focus=focus,input=focus.input},Gesture)
     self.capture = Capture.new(focus.pointer,{
         threshold=profile.drag,hold=profile.hold,
+        resolve=function(x,y)
+            if self.active.pointer then return focus.pointer:pick(x,y) end
+            local id,item = self:target(x,y)
+            return id,item and item.owner,item
+        end,
         grab=function(source,x,y) return self:grab(source,x,y) end,
     })
     return self
 end
 
+-- Coordinates measure travel for every device. Only a pointer picks by location.
+function Gesture:target(x,y)
+    if self.active.pointer then return self.focus:pick(x,y) end
+    local item = self.focus.nav:resolve()
+    return item and item.key,item
+end
+
 function Gesture:grab(source,x,y)
     local held = self.active
     held.grabbed = self.input.grab and self.input:grab(source.key,held.action) or false
-    if held.grabbed then self.focus:point(self.focus:pick(x,y)) end
+    if held.grabbed then self.focus:point(self:target(x,y)) end
     return held.grabbed and held.pointer
 end
 
@@ -31,9 +43,9 @@ end
 
 function Gesture:start(action,owner,key,item,x,y,pointer)
     if self.active or not item then return end
-    if not self.capture:press(x,y) then return end
-    if not same(self.capture.source,item) then return self:cancel() end
     self.active = {action=action,owner=owner,key=key,source=item,x=x,y=y,pointer=pointer}
+    self.capture:press(x,y)
+    if not same(self.capture.source,item) then self:cancel() end
 end
 
 function Gesture:move(x,y,dt)
@@ -57,8 +69,9 @@ end
 function Gesture:finish(owner,key,x,y)
     local held = self.active
     if not held or held.owner~=owner or held.key~=key then return end
+    if not held.pointer then x,y = held.x,held.y end
     local phase,_,released,pose = self.capture:release(x,y)
-    local id,target = self.focus:pick(x,y)
+    local id,target = self:target(x,y)
     self.active = nil
     if phase=="drop" and held.grabbed and not target and not released then
         return reject(self.input,held,pose)

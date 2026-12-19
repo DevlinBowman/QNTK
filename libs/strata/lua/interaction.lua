@@ -174,6 +174,19 @@ local function projections(Session, ok, number)
 
 end
 
+-- Only the procedure issuing this request can supply its option labels.
+local function prompt(session,request)
+    local name=ffi.string(request.name)
+    if not session:has_record("Selection",name) then return name end
+    local parent=session:entry(tonumber(request.id)).parent
+    if parent==0 then return name end
+    local owner=session:entry(parent)
+    if owner.kind~="begin" or owner.name~=name then return name end
+    local record=session:record("Selection",owner.name)
+    if record.mode=="options" then return record.prompt,record.options end
+    return name
+end
+
 local function decisions(Session,ok,number)
     function Session:pending_actor()
         local actor=ffi.new("int32_t[1]")
@@ -190,11 +203,7 @@ local function decisions(Session,ok,number)
         ok(self.lib,self.lib.st_pending_work(self.handle,number(actor),work))
         local events=q.list~=0 and ok(self.lib,self.lib.st_pending_kind(self.handle,number(actor)))==ffi.C.ST_EVENT_LIST
         local policy=ok(self.lib,self.lib.st_pending_requirement(self.handle,number(actor)))
-        local name,options=ffi.string(q.name)
-        if name:match("^Options%.") or name:match("^OptionsFor%.") then
-            local found,record=pcall(self.record,self,"Selection",name)
-            if found and record.mode=="options" then name,options=record.prompt,record.options end
-        end
+        local name,options=prompt(self,q)
         return {requirement=policy==ffi.C.ST_MAY and "may" or "must",id = tonumber(q.id), revision = tonumber(q.revision), name = name,options=options,kind=events and "event" or nil,
             event=self:event(tonumber(q.id)),
             declineOnly = policy==ffi.C.ST_MAY and q.list==0 and q.low>q.high or nil,

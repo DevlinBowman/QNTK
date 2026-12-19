@@ -67,7 +67,7 @@ The distinction that makes this possible is **capability and designation**. The 
 
 **Organize the project around the questions a game developer asks.** Start small. Split a module when it acquires a distinct responsibility or becomes difficult to navigate. Several related definitions can share a file.
 
-Here is one possible layout for a growing game. These names are conventions. The [chess example](../examples/chess/README.md) keeps its small vocabulary in `chess.lua` and its piece declarations in `pieces/standard.lua`.
+Here is one possible layout for a growing game. These names are conventions. The [chess example](../examples/chess/README.md) keeps its small vocabulary in `chess.lua` and its piece declarations in `data/pieces.lua`.
 
 ```text
 my-game/
@@ -198,7 +198,7 @@ assert(cells[2][1] == 1 and cells[2][2] == 5)
 
 The tool author defines Advance once. The piece author supplies two uses. Both start at (3, 4), so the destinations are (3, 5) and (1, 5). Change only the second offset to `{2, 1}`. The first result stays put and the second becomes (5, 5). Update the second assertion to check that prediction.
 
-This exercise computes values during setup. A live game needs to evaluate the current position. Compare the [chess Advance builder](../examples/chess/rules/advance.lua), which constructs Strata expressions, with the [piece declarations](../examples/chess/pieces/standard.lua), which supply the offsets and conditions. The [authoring reference](../docs/authoring.md#keep-the-argument-attached-to-its-use) explains how to bind values to executable instructions.
+This exercise computes values during setup. A live game needs to evaluate the current position. Compare the [chess Advance builder](../examples/chess/rules/advance.lua), which constructs Strata expressions, with the [piece declarations](../examples/chess/data/pieces.lua), which supply the offsets and conditions. The [authoring reference](../docs/authoring.md#keep-the-argument-attached-to-its-use) explains how to bind values to executable instructions.
 
 ## 6. Preserve meaning
 
@@ -269,16 +269,18 @@ The [headless rook variant](../tests/integration/movers.lua) adds two movement a
 spec.relative = true
 spec.chooseMovement = true
 spec.movement = {
-    Chess.Move.Travel {},
+    Chess.Move.Travel {pattern=Chess.grid.orthogonal},
     Chess.Move.Advance {
         offset = {0, 2},
+        jump = true,
         requires = Chess.OnStartingRank,
         grants = Chess.EnPassantVulnerability,
     },
+    Chess.Move.Attack {pattern=Chess.grid.orthogonal},
 }
 ```
 
-From d2, both routes can reach d4. Travel uses the existing rook lines. Advance requires the starting rank and has no clear-path condition, so it can leap over a blocker. A player choosing d4 on a clear board still has a decision to make.
+From d2, both routes can reach d4. Travel uses the existing rook lines. Advance requires the starting rank and explicitly permits jumping over a blocker. A player choosing d4 on a clear board still has a decision to make.
 
 | Follow the play | What to check |
 | --- | --- |

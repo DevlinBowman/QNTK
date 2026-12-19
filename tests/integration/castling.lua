@@ -10,29 +10,31 @@ local a = require("lua.author")
 
 local function variant(name,spec)
     if name~="King" then return end
-    spec.attacks = Q.Offsets "TwoFiles" {{2,0},{-2,0}}
+    local pattern = Q.Offsets "TwoFiles" {{2,0},{-2,0}}
+    local travel = Chess.Move.Travel {pattern=pattern}
+    spec.movement[1] = travel
     if mode=="manual" then
         spec.chooseMovement = true
-        spec.movement = {Chess.Move.Castle {},Chess.Move.Travel {}}
+        spec.movement = {Chess.Move.Castle {},travel}
     elseif mode=="guard" or mode=="unsupported" then
         local custom = Chess.Move:define "CautiousTravel" {
             build=function(_,context)
                 local field = mode=="guard" and "steps" or "stepz"
-                return {allowed=context.attacks,[field]={a.guard(false,"blocked by CautiousTravel")}}
+                return {allowed=context.grid:offset({2,0}),[field]={a.guard(false,"blocked by CautiousTravel")}}
             end,
         }
         spec.movement = {custom {}}
     end
 end
-require("pieces.standard")(Chess,variant)
+Chess.Piece:variant(variant)
 local both = "4k3/p7/8/8/8/8/8/4K2R w K - 0 1"
 
 local function inspect(s,piece,corner,middle,action)
     local event = s:occurrence(s:events("KingStep")[1])
     assert(event.application.definition==action.symbol.id)
-    assert(s:get(corner,"unit")==(action==Chess.Move.Castle and 0 or corner))
-    assert(s:get(middle,"unit")== (action==Chess.Move.Castle and corner or 0))
-    assert(s:get(piece,"kind")==B.king)
+    assert(Chess.Occupant.read(s,corner,"unit")==(action==Chess.Move.Castle and 0 or corner))
+    assert(Chess.Occupant.read(s,middle,"unit")== (action==Chess.Move.Castle and corner or 0))
+    assert(Chess.Occupant.read(s,piece,"kind")==B.king)
 end
 
 local function play(fen,from,to,corner,middle,choice,action)
@@ -45,8 +47,8 @@ local function play(fen,from,to,corner,middle,choice,action)
         assert(#ui.order==2 and ui:activate(choice))
     end
     inspect(m.session,id(to),id(corner),id(middle),action)
-    assert(m:undo() and m.session:get(id(corner),"unit")==id(corner))
-    assert(m.session:get(id(middle),"unit")==0)
+    assert(m:undo() and Chess.Occupant.read(m.session,id(corner),"unit")==id(corner))
+    assert(Chess.Occupant.read(m.session,id(middle),"unit")==0)
     local again = Q.bindRoute(require("rules.route")):selection(m:controls())
     assert(again:activate(id(from)) and again:activate(id(to)))
     if choice then assert(again:activate(choice)) end

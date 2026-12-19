@@ -1,0 +1,33 @@
+---@meta
+-- Describe the vocabulary a game can declare before it builds a rulebook.
+---@class StrataAuthoringCalls
+---@field Catalog fun(options?: StrataCatalogOptions): StrataCatalog|table # Collect game-defined names and link their uses. Add declarations as fields on the returned table.
+---@field Definitions fun(): StrataDefinitions # Declare fields, concepts, zones and queries together. Install them with the group's library and declare methods.
+---@field Executable fun(kind: string, name: string, spec: StrataExecutableSpec): StrataExecutable # Attach a setup builder and an optional call adapter to a symbol.
+---@field SymbolsName fun(value: StrataName, kind?: string): string # Resolve a symbol or retain a supplied name.
+---@field SymbolsIs fun(value: any, kind?: string): boolean # Test declaration identity and optionally its kind.
+---@field DescribeSymbol fun(session: table, symbol: StrataName): table # Read the compiled contract and references by symbol or qualified ID.
+---@field Thing fun(game: StrataCatalog|table, name: string): fun(fields: table): StrataThingFamily # Define a concept family whose named instances are added to the game catalog.
+---@field Concept fun(name: string): fun(fields: table): StrataConceptFamily # Supply field validators, then construct nominal concepts by name.
+---@field Action fun(name: string): fun(fields: table): StrataActionFamily # Define a reusable action with validated inputs and a builder.
+---@field Rule fun(name: string): fun(spec: StrataRuleSpec): StrataSymbol # Publish a conditional fact before an operation's first write.
+---@field Options fun(items: table, encode?: function): StrataOptions # Preserve ordered choices for menus and compiled membership checks.
+---@field ParameterInteger fun(minimum: integer, maximum: integer): StrataValidator # Accept integers in the inclusive range.
+---@field ParameterMany fun(check: StrataValidator): StrataValidator # Validate each entry of an ordered sequence.
+---@field ParameterOneOf fun(options: table): StrataValidator # Restrict a parameter to the supplied alternatives.
+---@field ParameterOptional fun(check: StrataValidator, default?: any): StrataValidator # Validate a supplied value or use its default.
+---@field ParameterRole fun(role: 'setup'|'cost'|'argument', check: StrataValidator): StrataValidator # Assign a scalar parameter to its evaluation stage.
+---@field ParameterPattern fun(width: integer, height: integer): StrataValidator # Check offsets against the grid dimensions.
+local calls = {}
+
+---Declare an immutable identity with its own contract. Use the qualified ID for inspection.
+---@overload fun(kind: 'Concept', name: string, contract?: table): StrataConcept
+---@overload fun(kind: 'Query', name: string, contract?: table): StrataQuery
+---@overload fun(kind: 'Action', name: string, contract?: table): StrataActionSymbol
+---@overload fun(kind: 'Operation', name: string, contract?: table): StrataOperationSymbol
+---@overload fun(kind: 'Rule', name: string, contract?: table): StrataRuleSymbol
+---@param kind string
+---@param name string
+---@param contract? table
+---@return StrataSymbol
+function calls.Symbol(kind, name, contract) end

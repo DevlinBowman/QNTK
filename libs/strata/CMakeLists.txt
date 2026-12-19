@@ -1,6 +1,10 @@
 # Build the native library independently of its optional LuaJIT authoring frontend.
 cmake_minimum_required(VERSION 3.16)
 project(strata LANGUAGES C CXX)
+# An empty single-configuration build otherwise runs the interpreter without optimization.
+if(NOT CMAKE_CONFIGURATION_TYPES AND NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Release CACHE STRING "Strata build configuration" FORCE)
+endif()
 add_library(strata SHARED
     src/runtime/history/retire.cpp
     src/api/retention.cpp src/catalog/history/plan.cpp src/catalog/history/measure.cpp src/runtime/history/measure.cpp
@@ -10,7 +14,7 @@ add_library(strata SHARED
     src/runtime/pending.cpp src/runtime/work_links.cpp src/runtime/work.cpp src/runtime/work_history.cpp src/runtime/state.cpp src/runtime/collections.cpp
     src/runtime/collections/store.cpp src/runtime/collections/lifetime.cpp src/runtime/selection.cpp
     src/runtime/storage/membership.cpp src/runtime/storage/edits.cpp src/runtime/storage/history.cpp src/runtime/transaction.cpp src/runtime/takeback.cpp src/runtime/replay.cpp src/runtime/history.cpp src/runtime/events.cpp src/runtime/evaluate.cpp src/runtime/execute.cpp
-    src/session/checkpoint.cpp src/session/transfer.cpp src/api/interaction.cpp src/api/query.cpp src/api/decisions.cpp src/api/catalog.cpp src/api/session.cpp src/api/records.cpp)
+    src/session/checkpoint.cpp src/session/transfer.cpp src/api/interaction.cpp src/api/query.cpp src/api/decisions.cpp src/api/catalog.cpp src/api/session.cpp src/api/records.cpp src/api/takeback.cpp)
 target_include_directories(strata PUBLIC include PRIVATE src)
 target_compile_features(strata PRIVATE cxx_std_17)
 set_target_properties(strata PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS YES)

@@ -45,14 +45,18 @@ local function flatten(nodes,source,parent,depth)
     end
 end
 
+function M.encode(value)
+    local nodes={}
+    flatten(nodes,value,0,1)
+    local buffer=ffi.new("st_node[?]",math.max(1,#nodes))
+    for i,node in ipairs(nodes) do buffer[i-1]=node end
+    return buffer,#nodes
+end
+
 function M.define(lib,game,collections,ok)
     for name,records in pairs(collections or {}) do
         for key,value in pairs(records) do
-            local nodes={}
-            flatten(nodes,value,0,1)
-            local buffer=ffi.new("st_node[?]",math.max(1,#nodes))
-            for i,node in ipairs(nodes) do buffer[i-1]=node end
-            ok(lib,lib.st_define_record(game,text(name),text(key),buffer,#nodes))
+            ok(lib,lib.st_define_record(game,text(name),text(key),M.encode(value)))
         end
     end
 end

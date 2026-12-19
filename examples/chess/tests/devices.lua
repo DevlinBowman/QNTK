@@ -180,9 +180,9 @@ return function(qntk,open)
     equivalence(qntk,open)
     cancellation(qntk,open)
     stick(qntk,open)
-    local catalog = require("pieces.catalog")
-    for index,piece in ipairs(require("chess").Pawn.promotion.choices) do
-        promote(qntk,open,index,catalog.code(piece))
+    local Chess = require("chess")
+    for index,piece in ipairs(Chess.Pawn.promotion.choices) do
+        promote(qntk,open,index,Chess.Piece:code(piece))
     end
     print("Device equivalence, held actions, handoff, disconnect, stick and promotion passed")
 end

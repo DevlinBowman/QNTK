@@ -9,8 +9,14 @@ local B = require("rules.board")
 local function contracts()
     local action = Chess.Move.Advance
     local fields = action:describe().inputs
-    assert(fields.offset.kind=="offset" and fields.offset.optional)
-    assert(fields.distance.minimum==1 and fields.distance.maximum==2 and fields.distance.omittable)
+    assert(fields.offset.kind=="offset" and not fields.offset.optional)
+    assert(fields.jump.role=="setup" and fields.jump.optional)
+    local double = Chess.Pawn.movement[2]
+    assert(double.definition==action.symbol and double.jump==false)
+    assert(double.requires==Chess.OnStartingRank and double.grants==Chess.EnPassantVulnerability)
+    assert(not pcall(action,{offset={0,2},jump=1}))
+    assert(not pcall(action,{}))
+    assert(not pcall(action,{offset={0,2},through="Empty"}))
     assert(fields.requires.choices[1]==Chess.OnStartingRank)
     fields.requires.choices[1] = false
     assert(action:describe().inputs.requires.choices[1]==Chess.OnStartingRank)
@@ -41,14 +47,14 @@ end
 local function pieces()
     local offset = Q.Offsets "Single" {{1,1}}
     local Move = Chess.Move
-    Chess.King = Chess.Piece "King" {appearance=Chess.sprites.king,attacks=offset}
+    Chess.King = Chess.Piece "King" {appearance=Chess.sprites.king,movement={Move.Attack {pattern=offset}}}
     Chess.Pawn = Chess.Piece "Pawn" {
-        appearance=Chess.sprites.pawn,relative=true,attacks=offset,
+        appearance=Chess.sprites.pawn,relative=true,
         movement={
-            Move.Advance {direction=Chess.forward,distance=1},
-            Move.Advance {offset={2,2},through=Chess.Empty},
+            Move.Advance {offset={0,1}},
+            Move.Advance {offset={2,2}},
             Move.Advance {offset={-1,3}},
-            Move.Capture {pattern=offset},
+            Move.Attack {pattern=offset},
         },
     }
 end

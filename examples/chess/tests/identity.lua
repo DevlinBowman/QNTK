@@ -37,7 +37,7 @@ local function publication(qntk,open)
     assert(move:count(from)==2)
     assert(move:activate(B.id("b1")))
     local played,_,knight = move:activate(B.id("c3"))
-    assert(played and #knight.evidence.moves==1 and not knight.evidence.moves[1].site)
+    assert(played and #knight.evidence.moves==1 and knight.evidence.moves[1].site=="movement.1")
     game:close()
     assert(move:count(from)==0)
 end

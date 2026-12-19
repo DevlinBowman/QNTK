@@ -1,5 +1,6 @@
 -- Compile symbolic declarations into ordinary rulebook fragments as they are
 -- authored. Both execution and catalog inspection use the same declarations.
+local unpackValues=table.unpack or rawget(_G,"unpack")
 local S=require("lua.standard.symbols")
 local D=require("lua.standard.definition")
 local R=require("lua.standard.rulebook")
@@ -111,7 +112,7 @@ function Group:viewerList(name,zone)
 end
 
 function Group:library()
-    return D.compose({},unpack(self.fragments))
+    return D.compose({},unpackValues(self.fragments))
 end
 
 function Group:declare(graph)

@@ -112,7 +112,7 @@ local function variant()
     local moves = pawn.movement
     table.remove(moves,2)
     Chess.Pawn = Chess.Piece "Pawn" {
-        appearance=pawn.appearance,attacks=pawn.attacks,relative=pawn.relative,movement=moves,
+        appearance=pawn.appearance,relative=pawn.relative,movement=moves,
         promotion=Chess.Promote {
             when=pawn.promotion.when,choices={Chess.Knight,Chess.Rook},
         },

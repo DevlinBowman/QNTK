@@ -87,6 +87,7 @@ struct Definition {
     Program body;
     std::vector<Rule> before, after;
     bool transient = false;
+    bool inspect_field = false; // Derived on the frozen game. Never changes committed execution.
     bool exported = false;
     Name scope = {};
 };
@@ -94,6 +95,8 @@ struct Record;
 struct CatalogRow {
     std::shared_ptr<const Record> data;
     uint64_t fingerprint;
+    static CatalogRow freeze(const st_node *, uint32_t);
+    const std::vector<st_node> &nodes() const;
 };
 // A takeback is confined to declared commands, observed facts and
 // exact field addresses. A list may permit ordering alone.
@@ -102,7 +105,7 @@ struct TakebackScope {
     std::map<Name,size_t> fields, orders;
     size_t subjects = 0;
 };
-TakebackScope takeback_scope(const st_node *, uint32_t);
+
 struct Measure {
     Name event, method, key, amount, start, stop;
     size_t key_slot=0, value_slot=0;
@@ -131,7 +134,9 @@ struct Game {
     void check_root(const Name &) const;
     uint64_t digest = 0;
     std::map<Name,std::map<Name,CatalogRow>> records;
+    void publish_record(const Name &, const Name &, CatalogRow);
     std::map<Name, TakebackScope> takebacks;
+    TakebackScope compile_takeback(const CatalogRow &) const;
     std::map<Name, Field> fields;
     std::map<Name, Membership> memberships;
     std::map<Name, Name> requirements;

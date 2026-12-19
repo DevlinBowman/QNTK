@@ -4,12 +4,12 @@ local Q = require("qntk")
 package.path = package.path..";examples/chess/?.lua"
 local Chess = require("chess")
 local B = require("rules.board")
-require("pieces.standard")(Chess,function(name,spec)
+Chess.Piece:variant(function(name,spec)
     if name=="Pawn" then
         spec.chooseMovement = true
         spec.movement = {
             Chess.Move.Advance {offset={0,1}},
-            Chess.Move.Advance {direction=Chess.forward,distance=1},
+            Chess.Move.Advance {offset={0,1}},
             Chess.Move.Advance {offset={0,2},requires=Chess.OnStartingRank},
         }
     end
@@ -36,7 +36,7 @@ local function exercise(position,source,target,step,replacement)
     local ok,_,receipt = input:activate(Keys.promotion(replacement))
     local move = receipt.evidence.moves[1]
     assert(ok and move.option==step and move.site=="movement."..step and move.promotion==replacement)
-    assert(match.session:replay():get(to,"kind")==replacement)
+    assert(Chess.Occupant.read(match.session:replay(),to,"kind")==replacement)
     match:close()
     match = assert(Q.match(game,options))
     assert(match.view.moves[1].option==step and match.view.moves[1].promotion==replacement)

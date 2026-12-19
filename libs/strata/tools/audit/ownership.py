@@ -29,7 +29,7 @@ def assign(groups):
 STANDARD = assign({
     "Audience": "Route View",
     "Catalog": "compose Definitions Symbols",
-    "Authoring": "Action Concept Parameter Options Rule",
+    "Authoring": "Action Concept Thing Parameter Options Rule",
     "History": "History", "Objects": "Creation", "Visits": "Presence",
     "Containers": "Zone transfer Prefabs.deal", "Relations": "Relationship Attachment",
     "Grid": "Space.grid Space.neighbors Space.traversal Space.range Space.within",
@@ -77,6 +77,7 @@ AUTHORS = assign({
 })
 
 HOST = assign({
+    "Corrections": "define_takeback",
     "Catalog": "create declare define_record describe destroy count export is_exported program defines has_record record record_keys route scope",
     "State": "at entities entity field find get query query_items", "Containers": "claim membership require_membership",
     "Checks": "check explore last_diagnostic diagnostic diagnostic_at error watch_progress",

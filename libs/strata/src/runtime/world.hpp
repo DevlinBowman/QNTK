@@ -197,6 +197,7 @@ struct Runtime {
     const size_t initial_rows = world.journal.size();
     Execution execution{};
     uint32_t budget = 65536;
+    bool inspecting = false; // Set only by the read-only API inside QueryScope.
     Edits edits{};
     std::vector<Draft> staged{};
     Values batch{};

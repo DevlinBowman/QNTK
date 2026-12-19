@@ -8,7 +8,7 @@ Use `Prose = require("lua.prose")` for a configured reader, `bind = require("lua
 
 **Where does the work happen?** Lua authors build a rulebook. The native runtime evaluates the admitted programs, owns the live match and journals accepted changes. A trusted host can inspect the match and decide what each player may see. Game policy can compile to the very same instructions as a reusable mechanic.
 
-In this map, `a` is `lua.author`, `D` is `lua.standard.definition`, `R` is `lua.standard.rulebook`, `C` is `lua.standard.content` and `S` is `lua.standard`. Load each with `require`. Use `Engine` for `lua.strata` and `s` for an open session.
+Load `local S = require("lua.standard")` and browse the [standard library by purpose](../standard-calls.md). Use `S.Move` or `S.Space.Move` wherever this map uses `S.Space.movement.move`. The abbreviations `a`, `D`, `R` and `C` refer to `S.Author`, `S.Definition`, `S.Rulebook` and `S.Content`. Use `Engine` for `require("strata")` and `s` for an open session.
 
 ## Define a game
 
@@ -30,6 +30,7 @@ Standard builders compile structures into native fields, constraints and queries
 - **Zones and collections** · Give ordered locations capacity and exclusivity. Move a member under the declared constraints. `S.Zone.define` `S.Zone.field` `S.transfer` [Example](../../tests/features/space/grid/inventory.lua)
 - **Attachments** · Associate an object with a host, follow selected fields and retain evidence through transfer or release. `S.Relationship.define` `S.Attachment.define` [Example](../../tests/features/state/attachments/attachment.lua)
 - **Templates, tokens and copies** · Allocate a new identity, inherit selected values and inspect parentage. The game decides when an object retires. `S.Creation.define` `S.Creation.inspect` `a.retire` [Example](../../tests/features/state/creation/creation.lua)
+- **Move on a grid** · Declare a grid zone and move one occupant. Compare offered destinations with blocked and committed moves. `S.Space.movement.move` `S.Space.movement.place` `S.Space.movement.exchange` [Example](../../tests/features/space/grid/contract_direct.lua)
 - **Grid and range** · Project a directional footprint or test one position. Define occupancy, visibility and movement permissions separately. `S.Space.grid` `S.Space.pattern` `S.Space.project` [Example](../../tests/features/space/patterns/pattern.lua)
 - **Grants and temporary rules** · Attach behavior to its source, determine applicability and expire or spend the binding. `S.Bindings.assign` `S.Bindings.consume` `S.Bindings.expire_source` [Example](../../tests/features/intervention/bindings/binding_origin.lua)
 

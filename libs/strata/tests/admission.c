@@ -19,10 +19,37 @@ static void records(st_game *g) {
     nodes[1].text="ok";
     CHECK(st_define_record(g,"Test","row",nodes,2));
     CHECK(st_define_record(g,"Test","empty",NULL,0));
+    CHECK(st_define_record(g,"Takeback","notes",nodes,2));
     nodes[0].key=NULL;
-    CHECK(!st_define_record(g,"Takeback","scope",nodes,1));
+    CHECK(!st_define_takeback(g,"scope",nodes,1));
     nodes[0].key="";
-    CHECK(!st_define_record(g,"Takeback","scope",nodes,1));
+    CHECK(!st_define_takeback(g,"scope",nodes,1));
+}
+
+// A collision on the public projection must leave no executable scope.
+// A failed declaration can be corrected and registered under the same id.
+static void corrections(void) {
+    st_game *g=st_create();
+    st_node nodes[]={{0,ST_TABLE,"commands",NULL,0,0},{1,ST_BOOLEAN,"Edit",NULL,0,1},
+                     {0,ST_TABLE,"fields",NULL,0,0},{3,ST_INTEGER,"x",NULL,0,1}};
+    st_code undo[]={{"int",NULL,NULL,1},{"history","Edit",NULL,0},{"actor",NULL,NULL,0},
+                    {"takeback","Edit","Local",0},{"return",NULL,NULL,0}};
+    CHECK(g && st_field(g,"x","int",0));
+    CHECK(st_declare(g,"command","Undo","","void"));
+    CHECK(!st_define_takeback(g,"Local",nodes,4));
+    CHECK(st_declare(g,"command","Edit","","void"));
+    CHECK(st_define_record(g,"Takeback","Local",nodes,4));
+    CHECK(!st_define_takeback(g,"Local",nodes,4));
+    CHECK(!st_program(g,"body","Undo","Undo",undo,5));
+    CHECK(strstr(st_error(),"unknown takeback scope"));
+    nodes[3].value=2;
+    CHECK(!st_define_takeback(g,"Retry",nodes,4));
+    nodes[3].value=1;
+    CHECK(st_define_takeback(g,"Retry",nodes,4));
+    CHECK(!st_define_takeback(g,"Retry",nodes,4));
+    undo[3].member="Retry";
+    CHECK(st_program(g,"body","Undo","Undo",undo,5));
+    st_destroy(g);
 }
 
 static void declarations(void) {
@@ -138,6 +165,7 @@ static void history_options(void) {
 }
 
 int main(void) {
+    corrections();
     history_options();
     declarations();
     st_game *g=st_create();

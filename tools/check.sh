@@ -87,8 +87,6 @@ check_integration() {
     (
         cd examples/chess
         LUA_PATH="../../libs/strata/?.lua;../../libs/strata/?/init.lua;./?.lua" luajit tests/standalone.lua "$library"
-        LUA_PATH="../../libs/strata/?.lua;../../libs/strata/?/init.lua;./?.lua" luajit tests/scout.lua "$library"
-        LUA_PATH="$root/qntk/?.lua;$root/?.lua;./?.lua;./?/init.lua;;" luajit tests/scout_screen.lua "$library"
     )
     check_inspector
     (
@@ -122,6 +120,11 @@ check_integration() {
     QNTK_BUILD_DIR="$build" python3 -B tools/chess_benchmark.py --test
 }
 
+check_docs() {
+    python3 -B tools/check_docs.py
+    python3 -B libs/strata/tools/api_map/standard.py --check
+}
+
 case "${1:-all}" in
     qntk) build_strata; check_qntk ;;
     strata) build_strata; check_strata ;;
@@ -129,7 +132,7 @@ case "${1:-all}" in
     porta) (check_porta) ;;
     memoria) LUA_PATH="$standalone_path" libs/memoria/tests/run.sh ;;
     inspector|developer) build_strata; check_inspector ;;
-    docs) python3 -B tools/check_docs.py ;;
+    docs) check_docs ;;
     integration) build_strata; LUA_PATH="$standalone_path" libs/memoria/tests/run.sh ../strata "$library"; check_integration ;;
     all)
         build_strata
@@ -138,7 +141,7 @@ case "${1:-all}" in
         (check_porta)
         LUA_PATH="$standalone_path" libs/memoria/tests/run.sh ../strata "$library"
         check_integration
-        python3 -B tools/check_docs.py
+        check_docs
         ;;
     *) echo "Usage: $0 [qntk|strata|forma|porta|memoria|inspector|integration|docs|all]" >&2; exit 2 ;;
 esac

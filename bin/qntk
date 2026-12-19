@@ -58,7 +58,11 @@ if [ ! -f "$entry" ]; then
     fi
     exit 1
 fi
-[ -f "$library" ] || build_engine
+# Upgrade an existing unconfigured SDK build once. Respect explicit configurations.
+if [ ! -f "$library" ] || { [ -f "$build/CMakeCache.txt" ] &&
+    grep -q '^CMAKE_BUILD_TYPE:STRING=$' "$build/CMakeCache.txt"; }; then
+    build_engine
+fi
 export QNTK_STRATA="$library"
 export LUA_PATH="$root/qntk/?.lua;$root/?.lua;./?.lua;./?/init.lua;;"
 if [ "$1" = test ]; then exec luajit "$entry"; fi

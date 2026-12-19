@@ -17,7 +17,7 @@
 
 1. **The original examples made different facts coincide.** Every ordinary two-file king move was a castle. Every visible choice used to be a promotion. The next legitimate composition separated those facts. The tests had preserved their coincidence.
 2. **The checks end at different boundaries.** A valid constructor proves that a supplied value was acceptable. The installed program must also prove that it used the value. The correct step event can coexist with an unrelated board mutation. A correct headless choice can still break its screen.
-3. **Some public contracts are implicit in Lua callbacks.** A vocabulary author must read builders, assembly and presentation to learn what they accept and return. The author can construct Scout without registering it in the board code table. An invalid third-rank advance reports the builder's file without identifying the particular pawn use.
+3. **Some public contracts are implicit in Lua callbacks.** A vocabulary author must read builders, assembly and presentation to learn what they accept and return. The author can construct a piece without registering it in the board code table. An invalid third-rank advance reports the builder's file without identifying the particular pawn use.
 4. **A successful example has been treated as wider evidence than it supplies.** Keep the tested path, consumer and version with every claim. Distinguish a demonstrated fault from a design limitation, such as one public choice per chess move.
 
 ## Review a new composition

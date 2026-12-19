@@ -132,7 +132,18 @@ function Catalog:used(symbol)
     return known~=nil and #self.users[symbol.id]>0
 end
 
+-- Finish game declarations before linking uses. Iterate by stable code so
+-- the order in which a game defined its Things never sets record order.
+local function includeThings(graph)
+    if not graph.thingTypes then return end
+    for _,family in ipairs(graph.thingTypes) do
+        graph:declareAll(family:items())
+    end
+    graph.thingsLinked=true
+end
+
 function Catalog:scope(owner,selection)
+    if not self.thingsLinked then includeThings(self) end
     self:declare(owner)
     local scope=require("lua.standard.symbols.scope")(self,owner,self.nodes[owner.id])
     scope.selection=selection
@@ -161,12 +172,14 @@ end
 
 local records=require("lua.standard.symbols.records")
 function Catalog:records(book)
+    if not self.thingsLinked then includeThings(self) end
     return records.publish(records.assembly(self),book)
 end
 
 -- For a standalone book, install the filters and prompts discovered
 -- while linking targets and effects, then index the completed programs.
 function Catalog:compile(book,policy)
+    if not self.thingsLinked then includeThings(self) end
     local compose=require("lua.standard.definition").compose
     local selections=require("lua.standard.selection").compile(self,policy)
     local pending=require("lua.standard.selection.pending").library(self.selectors)

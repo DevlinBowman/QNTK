@@ -64,10 +64,16 @@ local function transition(zone,changes,spec)
         local fromX,fromY="grid.fromX"..i,"grid.fromY"..i
         steps[#steps+1]=a.let(fromX,x)
         steps[#steps+1]=a.let(fromY,y)
-        writes[#writes+1]=a.set(subject,zone.x,change.x)
-        writes[#writes+1]=a.set(subject,zone.y,change.y)
         local beforeX,beforeY=a.var(fromX),a.var(fromY)
-        local changed=a.negate(a.both(a.eq(x,beforeX),a.eq(y,beforeY)))
+        local changed
+        if change.leave then
+            writes[#writes+1]=a.set(subject,zone.field,false)
+            changed=a.negate(a.get(subject,zone.field))
+        else
+            writes[#writes+1]=a.set(subject,zone.x,change.x)
+            writes[#writes+1]=a.set(subject,zone.y,change.y)
+            changed=a.negate(a.both(a.eq(x,beforeX),a.eq(y,beforeY)))
+        end
         local departure={a.emit(zone.departed,subject,beforeX,beforeY)}
         if change.record then
             departure[#departure+1]=a.emit(change.record,subject,beforeX,beforeY,x,y)
@@ -81,7 +87,27 @@ local function transition(zone,changes,spec)
     return steps
 end
 
+local function requireGridZone(zone)
+    assert(type(zone)=="table" and zone.grid and zone.member and zone.x and zone.y,
+        "expected an occupied grid from Std.Definitions():gridZone(name, spec)")
+end
+
+-- Leaving preserves the entity and its last coordinates. Only membership
+-- ends, so observers receive a departure with no destination.
+function M.leave_grid(zone,name,spec)
+    requireGridZone(zone)
+    spec=spec or {}
+    for key in pairs(spec) do
+        assert(key=="public" or key=="requires" or key=="absent","unknown grid departure field "..tostring(key))
+    end
+    local checks={{"subject",concept=zone.member,parameter="unit",reason=spec.absent or "off grid"}}
+    append(checks,spec.requires)
+    return R.action(name,{params="unit:ref",settle=true,public=spec.public,requires=checks,
+        apply=transition(zone,{{unit=unit,leave=true}},spec)})
+end
+
 function M.move(zone,name,spec)
+    requireGridZone(zone)
     spec=spec or {}
     local x,y=M.destination(zone)
     local checks={{"subject",concept=zone.member,parameter="unit",reason=spec.absent or "off grid"}}
@@ -101,6 +127,7 @@ local function relocate(zone,subject,to)
 end
 
 function M.place(zone,name,spec)
+    requireGridZone(zone)
     spec=spec or {}
     local checks={
         {"present",concept=zone.member,parameter="unit",reason=spec.absent or "off grid"},
@@ -113,6 +140,7 @@ function M.place(zone,name,spec)
 end
 
 function M.exchange(zone,name,spec)
+    requireGridZone(zone)
     spec=spec or {}
     local checks={{"present",a.both(zone.member(unit),zone.member(other)),reason=spec.absent or "off grid"}}
     append(checks,spec.subjects)
@@ -121,6 +149,38 @@ function M.exchange(zone,name,spec)
     local changes={relocate(zone,unit,other),relocate(zone,other,unit)}
     return R.action(name,{params="unit:ref other:ref",settle=true,public=spec.public,requires=checks,
         apply=transition(zone,changes,spec)})
+end
+
+-- Test an advance between fixed cells. Match the declared displacement
+-- before probing the path, using the same blocker as line of sight.
+local at=require("lua.standard.space.patterns.projection").at
+local function clearCell(grid,cell)
+    return a.and_then(a.get(cell,grid.marker),a.negate(grid.blocked(cell)))
+end
+
+local function unchanged(value) return value end
+
+function M.canAdvance(grid,offset,spec)
+    assert(grid and grid.marker and grid.offset and grid.blocked,"expected a material grid")
+    if spec==nil then spec={} end
+    for key in pairs(spec) do
+        assert(key=="orient" or key=="jump","unknown advance option "..tostring(key))
+    end
+    assert(spec.orient==nil or type(spec.orient)=="function","expected an orientation function")
+    assert(spec.jump==nil or type(spec.jump)=="boolean","expected a boolean jump option")
+    local orient=spec.orient or unchanged
+    local cells=a.and_then(a.get(grid.source,grid.marker),clearCell(grid,grid.target))
+    local allowed=a.and_then(cells,grid:offset(offset,orient))
+    if spec.jump then return allowed end
+
+    local middle=a.var("advance.cell")
+    for dx,dy in grid:between(offset) do
+        local x=a.add(a.get(grid.source,grid.x),orient(dx))
+        local y=a.add(a.get(grid.source,grid.y),orient(dy))
+        local clear=a.any(at(x,y,{x=grid.x,y=grid.y}),"advance.cell",clearCell(grid,middle))
+        allowed=a.and_then(allowed,clear)
+    end
+    return allowed
 end
 
 return require("lua.authoring.arguments").exports("S.Space.movement.",M)

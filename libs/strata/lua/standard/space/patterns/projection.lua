@@ -7,7 +7,7 @@ local M={}
 
 -- Use the zone's coordinate index and type for both projection and
 -- membership. A rulebook may further restrict that domain with where.
-local function scoped(spec)
+local function domain(spec)
     local zone=spec.zone
     if not zone then return spec end
     assert(not (spec.x or spec.y or spec.grid),"zone owns projection coordinates")
@@ -16,9 +16,6 @@ local function scoped(spec)
     local projection={}
     for key,value in pairs(spec) do projection[key]=value end
     projection.grid,projection.x,projection.y=zone.grid.name,zone.x,zone.y
-    local located=zone.located(spec.origin)
-    projection.active=located
-    if spec.active~=nil then projection.active=a.and_then(spec.active,located) end
     projection.offset=result==zone.cell and zone.offsetCells or zone.offsetMembers
     local field=result==zone.cell and zone.marker or zone.field
     projection.where=function(item)
@@ -26,6 +23,15 @@ local function scoped(spec)
         if spec.where then return a.both(inside,spec.where(item)) end
         return inside
     end
+    return projection
+end
+
+local function scoped(spec)
+    local projection=domain(spec)
+    if not spec.zone then return projection end
+    local located=spec.zone.located(spec.origin)
+    projection.active=located
+    if spec.active~=nil then projection.active=a.and_then(spec.active,located) end
     return projection
 end
 
@@ -59,10 +65,14 @@ local function filter(spec,items)
     return a.filter(items,"pattern.item",spec.where(a.var("pattern.item")))
 end
 
-function M.at(x,y,spec)
-    spec=spec or {}
+local function lookup(x,y,spec)
     local first,second=fields(spec)
     return filter(spec,a.lookup_pair(first,x,second,y))
+end
+
+-- Absolute addresses use the same membership filter as oriented projections.
+function M.at(x,y,spec)
+    return lookup(x,y,domain(spec or {}))
 end
 
 local function merge(spec)
@@ -126,7 +136,7 @@ local function projection(name,spec)
     local collect=merge(spec)
     local items=a.var("pattern.items")
     local visit=locations(spec,function(x,y)
-        return {a.assign("pattern.items",collect(items,M.at(x,y,spec)))}
+        return {a.assign("pattern.items",collect(items,lookup(x,y,spec)))}
     end)
     return {kind="query",name=name,params=spec.params,result="list",body={
         a.let("pattern.items",a.empty()),visit,a.finish(items),

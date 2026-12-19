@@ -1,0 +1,21 @@
+---@meta
+-- Distinguish a named program from the fragment that installs it and the expressions that invoke it.
+---@alias StrataInvoker fun(...: StrataValue): StrataExpression
+---@alias StrataProgramBuilder fun(name: StrataName, params: string, body: StrataExpression[], result?: string, value?: StrataValue): StrataDefinition
+
+---@class StrataDefinition
+---@field name string
+---@field kind string
+---@field params? string
+---@field declaration? StrataSymbol
+---@field body? StrataExpression[]
+---@field result? string
+
+---@class StrataFragment
+---@field definitions? StrataDefinition[]
+---@field entities? table[]
+---@field fields? table[]
+---@field records? table
+---@field rules? table[]
+---@field routes? table[]
+---@field expose? table

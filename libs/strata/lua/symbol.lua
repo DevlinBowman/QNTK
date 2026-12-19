@@ -39,6 +39,9 @@ local function handle(info,behavior)
     local key=setmetatable({},{
         __index=function(_,key)
             if behavior and key=="build" then return behavior.build end
+            if behavior and key=="classification" and behavior.classification then
+                return behavior.classification
+            end
             return snapshot(info[key])
         end,
         __call=behavior and behavior.call,
@@ -72,6 +75,12 @@ end
 
 local function invoke(self,...)
     return require("lua.author").invoke(self,...)
+end
+
+-- Thing is an authoring classification of a Concept. It has the same
+-- nominal identity and executable contract as other Concepts.
+function S.thing(name,contract)
+    return declare("Concept",name,contract,{call=invoke,classification="Thing"})
 end
 
 function S.define(kind,name,contract)

@@ -47,6 +47,9 @@ local function declare(lib, game, spec, ok, number)
         if d.scope then ok(lib,lib.st_scope(game,d.name,text(d.scope))) end
         if d.exported then ok(lib,lib.st_export(game,d.name)) end
     end
+    for name,scope in pairs(spec.takebacks or {}) do
+        ok(lib,lib.st_define_takeback(game,text(name),records.encode(scope)))
+    end
     for _,route in ipairs(spec.routes or {}) do
         ok(lib,lib.st_route(game,text(route.family),number(route.key),text(route.definition)))
     end

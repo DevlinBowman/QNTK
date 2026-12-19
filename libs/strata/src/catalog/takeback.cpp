@@ -4,11 +4,10 @@
 #include <algorithm>
 
 namespace strata {
-TakebackScope takeback_scope(const st_node *nodes, uint32_t n) {
+static TakebackScope decode(const std::vector<st_node> &nodes) {
     TakebackScope scope;
     std::set<size_t> subjects;
-    for (uint32_t i = 0; i < n; ++i) {
-        const auto &node = nodes[i];
+    for (const auto &node : nodes) {
         check(node.key && *node.key, "unnamed takeback property");
         if (!node.parent) {
             Name key = node.key;
@@ -35,6 +34,21 @@ TakebackScope takeback_scope(const st_node *nodes, uint32_t n) {
     return scope;
 }
 
+TakebackScope Game::compile_takeback(const CatalogRow &row) const {
+    auto scope = decode(row.nodes());
+    for (const auto &name : scope.commands)
+        check(definition(name).signature.kind == "command", "expected takeback command");
+    for (const auto &name : scope.facts)
+        check(definition(name).signature.kind == "fact", "expected takeback fact");
+    for (const auto &[field,index] : scope.fields) {
+        this->field(field);
+        check(!scope.orders.count(field), "conflicting takeback permissions");
+    }
+    for (const auto &[field,index] : scope.orders)
+        check(this->field(field).type == Type::list, "ordering requires a list");
+    return scope;
+}
+
 void admission::Compiler::takeback(const Name &command,const Name &key,Number inverse) {
     check(phase == "body" && self.kind == "command" && self.output == Type::none,
           "takeback requires a void command");
@@ -42,16 +56,6 @@ void admission::Compiler::takeback(const Name &command,const Name &key,Number in
     const auto &scope = game.takebacks.at(key);
     check(scope.commands.count(command), "command outside takeback scope");
     check(inverse == 0 || inverse == 1, "invalid takeback mode");
-    for (const auto &name : scope.commands)
-        check(game.definition(name).signature.kind == "command", "expected takeback command");
-    for (const auto &name : scope.facts)
-        check(game.definition(name).signature.kind == "fact", "expected takeback fact");
-    for (const auto &[field,index] : scope.fields) {
-        game.field(field);
-        check(!scope.orders.count(field), "conflicting takeback permissions");
-    }
-    for (const auto &[field,index] : scope.orders)
-        check(game.field(field).type == Type::list, "ordering requires a list");
     for (size_t i=0; i<scope.subjects; ++i) expect(Type::reference);
     expect(Type::event);
     push(Type::none,Op::retract,command,scope.subjects,inverse);

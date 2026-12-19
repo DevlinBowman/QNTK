@@ -2,7 +2,7 @@
 
 **Quanta Software Development Toolkit** coordinates Strata, Porta, Forma and Memoria for local games. A game supplies its rules, public information and interface. QNTK handles setup, turns, saves and the desktop lifecycle. Each library also has a standalone entry point.
 
-[Start a game](docs/quickstart.md) · [Framework intent](INTENT.md) · [Input](docs/input.md) · [Identity](docs/identity.md) · [Chess benchmark](docs/chess-benchmark.md)
+[Start a game](docs/quickstart.md) · [Strata standard library by purpose](libs/strata/docs/standard-calls.md) · [Framework intent](INTENT.md) · [Input](docs/input.md) · [Identity](docs/identity.md) · [Chess benchmark](docs/chess-benchmark.md)
 
 The [QNTK framework](qntk/README.md) connects the four standalone libraries under [libs/](libs/README.md). Follow the [public API](qntk/qntk.lua) into match setup, interaction bindings or the desktop adapter.
 

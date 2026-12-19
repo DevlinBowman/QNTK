@@ -5,6 +5,7 @@ local pack=arguments.pack
 local A = {}
 local instructions=require("lua.authoring.instructions")
 local node=instructions.node
+local reads=require("lua.authoring.reads")
 A.constant=instructions.constant
 A.body,A.visit=instructions.body,instructions.visit
 A.instructions,A.lower=instructions.instructions,instructions.lower
@@ -24,11 +25,11 @@ end
 function A.unique_by(items,field) return node("unique_by",field,{items}) end
 function A.has_value(field,value) return node("has_value",field,{value}) end
 function A.lookup(field, value) return node("lookup", field, {value}) end
-function A.get(id, field) return node("get", field, {id}) end
+A.get=reads.field
 function A.last(name, key) return node("last", name, nil, key) end
 function A.seen(name) return node("seen", name) end
 function A.last_at(name, id, field) return node("last_at", name, {id}, field) end
-function A.invoke(name, ...) return node("call", name, pack("a.invoke inputs",...)) end
+A.invoke=reads.invoke
 function A.routed(family,key) return node("routed",family,{key}) end
 function A.dispatch(family,key,...) return node("dispatch",family,pack("a.dispatch inputs",key,...)) end
 function A.enqueue_by(family,key,owner,...) return node("enqueue_by",family,pack("a.enqueue_by inputs",key,owner,...)) end

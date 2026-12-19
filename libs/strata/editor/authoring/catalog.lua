@@ -1,0 +1,21 @@
+---@meta
+-- A catalog exposes linking methods alongside the game's own freely assigned fields.
+---@class StrataCatalogOptions
+---@field settlement? table
+---@field selectors? table
+
+---Register identities, record their uses and compile a linked rulebook.
+---@class StrataCatalog
+---@field declare fun(self: StrataCatalog, symbol: StrataSymbol): table # Register a symbol and its dependencies.
+---@field declareAll fun(self: StrataCatalog, ...: table) # Register the symbols in each supplied group.
+---@field use fun(self: StrataCatalog, owner: StrataSymbol, site: string, target: StrataSymbol, details?: table): string # Record a reference at the given site and return its native name.
+---@field used fun(self: StrataCatalog, symbol: StrataSymbol): boolean
+---@field lower fun(self: StrataCatalog, owner: StrataSymbol, value: any, site: string, scope?: table): any
+---@field index fun(self: StrataCatalog, owner: StrataSymbol, body: table)
+---@field scope fun(self: StrataCatalog, owner: StrataSymbol, selection?: table): table
+---@field action fun(self: StrataCatalog, symbol: StrataSymbol, spec: table): StrataFragment
+---@field records fun(self: StrataCatalog, book: StrataFragment): table
+---@field compile fun(self: StrataCatalog, book: StrataFragment, policy?: table): StrataFragment # Link the rulebook and publish inspection records.
+---@field provide fun(self: StrataCatalog, primary: StrataSymbol, build: function, ...: StrataSymbol) # Supply definitions on demand.
+---@field resolve fun(self: StrataCatalog, book: StrataFragment): StrataFragment # Include the providers needed by this book.
+---@field programs fun(self: StrataCatalog, book: StrataFragment) # Index program dependencies.

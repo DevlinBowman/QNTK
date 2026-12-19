@@ -72,6 +72,8 @@ The [standard library](standard.md) supplies typed actions, game predicates and 
 
 The trusted builder can supply `records={Collection={id=plainTable}}` alongside programs. `D.compose` rejects duplicate rows. C callers use `st_define_record` with an array of `st_node`. The implicit root is a table. Each parent is zero for the root or the one-based index of an earlier table. Use a string key or a null key and signed numeric index. Values can be nested tables, text, signed 32-bit integers and booleans. Duplicate keys and malformed parent links fail admission. Lua accepts plain tables up to 64 levels deep. Rows are limited to 65,536 nodes. Strings exclude embedded NUL.
 
+A catalog row is inert even in the `Takeback` collection. C hosts register executable scopes with `st_define_takeback(game, id, nodes, count)` after the referenced fields and signatures and before the commands that use them. Use the same tree encoding with `commands` and `facts` mapping names to true and `fields` and `orders` mapping field names to one-based subject positions. Registration validates the scope and publishes its inspection row together. A duplicate row or invalid declaration leaves the existing catalog unchanged.
+
 `st_record_keys` enumerates IDs in sorted order. Pass a null output array to measure. `st_record` returns a borrowed immutable buffer valid for the session lifetime. Lua returns detached copies through `session:record_keys` and `session:record`. Forks share the catalog. Checkpoints fingerprint the records without embedding a second copy. See the [native record example](../tests/catalog.c).
 
 ## Instructions
@@ -205,7 +207,7 @@ For migration, change stored position types and history window bounds, replace i
 | ancestor | From an event, walk parents to the nearest enclosing begin or fact with the named definition. Returns zero if absent. |
 | at | Consume an event and reference or identity. Read the field in name at that position. Zero is the opening state. |
 | again | Consume the exact named procedure completion. Re-enter with its effective arguments, current controller and current rules. Discard the return value. |
-| takeback | [Scoped correction](standard.md#scoped-takeback) of the most recent named command. A Takeback record identifies allowed commands, local facts, subject fields and permutation-only lists. The operands are the completion followed by the declared subject references. |
+| takeback | [Scoped correction](standard.md#scoped-takeback) of the most recent named command. The declared scope identifies allowed commands, local facts, subject fields and permutation-only lists. The operands are the completion followed by the declared subject references. |
 | retract | Consume an earlier named command completion. A fresh void root command can request a terminal rebuild. The target must be a root command completed in one revision. A rebuild can fail if it crosses choices or allocations, invalidates bindings or makes a surviving input illegal. |
 
 For example, `a.history_by("Score","who",id,2)` selects the second-newest Score for that identity. Use `a.is_event("Score",event)` before reading an argument when the handle may refer to another operation. [Index, rollback and restore checks](../tests/features/history/projection/keyed_history.lua)

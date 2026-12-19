@@ -8,14 +8,14 @@ local leaps = Q.Offsets "Leap" {{1,2},{-1,2}}
 -- Explicitly designating a displaced square does not exercise a grant.
 -- This knight can take the last pawn to advance without using en passant.
 local jump = Chess.Move:define "Jump" {
-    build=function(_,ctx) return {allowed=ctx.attacks,victim=ctx.target} end,
+    build=function(_,ctx)
+        return {allowed=ctx.grid:offset({2,-1}),victim=ctx.target}
+    end,
 }
-require("pieces.standard")(Chess,function(name,spec)
+Chess.Piece:variant(function(name,spec)
     if name=="Knight" then spec.movement = {jump {}} end
     if name=="Pawn" then
-        spec.attacks = leaps
-        spec.movement[3] = Chess.Move.Capture {pattern=leaps}
-        spec.movement[4] = Chess.Move.EnPassant {pattern=leaps}
+        spec.movement[3] = Chess.Move.Attack {pattern=leaps}
     end
 end)
 local game = require("game")
@@ -32,11 +32,11 @@ local function probe(position,from,to,reply,destination,rook)
     match = assert(Q.match(game,options))
     local s = match.session
     local step = s:occurrence(s:events("PawnStep")[1])
-    assert(step.application.definition==Chess.Move.Capture.symbol.id)
+    assert(step.application.definition==Chess.Move.Attack.symbol.id)
     assert(s:get(1,"ep")==1 and s:get(1,"grant")==0)
     local before = s:save()
     assert(not s:submit(match.seat,"Move",{B.id(reply),B.id(destination),0}))
-    assert(s:save()==before and s:get(B.id(rook),"kind")==B.rook)
+    assert(s:save()==before and Chess.Occupant.read(s,B.id(rook),"kind")==B.rook)
     match:close()
 end
 

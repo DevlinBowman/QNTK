@@ -46,6 +46,9 @@ typedef struct {
     const char *key, *text;
     int32_t index, value;
 } st_node;
+// Declare a correction scope after fields and signatures, before its uses.
+// The validated scope publishes its own detached Takeback inspection row.
+int st_define_takeback(st_game *, const char *id, const st_node *, uint32_t count);
 int st_define_record(st_game *, const char *collection, const char *id, const st_node *, uint32_t count);
 int st_record_keys(const st_session *, const char *collection, const char **keys, uint32_t capacity, uint32_t *count);
 int st_record(const st_session *, const char *collection, const char *id, const st_node **nodes, uint32_t *count);

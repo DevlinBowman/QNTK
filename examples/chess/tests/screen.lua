@@ -102,7 +102,13 @@ end
 local function promotion(screen,click)
     click(84,156)
     click(84,76)
-    for kind=2,5 do assert(screen.input.move.choices[kind]) end
+    local Chess = require("chess")
+    local choices = Chess.Pawn.promotion.choices
+    assert(#screen.input.move.order==#choices)
+    for index,piece in ipairs(choices) do
+        local kind = Chess.Piece:code(piece)
+        assert(screen.input.move.order[index]==kind and screen.input.move.choices[kind])
+    end
     screen:draw()
     screen:point(747,239)
     assert(screen.input.preview.check)

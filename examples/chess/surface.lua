@@ -1,25 +1,31 @@
 -- Publish the position, move history and threats. The full Move command
 -- checks king safety before Porta offers a destination to the player.
-local P = require("rules.position")
+local Grid = require("rules.grid")
+local Occupant = require("rules.occupant")
 local Std = require("lua.standard")
+local Clock = require("rules.clock")
 local Turn = require("rules.turn")
 local Move = require("rules.route")
 local Choice = require("rules.choice")
-local Geometry = require("rules.geometry")
+local Threats = require("rules.threats")
 local Movement = require("rules.movement")
 
 local function pieces(session)
     local squares = {}
-    for _,id in ipairs(session:find(P.cell,1)) do
-        local sign = session:get(id,P.side)==2 and -1 or 1
-        squares[id] = sign * session:get(id,P.kind)
+    for _,id in ipairs(session:find(Grid.marker,1)) do
+        squares[id] = 0
+    end
+    for _,unit in ipairs(session:find(Grid.zone.field.name,1)) do
+        local square = session:query_items(1,Grid.zone.cellsOf.name,{unit})[1]
+        local sign = session:get(unit,Occupant.side)==2 and -1 or 1
+        squares[square] = sign * session:get(unit,Occupant.kind)
     end
     return squares
 end
 
 local function attacks(session,actor)
-    local white,black = session:find(P.side,1),session:find(P.side,2)
-    return Std.Inspection.ViewIncoming(session,actor,Geometry.Attacks.name,{
+    local white,black = Occupant.squares(session,1),Occupant.squares(session,2)
+    return Std.Inspection.ViewIncoming(session,actor,Threats.Attacks.name,{
         {sources=black,targets=white},
         {sources=white,targets=black},
     })
@@ -27,7 +33,7 @@ end
 
 local function check(session)
     local side = Turn.current(session)
-    return session:query(side,Geometry.InCheck.name,{side})==1
+    return session:query(side,Threats.InCheck.name,{side})==1
 end
 
 local moves = Move:history("moves",Choice.Moved.name,function(row,entry,_,session)
@@ -53,7 +59,7 @@ local function proposals(session)
     return function(view,actor)
         local rows = candidates(view,actor)
         for _,row in ipairs(rows) do
-            Choice.describe(row.data,session:get(row.data.from,P.kind))
+            Choice.describe(row.data,Occupant.read(session,row.data.from,Occupant.kind))
         end
         return rows
     end
@@ -66,7 +72,7 @@ return function(session)
         disclosure="legal",
         fields={
             {key="turn",project=Turn.current},
-            {key="quiet",project=function(s) return s:get(P.id,P.quiet) end},
+            {key="quiet",project=Clock.current},
             {key="board",project=pieces},
             moves,captures,inCheck,danger,
         },

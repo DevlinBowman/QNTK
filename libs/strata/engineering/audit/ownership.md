@@ -6,6 +6,40 @@
 
 **The public API can already answer useful questions about composed actions. The new grouping index removed a scaling failure on the original workload.** The highest remaining risks are what a viewer may learn, whether a question is evaluated at the right moment and how much work a large result requires. Adding a card handler for any of these would put the fix in the wrong place.
 
+## Read-only field queries
+
+The [history planner](../../src/catalog/history/plan.cpp) recognizes a query that reads one field of its only reference argument. [Inspection](../../src/runtime/publication.cpp) still validates the live reference and charges the original execution budget. Reactions, scopes, history readers, measures and result dependencies keep the framed call. A reachable query cursor conservatively disables this optimization across the book. [The field query test](../../tests/features/history/retention/contract_field_query.lua) checks separate identities over the same field, rollback, historical values, an observing query, replay and restore.
+
+## Indexed grid candidates
+
+For a material grid, [grid:candidateCells](../../lua/standard/space/patterns/candidates.lua) reads the existing cell and coordinate indexes for a set of declared patterns. It returns a sorted union of possible cells, including the source on a line. It grants no movement or visibility. The [grid test](../../tests/features/space/grid/contract_candidates.lua) covers rotated offsets, mixed axes and a member sharing coordinates. [Chess2](../../../../examples/chess2/tests/indexes.lua) compares narrowed moves and attacks with exhaustive queries. [Grid search](../../lua/standard/space/patterns/search.lua) derives those patterns from a composed command's initial guards or a boolean pair query. Grid constructors retain the geometry of their own predicates. A changed predicate loses that evidence. Conjunction can use any necessary bound. An unbounded alternative widens the union to every cell.
+
+The [conveyor test](../../tests/features/space/grid/contract_grid_search.lua) checks an additional displacement inside a nested query, changed direction, replay, restore, reversed arguments, a redirect and a guard after a write. The trusted host must use the same composed definitions and bind current source values. A search describes possible targets only. Final admission still belongs to the command.
+
+## Grid departures
+
+[LeaveGrid](../../lua/standard/space/movement.lua) ends membership through the grid transition that records departure. The [board test](../../tests/features/space/grid/contract_board.lua) checks live and retained occupancy, rejection of repeated removal and the absence of a destination. [Chess](../../../../examples/chess/rules/transfer.lua) releases the displaced unit before relocating the attacker. A direct write to a membership field does not publish a departure.
+
+## Fixed grid lines
+
+[CanAdvance](../../lua/standard/space/movement.lua) tests an offset against the declared cells and blocker. The [board test](../../tests/features/space/grid/contract_board.lua) moves a member and checks ordinary steps, strides and jumps. Only an explicit jump skips the interior. The caller supplies orientation and owns all consequences, including any separate capture rule.
+
+The grid's `between(offset)` iterator shares the offset validator and visits lattice points strictly between the endpoints. The game decides what must hold at each point. The [line cases](../../tests/features/space/grid/contract_lines.lua) include reversed, vertical, indivisible and invalid displacements.
+
+[Grid declarations](../../lua/standard/space/board.lua) compose fixed cells and optional moving members. The matcher uses the existing zone clearance query for members. The [board check](../../tests/features/space/grid/contract_board.lua) moves a blocker between rows, then verifies sight and entry through restore and replay. Fixed cells carry game-owned data. Their occupant transfers remain game policy.
+
+Passing a definitions group to [MatchGrid](../../lua/standard/space/patterns/grid.lua) gives the grid ownership of the fixed coordinate fields and their [setup values](../../lua/standard/space/patterns/square.lua). The orthogonal and diagonal patterns use the existing line matcher. A game supplies the blocker predicate and decides whether a clear line permits movement, targeting or another action. Custom axes remain available through `grid:lines`.
+
+The [scanner test](../../tests/features/space/grid/contract_lines.lua) changes a blocker on a 5 by 3 board and checks both patterns separately and together, including restore and replay. These indexes assume fixed coordinates. Moving the cells themselves would require updating their indexes.
+
+## Game-scoped Things
+
+[Thing](../../lua/standard/authoring/thing.lua) binds named data through the Concept constructor. The game catalog publishes every definition when the rulebook links, including unused ones. Setup owns instance creation. The [contract test](../../tests/features/authoring/catalog/contract_things.lua) checks forward references, invalid batches, variants, cross-game identity and the number of runtime entities. A game persisting numeric codes must preserve its ordering across compatible releases.
+
+## Standard library names
+
+The [export check](../../tests/features/authoring/catalog/contract_standard.lua) compares each direct and scoped name with the original function. The [grid case](../../tests/features/space/grid/contract_direct.lua) uses that path for legal destinations, rejected and accepted commands, retained movement evidence and replay. The inventory counts each original path once. A new spelling adds no runtime owner.
+
 ## Conditional facts
 
 The operation owns execution. A rule owns its predicate, field selection and emitted fact declaration. The [entry rule test](../../tests/features/authoring/actions/contract_entry_rules.lua) checks the actual application across rejection, repeated compilation, restore and replay. [Chess](../../../../examples/chess/rules/capture.lua) uses the same mechanism for ordinary and off-destination displacement. The [Inspector check](../../../../inspector/tests/outcomes.lua) follows the transfer and the earlier movement independently. Coverage is limited to ordinary single-body operations and direct argument or field projections.
@@ -106,6 +140,10 @@ The [argument check](../../lua/authoring/arguments.lua) reads a fixed function's
 
 [Queue restoration](../../tests/checkpoint/work.hpp) applies the journal’s edits to pending openings during the existing restore walk. It checks the current operation, bound arguments, controller and lifetime link against each queued item. The same replacement signature check governs compilation and restore. Inherited links are now explicit on copy openings. A resolving frame inherits the recorded controller while the calling command retains the actor. The tests change one value at a time in all three history modes and exercise both stream and buffer reads. Scratch space grows with peak pending work. This cannot establish that every authorized edit was desirable under a particular game’s policy.
 
+## What grants permission to retract a command?
+
+The [correction registrar](../../src/api/takeback.cpp) compiles one frozen scope and publishes that row for inspection. The instruction compiler checks its use. History planning and replay consume the same admitted scope. [Native admission](../../tests/admission.c) checks a publication collision and retry. [Scope checks](../../tests/features/authoring/catalog/contract_scope.lua) show that copying the row into metadata grants no authority and that inspecting a restored session returns detached data.
+
 ## Can replay quietly produce a different game?
 
 The [catalog identity test](../../tests/checkpoint/catalog.hpp) opens a game whose encoded instructions exceed 64 MiB, restores and replays its small save, then changes only the last guard label. The other catalog refuses the save. Fingerprinting and replay share the [checkpoint writer](../../src/session/codec.hpp) in checksum mode. Tests compare its result with a single contiguous digest across full blocks and a partial final block.
@@ -174,6 +212,10 @@ Quali (`quali-on-strata/tests/release/applications.lua`) checks the released Sco
 
 [Program adapters](../../tests/features/queue/programs/contract_program_owners.lua) reject a same-name substitution of a declared base or appended effect. A template can be installed under two owners without acquiring either identity. The same appended fragment executes twice with separate invocations of its named helper. Quali edits (`tests/support/book/programs.lua`) identify Extra after an append or replacement and on replay. This identifies the executable fragment. Distinguishing which edit supplied each of two identical entries still needs evidence from the edit history.
 
+## Which charges compete for one balance?
+
+The [account binder](../../lua/standard/payment/costs/account.lua) pairs the declared storage identity with a live account reference. Each term supplies its own adjusted amount and capacity. [Shared storage](../../tests/features/payment/accounts/contract_shared_storage.lua) tests direct costs, separate queries over one field, capped formulas and independent holders. The [sponsor checks](../../tests/features/payment/accounts/contract_accounts.lua) distinguish the account from the supplier retained on the receipt. A game must designate the pool for a computed formula that shares storage.
+
 ## Which charge did the payer settle?
 
 [Two methods](../../tests/features/payment/costs/contract_cost_applications.lua) share a debit operation and equal amounts. Pricing changes settlement order and waives one charge. The paid line and the zero adjustment each resolve to their own cost and method. A different declaration with the same name cannot replace the linked cost. [Selected methods](../../tests/support/cost_command.lua) and Quali resolution (`tests/support/book/resolution_payment.lua`) follow actual offers. [Target prices](../../tests/features/targets/assignment/contract_target_bills.lua) retain their field link. Explicit low-level plans, added costs and discarded publishers supply no printed application. A changed trigger or supplier still needs its own behavioral test.
@@ -187,6 +229,8 @@ Quali (`quali-on-strata/tests/release/applications.lua`) checks the released Sco
 ## Who owns a delegated selection?
 
 [Selection](../../lua/standard/selection/prompts.lua) accepts the intended chooser on a pick from a captured list. The game supplies the list and player. Strata checks participant eligibility and answer authority, preserves the waiting request and honors the visibility policy. [Contract tests](../../tests/features/selection/contract_selection_policy.lua) exercise the same list across competing responses and a fork.
+
+For [named alternatives](../../tests/features/player/prompts/contract_options.lua), the request’s enclosing procedure identifies the selection record. A plain numeric prompt from another command keeps its own name even when the name, chooser and limits match a menu after restore.
 
 ## Which answers must agree across a target declaration?
 

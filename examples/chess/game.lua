@@ -7,6 +7,6 @@ return {
     entityNames = Board.playerNames,
     seat = require("rules.turn").current,
     result = require("rules.result"),
-    save = {name="chess",format="chess-v6"},
+    save = {name="chess-v8",format="chess-v8"},
     undo = true,
 }

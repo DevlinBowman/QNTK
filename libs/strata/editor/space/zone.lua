@@ -1,0 +1,62 @@
+---@meta
+-- Expose the concepts, fields and callable queries created by a grid zone.
+---@class StrataGridZoneSpec
+---@field cell string
+---@field member string
+---@field x? string
+---@field y? string
+---@field marker? string
+---@field field? string
+---@field adjacency? 'orthogonal'|'diagonal'
+---@field blocks? function
+---@field obstructed? function
+---@field exclusive? string
+---@field visibility? string
+
+---Call `cell(subject)` to test whether an entity is a cell of this grid. Use it as the result of `Std.At` to look up cells.
+---@class StrataCellConcept: StrataConcept
+---@overload fun(subject: StrataValue): StrataExpression
+
+---Call `member(subject)` to test whether an entity occupies this grid.
+---@class StrataMemberConcept: StrataConcept
+---@overload fun(subject: StrataValue): StrataExpression
+
+---Call with a cell to list its occupants. Multiple members can share one cell.
+---@class StrataOccupantsQuery: StrataQuery
+---@overload fun(cell: StrataValue): StrataExpression
+
+---Call with x and y to list occupants that block entry at those coordinates.
+---@class StrataBlockersQuery: StrataQuery
+---@overload fun(x: StrataValue, y: StrataValue): StrataExpression
+
+---A grid zone connects cell identities, occupants and coordinate queries.
+---@class StrataGridZone: StrataExecutable
+---@field cell StrataCellConcept # Predicate for addressable cells.
+---@field member StrataMemberConcept # Predicate for current occupants.
+---@field accepts StrataMemberConcept
+---@field contains StrataMemberConcept
+---@field x StrataField # Column coordinate shared by cells and occupants.
+---@field y StrataField # Row coordinate shared by cells and occupants.
+---@field marker StrataField # Identifies a cell.
+---@field field StrataField # Records presence on this grid.
+---@field grid StrataSymbol # Underlying geometry with its inside(x, y) query.
+---@field adjacency 'orthogonal'|'diagonal'
+---@field cells StrataQuery # List every cell.
+---@field members StrataQuery # List all current occupants.
+---@field at StrataQuery # List occupants at (x, y).
+---@field cellsAt StrataQuery # List cells at (x, y).
+---@field occupants StrataOccupantsQuery # List members at a cell.
+---@field cellsOf StrataQuery # List cells under a member.
+---@field blockers StrataBlockersQuery # List blocking members at (x, y).
+---@field clear StrataQuery # Check bounds, terrain and blockers at (x, y).
+---@field unoccupied StrataQuery # Test clearance at a cell.
+---@field located StrataQuery # Test whether an entity has a valid location.
+---@field same StrataQuery # Test whether two entities share coordinates.
+---@field distance StrataQuery # Measure the distance between two located entities.
+---@field adjacent StrataQuery # Test whether two entities are one step apart.
+---@field neighbors StrataQuery # List cells next to a cell.
+---@field offsetCells StrataQuery # List cells at (origin, dx, dy).
+---@field offsetMembers StrataQuery # List occupants at (origin, dx, dy).
+---@field entry StrataExecutable # Permission for entering a position.
+---@field departed string # Departure fact name.
+---@field moved string # Movement fact name.

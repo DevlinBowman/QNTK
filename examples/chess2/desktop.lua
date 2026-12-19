@@ -1,0 +1,12 @@
+-- Run the same Chess2 rulebook through QNTK's local player and save controls.
+local rules = require("rules.game")
+local C = require("chess")
+local B = require("ui.coordinates")
+
+return {
+    rules=rules, surface=require("surface"),
+    players=#B.playerNames, entityNames=B.playerNames,
+    seat=function(s) return s:at(nil,1,C.Turn) end,
+    result=function(view) return view.ending end,
+    save={name="chess2",format="chess2-v1"}, undo=true,
+}

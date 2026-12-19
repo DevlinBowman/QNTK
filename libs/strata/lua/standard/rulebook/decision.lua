@@ -1,5 +1,6 @@
 -- Compile one ordered set of requirements into a pure decision and
 -- committing checks. Only successful proposals spend reserved permissions.
+local unpackValues=table.unpack or rawget(_G,"unpack")
 local sequence=require("lua.sequence")
 local D=require("lua.standard.definition")
 local Symbols=require("lua.standard.symbols")
@@ -76,7 +77,7 @@ end
 
 local function evaluate(step,key,args,settle)
     if step.permission then return permissions.reserve(step.permission,key,args,settle) end
-    return step.predicate(unpack(args)),a.var(key)
+    return step.predicate(unpackValues(args)),a.var(key)
 end
 
 local function evaluation(condition,reason,parameter)

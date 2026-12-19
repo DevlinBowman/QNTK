@@ -1,51 +1,16 @@
--- An advance lands on an empty cell. Offsets set the displacement.
--- Only an explicit path condition inspects intervening lattice points.
-local a = require("lua.standard").Author
-
-local function displacement(use,ctx,derive)
-    if use.offset then
-        assert(not use.direction and not use.distance,"offset already supplies direction and distance")
-        return ctx.grid:offset(use.offset,ctx.orient),use.offset[1],use.offset[2]
-    end
-    assert(use.direction,"supply offset or direction")
-    local distance = use.distance or 1
-    local unit = use.direction.offset
-    local allowed = derive("direction",function(direction)
-        local delta = direction.offset
-        local n = use.distance and derive("distance") or 1
-        return a.both(a.eq(ctx.grid.dx,a.mul(ctx.orient(delta[1]),n)),
-            a.eq(ctx.grid.dy,a.mul(ctx.orient(delta[2]),n)))
-    end)
-    return allowed,unit[1]*distance,unit[2]*distance
-end
-
-local function through(ctx,dx,dy,condition)
-    local n,r = math.abs(dx),math.abs(dy)
-    while r~=0 do n,r = r,n%r end
-    assert(n>1,"through requires an intermediate square")
-    local clear
-    for i=1,n-1 do
-        local square = {
-            square=ctx.square,
-            file=a.add(ctx.file,ctx.orient(dx*i/n)),
-            rank=a.add(ctx.rank,ctx.orient(dy*i/n)),
-        }
-        local test = condition:build(square)
-        clear = clear and a.and_then(clear,test) or test
-    end
-    return clear
-end
+-- Advances use the board's clearance rule. Chess can require a starting
+-- condition and grant a reply when this particular advance succeeds.
+local Std = require("lua.standard")
+local a = Std.Author
 
 return function(use,ctx,derive)
-    local allowed,dx,dy = displacement(use,ctx,derive)
-    if use.requires then allowed = a.both(derive("requires"),allowed) end
-    if use.through then
-        local clear = derive("through",function(condition) return through(ctx,dx,dy,condition) end)
-        allowed = a.and_then(allowed,clear)
-    end
-    local part = {allowed=a.and_then(ctx.emptyTarget,allowed)}
+    local allowed = Std.Space.CanAdvance(ctx.grid,use.offset,{orient=ctx.orient,jump=use.jump})
+    if use.requires then allowed = a.and_then(derive("requires"),allowed) end
+    local result = {allowed=allowed}
     if use.grants then
-        part.grant = derive("grants",function(grant) return grant:build(ctx,dx,dy) end)
+        result.grant = derive("grants",function(grant)
+            return grant:build(ctx,use.offset[1],use.offset[2])
+        end)
     end
-    return part
+    return result
 end

@@ -1,32 +1,35 @@
 -- Compile one piece's ordered movement uses against an unchanged board.
 -- Choice, execution and the step fact share the same application ordinals.
-local P = require("rules.position")
+local Grid = require("rules.grid")
+local Turn = require("rules.turn")
+local Occupant = require("rules.occupant")
 local Std = require("lua.standard")
 local a = Std.Author
 local Chess = require("chess")
+local Board = require("rules.board")
 local step = require("rules.steps")
-local from,to = Chess.grid.source,Chess.grid.target
-local x,y = a.get(from,P.file),a.get(from,P.rank)
-local ty = a.get(to,P.rank)
+local from,to = Grid.source,Grid.target
+local x,y = a.get(from,Grid.x),a.get(from,Grid.y)
+local ty = a.get(to,Grid.y)
 local Pawn = require("rules.pawn")
-local Geometry = require("rules.geometry")
-local params = Geometry.Attacks.params
-local square = Geometry.square
+local Threats = require("rules.threats")
+local params = Threats.Attacks.params
+local square = Std.Invoker(Board.Square)
 local transfer = require("rules.transfer").relocate
 
-local vulnerable = Pawn.vulnerable(require("pieces.catalog").items(),Chess.EnPassantVulnerability)
+local vulnerable = Pawn.vulnerable(Chess.Piece:items(),Chess.EnPassantVulnerability)
 
 local function context(piece)
     local forward = piece.relative and step.rankStep() or 1
-    local attacks = Geometry.attacks(from,to)
+    local attacks = Threats.attacks(from,to)
     return {
-        piece=piece,transfer=Chess.Transfer,kinds=Chess.roster.codes,grid=Chess.grid,
-        square=square,relocate=transfer,threatened=Geometry.threatened,inCheck=Geometry.inCheck,
+        piece=piece,transfer=Chess.Transfer,kinds=Board,grid=Grid,
+        square=square,relocate=transfer,threatened=Threats.threatened,inCheck=Threats.inCheck,
         orient=function(n) return step.orient(n,piece.relative) end,
         forward=forward,nextRank=a.add(y,forward),source=from,
         file=x,rank=y,targetRank=ty,target=to,
-        home=a.sub(a.mul(a.get(from,P.side),Chess.grid.height-1),Chess.grid.height-2),
-        attacks=attacks,emptyTarget=step.empty(to),vulnerable=vulnerable,
+        home=a.sub(a.mul(a.get(Occupant.at(from),Occupant.side),Grid.height-1),Grid.height-2),
+        attacks=attacks,emptyTarget=Occupant.empty(to),vulnerable=vulnerable,
     }
 end
 
@@ -38,8 +41,8 @@ local function perform(event,part)
     assert(part.grant~=false and part.victim~=false,"expected a square reference for grant or victim")
     assert(part.consumed~=false,"expected a consumed movement event")
     local hit = Std.Publish(event,{
-        source=from,target=to,unit=a.get(from,P.unit),square=part.victim or to,
-        grant=part.grant or P.board,consumed=part.consumed or a.opening(),
+        source=from,target=to,unit=a.get(Occupant.at(from),Occupant.unit),square=part.victim or to,
+        grant=part.grant or Turn.state,consumed=part.consumed or a.opening(),
     })
     local extra = part.steps
     if extra==nil then extra = {} end
@@ -131,6 +134,7 @@ return function(piece,scope)
         plan.params = params.." option:int"
     end
     local query = chooser(plan,parts)
+    query.declaration = piece
     local function bind(definition)
         local invoke = Std.Invoker(definition)
         return function(option)

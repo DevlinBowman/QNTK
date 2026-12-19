@@ -64,6 +64,39 @@ local function alternatives()
     assert(input:activate(4) and selected==items[5])
 end
 
+local function overlap()
+    local ui = F.new()
+    local face = F.visual {width=40,height=20,draw=function(_,region)
+        region("base",0,0,40,20,"action")
+        region("top",10,0,20,20,"action")
+    end}
+    local selected, disabled
+    local router = F.actionRouter(ui,{
+        home=function() return "base" end,
+        enabled=function(_,key) return key~=disabled end,
+        activate=function(_,key) selected=key end,
+    })
+    ui:mount(face{})
+    ui:draw()
+    router:present()
+    router:press("keyboard","keyboard","return")
+    router:release("keyboard","return")
+    assert(selected=="base","keyboard must address the focused region")
+    selected=nil
+    router:press("gamepad","pad","x")
+    router:release("pad","x")
+    assert(selected=="base","gamepad must address the focused region")
+    selected=nil
+    router:press("keyboard","keyboard","return")
+    disabled="base"
+    router:release("keyboard","return")
+    assert(not selected)
+    router:pointer("mouse","mouse",1,"press",20,10)
+    router:pointer("mouse","mouse",1,"release",20,10)
+    assert(selected=="top","pointer must address the topmost region")
+    router:close()
+end
+
 return function()
     alternatives()
     paths()
@@ -71,6 +104,7 @@ return function()
     local g = require("tests.support.graphics.recorder")()
     function g.getDimensions() return 100,40 end
     love = {graphics=g}
+    overlap()
     local button = F.button {}:extend {width=20,height=20}
     local focused
     local profile = {indicator={draw=function(region) focused=region.key end}}

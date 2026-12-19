@@ -8,7 +8,8 @@ function matches(element, words) {
   return words.every(word => index.get(element).includes(word))
 }
 function update() {
-  const words = field.value.trim().toLowerCase().split(/\s+/).filter(Boolean)
+  const words = field.value.trim().toLowerCase()
+    .replace(/\b(?:(?:strata|qntk|q)\.std|s)\./g,'std.').split(/\s+/).filter(Boolean)
   let count = 0
   let calls = 0
   for (const row of tasks) {

@@ -3,6 +3,8 @@
 local a=require("lua.author")
 local D=require("lua.standard.definition")
 local S=require("lua.standard.symbols")
+local account=require("lua.standard.payment.costs.account")
+local unpackValues=table.unpack or rawget(_G,"unpack")
 local M={}
 
 function M.quantity(cost,n,implicit)
@@ -73,8 +75,7 @@ local function build(cost,term,context,spec,payment)
         instrument.ready=spec.ready(supplier,context)
         return payment.Operation(instrument)
     end
-    local balance=cost.balance
-    instrument.balance=S.is(balance,"Field") and a.get(supplier,balance) or balance(supplier)
+    instrument.balance=cost.balance
     instrument.boundary=spec.boundary
     instrument.minimum=context.quote and 0 or 1
     return payment.Resource(instrument)
@@ -99,7 +100,7 @@ local function operation(label,spec,instrument)
         if spec.debit then
             local body=spec.debit(supplier,value)
             if spec.fulfilled then
-                body={unpack(body)}
+                body={unpackValues(body)}
                 body[#body+1]=a.guard(spec.fulfilled(supplier,value),"unfulfilled "..label)
             end
             return D.scope(D.procedure(self,params,body),"action")
@@ -121,7 +122,7 @@ local properties={name=true,policy=true,resource=true,balance=true,boundary=true
 
 function M.define(payment,label,spec)
     for key in pairs(spec) do assert(properties[key],"unknown cost property "..tostring(key)) end
-    spec=require("lua.standard.payment.costs.account").named(spec)
+    spec=account.named(spec)
     local instrument
     for key,kind in pairs({balance="resource",candidates="selection",ready="operation"}) do
         if spec[key] then
@@ -132,7 +133,7 @@ function M.define(payment,label,spec)
     assert(instrument,"missing cost instrument")
     assert(not spec.fulfilled or spec.debit,"fulfillment check requires a debit")
     if spec.balance then
-        assert(S.is(spec.balance,"Field") and spec.balance.type=="int" or S.is(spec.balance,"Query"),"expected a balance field or query")
+        assert(account.isSource(spec.balance),"expected a balance field or query")
     end
     if spec.as~=nil then
         local reserved={resource=true,amount=true,declaration=true,bind=true,product=true}

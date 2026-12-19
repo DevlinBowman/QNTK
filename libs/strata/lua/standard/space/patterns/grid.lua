@@ -5,6 +5,7 @@ local Symbols = require("lua.standard.symbols")
 local sequence = require("lua.sequence")
 local P = require("lua.standard.authoring.parameter")
 local footprint = require("lua.standard.space.patterns.footprint")
+local bounds = require("lua.standard.space.patterns.bounds")
 local Grid = {}
 Grid.__index = Grid
 
@@ -47,18 +48,44 @@ end
 local function lines(grid,pattern)
     local tests = {}
     for i,pair in ipairs(pattern.axes) do tests[i] = line(grid,pair[1],pair[2]) end
-    return either(tests,1,#tests)
+    local test = either(tests,1,#tests)
+    return bounds.mark(grid,test,{pattern=pattern})
 end
 
 local function identity(n) return n end
 
 -- Use the same grid limits, deltas and orientation for a single move as
 -- for an attack pattern. A zero displacement cannot change squares.
-function Grid:offset(pair,orient)
+local function displacement(self,pair)
     local x,y = require("lua.standard.space.patterns.offsets").pair(pair,"offset")
     assert(x~=0 or y~=0,"offset cannot be stationary")
     assert(math.abs(x)<self.width and math.abs(y)<self.height,"offset outside the grid")
-    return footprint({pair},self.dx,self.dy,orient or identity,self.width,self.height)
+    return x,y
+end
+
+function Grid:offset(pair,orient)
+    local points
+    if Symbols.is(pair,"Pattern") then
+        points = self.offsets(pair,"offset").offsets
+    else
+        displacement(self,pair)
+        points = {pair}
+    end
+    return footprint(self,points,orient or identity)
+end
+
+-- Visit only lattice points strictly inside a declared displacement.
+-- Reduce the vector once so long paths need no temporary list.
+function Grid:between(pair)
+    local x,y = displacement(self,pair)
+    local n,r = math.abs(x),math.abs(y)
+    while r~=0 do n,r = r,n%r end
+    local dx,dy = x/n,y/n
+    local i = 0
+    return function()
+        i = i+1
+        if i<n then return i*dx,i*dy end
+    end
 end
 
 function Grid:match(spec)
@@ -78,7 +105,7 @@ function Grid:match(spec)
                 users[#users+1] = matches
             else
                 local points = self.offsets(pattern,spec.field).offsets
-                local test = footprint(points,self.dx,self.dy,spec.halfTurn and orient or identity,self.width,self.height)
+                local test = footprint(self,points,spec.halfTurn and orient or identity)
                 tests[#tests+1] = a.both(matches,test)
             end
         end
@@ -95,7 +122,7 @@ end
 local args = require("lua.authoring.arguments")
 args.exports("grid:",Grid,true)
 return args.call("S.Space.matchGrid",function(spec)
-    fields(spec,{source=true,target=true,x=true,y=true,width=true,height=true,blocked=true})
+    fields(spec,{source=true,target=true,x=true,y=true,width=true,height=true,blocked=true,definitions=true})
     local function delta(field)
         return a.sub(a.get(spec.target,field),a.get(spec.source,field))
     end
@@ -111,9 +138,11 @@ return args.call("S.Space.matchGrid",function(spec)
         if Symbols.is(value) then value = {value} end
         return check(value,path)
     end
-    return setmetatable({
+    local grid = setmetatable({
         source=spec.source,target=spec.target,blocked=spec.blocked,
         width=width,height=height,dx=delta(spec.x),dy=delta(spec.y),
         offsets=offsets,patterns=patterns,registered=registered,order={},
     },Grid)
+    if spec.definitions~=nil then require("lua.standard.space.patterns.square")(grid,spec) end
+    return grid
 end)

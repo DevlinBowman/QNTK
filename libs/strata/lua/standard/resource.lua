@@ -29,7 +29,7 @@ function R.define(name,spec)
     local q=Q.define(name,spec)
     local key=spec.subject or "subject"
     local floor=q.records.Quantity[name].minimum
-    q.available=S.define("Query",name..".available",{params=key..":ref",returns="int"})
+    q.available=S.define("Query",name..".available",{params=key..":ref",returns="int",balanceField=q.field})
     q.operation=S.define("Operation",spec.debit or name..".spend")
     q.records.Resource={[name]={quantity=name,available=q.available.name,operation=q.operation.name}}
     q.definitions[#q.definitions+1]=D.query(q.available,key..":ref","int",a.sub(q.value(a.arg(key)),floor))

@@ -1,4 +1,4 @@
--- Describe a one-based rectangular space with stable cell numbers and no entity allocation per cell.
+-- The table form owns material cells. The named form supplies coordinate queries without allocating cells.
 local a=require("lua.author")
 local D=require("lua.standard.definition")
 local spatial=require("lua.standard.space.coordinates")
@@ -8,6 +8,10 @@ local function within(value,limit)
 end
 
 local function construct(name,spec)
+    if type(name)=="table" then
+        assert(spec==nil,"supply a single grid declaration")
+        return require("lua.standard.space.board")(name)
+    end
     local w,h=require("lua.standard.space.dimensions")(spec)
     local mode=spec.adjacency or "orthogonal"
     local x,y,u,v=a.arg("x"),a.arg("y"),a.arg("toX"),a.arg("toY")

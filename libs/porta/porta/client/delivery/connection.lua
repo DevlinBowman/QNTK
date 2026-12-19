@@ -57,8 +57,8 @@ end
 function Connection:accept(request, response, reason)
     if not self.exchange then return nil, "closed" end
     if not response then return nil, reason or "delivery uncertain" end
-    local ok, invalid, data = validate(self, request, response)
-    if not ok then return nil, invalid end
+    local ok, invalid, data, retry = validate(self, request, response)
+    if not ok then return nil, invalid, retry end
     if request.kind == "submit" then self.pending = nil end
     if request.kind == "read" then
         if response.reason then return nil, response.reason end
@@ -101,8 +101,8 @@ function Connection:send(kind, row, ticket)
     end
     local message, reason = self:message(kind, row, ticket)
     if not message then return nil, reason end
-    local value, problem = self:deliver(message)
-    if kind == "read" and message.base and problem == "checkpoint required" then
+    local value, problem, retry = self:deliver(message)
+    if retry then
         local full, why = self:message("read")
         if not full then return nil, why end
         return self:deliver(full)

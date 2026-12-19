@@ -60,7 +60,6 @@ local function additional(book,cost,ctx,authority)
     end
     added.active=book.spec.active(cost)
     added.amount=test(".amount")
-    if added.claim then added.claim.amount=added.amount end
     added.check[2]=test(".available")
     if book.spec.eligible then
         authority[#authority+1]={"authority."..cost.name,test(".eligible"),

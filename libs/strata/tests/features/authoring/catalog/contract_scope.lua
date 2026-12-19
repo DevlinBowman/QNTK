@@ -11,7 +11,7 @@ local function build(change)
     })
     local step=scope:undo("Sort")
     local undo=D.command("Undo","",{step})
-    local record=scope.records.Takeback.Order
+    local record=scope.takebacks.Order
     change(record,step,undo)
     return S.compose({
         entities={{id=1}},fields={{"items","list",0},{"count","int",0}},
@@ -45,7 +45,20 @@ rejects("unknown takeback scope",function(_,step) step.member="Missing" end)
 rejects("invalid takeback mode",function(_,step) step.value=2 end)
 rejects("takeback requires a void command",function(_,_,undo) undo.kind="procedure" end)
 rejects("takeback requires a void command",function(_,_,undo) undo.result="int" end)
-local s=engine.open(arg[1],build(function() end))
+-- An identical inert row cannot grant authority, even under the public
+-- inspection name. Reusing a declaration through composition keeps it typed.
+local book=build(function() end)
+local metadata=build(function() end)
+metadata.records.Takeback=metadata.takebacks
+metadata.takebacks=nil
+local ok,reports=engine.check(arg[1],metadata)
+assert(not ok and reports[1].message:find("unknown takeback scope",1,true))
+C.rejects("duplicate takeback",S.compose,book,{takebacks=book.takebacks})
+local s=engine.open(arg[1],S.compose(book))
+local row=s:record("Takeback","Order")
+assert(row.commands.Sort and row.orders.items==1)
+row.orders.items=2
+assert(C.recover(s):record("Takeback","Order").orders.items==1)
 C.command(s,1,"Sort",{})
 C.command(s,1,"Undo",{})
 C.recover(s)

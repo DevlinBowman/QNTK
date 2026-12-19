@@ -31,7 +31,7 @@ The [device test](../examples/chess/tests/devices.lua) selects the squares by po
 
 ## Authoring pass
 
-The [pawn](../examples/chess/pieces/standard.lua) now supplies the movement uses and promotion choices. The [route](../examples/chess/rules/route.lua) supplies the public mapping to the surface, history and selection. The panel and initial focus use only issued options. Run `luajit tools/audits/pawn.lua variant` to change the pawn in isolation and verify those paths. The [developer guide](authoring.md) explains how to define a tool.
+The [pawn](../examples/chess/data/pieces.lua) now supplies the movement uses and promotion choices. The [route](../examples/chess/rules/route.lua) supplies the public mapping to the surface, history and selection. The panel and initial focus use only issued options. Run `luajit tools/audits/pawn.lua variant` to change the pawn in isolation and verify those paths. The [developer guide](authoring.md) explains how to define a tool.
 
 The [courier test](../tests/integration/authoring.lua) exercises dependent choices through the scoped match, including recovery and expiry. Chess still needs fully probed moves. Counting an expandable branch as a legal reply can change a checkmate result.
 

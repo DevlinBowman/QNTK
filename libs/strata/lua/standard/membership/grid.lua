@@ -12,19 +12,21 @@ local dimensions=require("lua.standard.space.dimensions")
 
 -- Allocate material cells only for games that address them by identity.
 -- Geometry-only grids require no entities.
-function M.populate(zone,entities,shape)
-    assert(S.is(zone,"Zone") and zone.marker,"expected a grid zone")
+function M.populateCells(entities,shape,cell)
     local w,h=dimensions(shape)
     for y=1,h do
         for x=1,w do
             local id=#entities+1
-            entities[id]={id=id,[zone.x.name]=x,[zone.y.name]=y,[zone.marker.name]=true}
+            entities[id]=cell(x,y,id)
         end
     end
 end
 
-local function lookup(zone,field,x,y)
-    return pattern.at(x,y,{x=zone.x,y=zone.y,where=function(item) return a.get(item,field) end})
+function M.populate(zone,entities,shape)
+    assert(S.is(zone,"Zone") and zone.marker,"expected a grid zone")
+    M.populateCells(entities,shape,function(x,y,id)
+        return {id=id,[zone.x.name]=x,[zone.y.name]=y,[zone.marker.name]=true}
+    end)
 end
 
 local function query(name,result,params,expression,contains,condition)
@@ -43,8 +45,8 @@ local function operations(name,spec,cell,member)
     local cells=query(spec.cells or name..".cells",cell,"",function(zone) return a.lookup(zone.marker,true) end,cell)
     local members=query(spec.members or name..".members",member,"",function(zone) return a.lookup(zone.field,true) end,member)
     local function inside(zone) return zone.grid.inside(x,y) end
-    local at=query(name..".at",member,"x:int y:int",function(zone) return lookup(zone,zone.field,x,y) end,nil,inside)
-    local cellsAt=query(name..".cellsAt",cell,"x:int y:int",function(zone) return lookup(zone,zone.marker,x,y) end,nil,inside)
+    local at=query(name..".at",member,"x:int y:int",function(zone) return pattern.at(x,y,{zone=zone}) end,nil,inside)
+    local cellsAt=query(name..".cellsAt",cell,"x:int y:int",function(zone) return pattern.at(x,y,{zone=zone,result=cell}) end,nil,inside)
     local function related(key,subject,result,operation)
         local parameter=subject.name:lower()
         return S.executable("Query",key,{

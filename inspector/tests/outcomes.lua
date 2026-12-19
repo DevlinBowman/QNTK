@@ -9,9 +9,17 @@ local function play(match,move)
     error("Missing move "..move)
 end
 
+local function indexed(go)
+    for _=1,12 do
+        local page = go("root")
+        if page.title~="Trace / Reading journal" then return page end
+    end
+    error("journal did not finish indexing")
+end
+
 return function(go,field,browse,match)
     for _,move in ipairs({"e2e4","a7a6","e4e5","d7d5","e5d6"}) do play(match,move) end
-    local root = go("root")
+    local root = indexed(go)
     local s = match.session
     local before = s:save()
     local action = root.rows[2]
@@ -31,6 +39,6 @@ return function(go,field,browse,match)
     assert(finish.title:find("finish Move"))
     assert(browse(go,finish,"Captured").title==hit.title and s:save()==before)
     assert(match:undo())
-    local prior = go("root")
+    local prior = indexed(go)
     assert(not prior.rows[2].value:find("Captured"))
 end

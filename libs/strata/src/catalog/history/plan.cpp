@@ -14,6 +14,8 @@ struct Scan {
     std::vector<Name> pending;
     std::map<std::pair<Name,Name>,size_t> measures;
 
+    bool query_cursor = false;
+
     void follow(const Name &key) {
         if (plan.reachable.insert(key).second) pending.push_back(key);
     }
@@ -53,7 +55,10 @@ struct Scan {
             plan.readers[i.name].insert(owner);
             break;
         case Op::cursor:
-            if (game.definition(target).signature.kind=="query") plan.addressed.insert(target);
+            if (game.definition(target).signature.kind=="query") {
+                query_cursor=true;
+                plan.addressed.insert(target);
+            }
             break;
         case Op::anchor: plan.addressed.insert(target); break;
         case Op::measure: bind_measure(game,i,owner,measures); break;
@@ -128,6 +133,18 @@ void configure(Game &game) {
     }
 }
 
+// A caller can observe even a temporary completion through history or a cursor.
+bool direct_read(const Game &game,const Definition &d) {
+    const auto &s=d.signature;
+    const auto &body=d.body;
+    const auto &p=game.history;
+    return s.kind=="query" && s.params.size()==1 && s.params.front().type==Type::reference &&
+        body.size()==3 && body[0].op==Op::arg && body[1].op==Op::get && body[2].op==Op::finish &&
+        d.scope.empty() && d.before.empty() && d.after.empty() &&
+        !p.readers.count(s.name) && !p.addressed.count(s.name) &&
+        !p.updates.count(s.name) && !game.result_sources.count(s.name);
+}
+
 void explain(HistoryPlan &p, Definition &d) {
     const auto &key=d.signature.name;
     auto &why=p.reasons[key];
@@ -147,9 +164,11 @@ void explain(HistoryPlan &p, Definition &d) {
 }
 
 void Game::compile_history() {
-    Scan{*this,history,{},{}}.run();
+    Scan scan{*this,history,{},{}};
+    scan.run();
     configure(*this);
     for (auto &[key,d]:definitions) {
+        d.inspect_field=!scan.query_cursor && direct_read(*this,d);
         explain(history,d);
         history.order.push_back(key);
     }

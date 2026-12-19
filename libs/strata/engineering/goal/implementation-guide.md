@@ -196,6 +196,8 @@ A reviewer must be able to answer the following through the authorized public su
 | Evidence | Trace one actual Damage back through its particular strike, Attack application, printed ability and live source. Distinguish printed Seeking from a live grant. A prevented proposal must never be reported as applied Damage. Preserve the explanation through replay. |
 | Intervention | Where rules allow it, change the target of a copy and prevent its Damage. Recheck the replacement target. Keep the copy's cause and disposition separate from the original. Affect only the scope named by the intervention. |
 
+For any authoring feature that establishes an identity, apply QNTK’s [independent agreement tests](../../../../docs/identity.md#independent-agreement-tests-for-authored-identity) before closing the work.
+
 ### Tests that expose fragmentation
 
 * **Break a link without changing the outcome.** In a test fixture, remove the modifier-to-application relationship while preserving the effective filter. The inspection test must fail even if the same target takes 3 Damage. Derive the expectation directly from the authored example.

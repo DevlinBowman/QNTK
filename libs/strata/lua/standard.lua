@@ -1,97 +1,334 @@
--- Assemble reusable rulebook declarations at authoring time. The resulting game runs through the native API.
-local families=require("lua.standard.authoring.definition")
-local points=require("lua.standard.space.patterns.offsets")
-local continuation=require("lua.standard.time.clock.continuation")
-local pattern=require("lua.standard.space.patterns.projection")
-local offsets=require("lua.standard.space.patterns.offset_range")
-local range=require("lua.standard.space.range")
-local membership=require("lua.standard.membership.define")
-local D=require("lua.standard.definition")
+-- Strata's public standard library. Each assignment points to the function that implements it.
+-- The short and scoped names share that function. Regenerate with python3 -B tools/api_map/standard.py.
+local S = require("lua.standard.authoring.library")
+local D = require("lua.standard.definition")
+local R = require("lua.standard.rulebook")
+local C = require("lua.standard.content")
+local Std = {}
 
-return {
-    -- Define and compose a rulebook
-    Action=families.Action,
-    Rule=require("lua.standard.authoring.rule").define,
-    Concept=families.Concept,
-    Parameter=require("lua.standard.authoring.parameter"),
-    Options=require("lua.standard.authoring.options"),
-    Definitions=require("lua.standard.definitions"),
-    Symbols=require("lua.standard.symbols"),
-    compose=D.compose,
+-- Authoring · Name concepts, rules and actions. Declare inputs, bind symbols and install content.
+Std.Authoring = {}
+Std.Authoring.Action = S.Action                   -- Std.Action(name)  lua/standard/authoring/definition.lua:165
+Std.Authoring.Binding = S.Symbols.binding         -- Std.Binding(name, concept, fields)  lua/symbol.lua:206
+Std.Authoring.Catalog = S.Symbols.catalog         -- Std.Catalog(options)  lua/standard/symbols.lua:8
+Std.Authoring.Concept = S.Concept                 -- Std.Concept(name)  lua/standard/authoring/definition.lua:148
+Std.Authoring.ContentCapture = C.capture          -- Std.ContentCapture(key, call)  lua/standard/content.lua:69
+Std.Authoring.ContentCheck = C.check              -- Std.ContentCheck(library, book, abilities, onError, onWarning)  lua/standard/content.lua:105
+Std.Authoring.ContentDescribe = C.describe        -- Std.ContentDescribe(book, options)  lua/standard/content.lua:36
+Std.Authoring.ContentInputMapper = C.inputMapper  -- Std.ContentInputMapper(book, properties, transform)  lua/standard/authoring/vocabulary/input_mapper.lua:51
+Std.Authoring.ContentInstall = C.install          -- Std.ContentInstall(book, abilities)  lua/standard/content.lua:89
+Std.Authoring.ContentInterface = C.interface      -- Std.ContentInterface(book)  lua/standard/content.lua:50
+Std.Authoring.ContentMeasure = C.measure          -- Std.ContentMeasure(call, event, subject)  lua/standard/content.lua:61
+Std.Authoring.ContentOccurrence = C.occurrence    -- Std.ContentOccurrence(event, position)  lua/standard/content.lua:65
+Std.Authoring.Definitions = S.Definitions         -- Std.Definitions()  lua/standard/definitions.lua:129
+Std.Authoring.DescribeSymbol = S.Symbols.describe -- Std.DescribeSymbol(session, symbol)  lua/standard/symbols.lua:18
+Std.Authoring.Executable = S.Symbols.executable   -- Std.Executable(kind, name, spec)  lua/symbol.lua:93
+Std.Authoring.Options = S.Options                 -- Std.Options(items, encode)  lua/standard/authoring/options.lua:7
+Std.Authoring.ParameterBounds = S.Parameter.bounds -- Std.ParameterBounds(check)  lua/standard/authoring/parameter.lua:36
+Std.Authoring.ParameterDescribe = S.Parameter.describe -- Std.ParameterDescribe(check)  lua/standard/authoring/parameter.lua:43
+Std.Authoring.ParameterInputs = S.Parameter.inputs -- Std.ParameterInputs(fields)  lua/standard/authoring/parameter.lua:50
+Std.Authoring.ParameterInteger = S.Parameter.integer -- Std.ParameterInteger(minimum, maximum)  lua/standard/authoring/parameter.lua:12
+Std.Authoring.ParameterMany = S.Parameter.many    -- Std.ParameterMany(check)  lua/standard/authoring/parameter.lua:119
+Std.Authoring.ParameterOffset = S.Parameter.offset -- Std.ParameterOffset(pair, path)  lua/standard/space/patterns/offsets.lua:28
+Std.Authoring.ParameterOneOf = S.Parameter.oneOf  -- Std.ParameterOneOf(options)  lua/standard/authoring/parameter.lua:90
+Std.Authoring.ParameterOptional = S.Parameter.optional -- Std.ParameterOptional(check, default)  lua/standard/authoring/parameter.lua:108
+Std.Authoring.ParameterPattern = S.Parameter.pattern -- Std.ParameterPattern(width, height)  lua/standard/authoring/parameter.lua:69
+Std.Authoring.ParameterRole = S.Parameter.role    -- Std.ParameterRole(role, check)  lua/standard/authoring/parameter.lua:25
+Std.Authoring.Rule = S.Rule                       -- Std.Rule(name)  lua/standard/authoring/rule.lua:11
+Std.Authoring.Symbol = S.Symbols.define           -- Std.Symbol(kind, name, contract)  lua/symbol.lua:86
+Std.Authoring.SymbolsArgument = S.Symbols.argument -- Std.SymbolsArgument(definition, key)  lua/standard/symbols/applications.lua:13
+Std.Authoring.SymbolsBound = S.Symbols.bound      -- Std.SymbolsBound(value)  lua/symbol.lua:217
+Std.Authoring.SymbolsExpansions = S.Symbols.expansions -- Std.SymbolsExpansions(label, project, preserveCopies)  lua/standard/symbols/expansions.lua:7
+Std.Authoring.SymbolsExplain = S.Symbols.explain  -- Std.SymbolsExplain(session, event, expected)  lua/standard/symbols.lua:38
+Std.Authoring.SymbolsIs = S.Symbols.is            -- Std.SymbolsIs(value, kind)  lua/symbol.lua:105
+Std.Authoring.SymbolsName = S.Symbols.name        -- Std.SymbolsName(value, kind)  lua/symbol.lua:112
+Std.Authoring.SymbolsUsedBy = S.Symbols.usedBy    -- Std.SymbolsUsedBy(session, symbol)  lua/standard/symbols.lua:27
+Std.Authoring.SymbolsUsersPage = S.Symbols.usersPage -- Std.SymbolsUsersPage(session, symbol, index)  lua/standard/symbols.lua:22
+Std.Authoring.Thing = S.Thing                     -- Std.Thing(game, name)  lua/standard/authoring/definition.lua:156
 
-    -- Create subjects and describe their state
-    Creation=require("lua.standard.creation"),
-    Presence=require("lua.standard.presence"),
-    Traits=require("lua.standard.traits"),
-    Condition=require("lua.standard.state.condition"),
-    Quantity=require("lua.standard.state.quantity"),
-    Resource=require("lua.standard.resource"),
-    Allocation=require("lua.standard.state.allocation"),
-    Zone=require("lua.standard.membership.zone"),
-    Attachment=require("lua.standard.membership.attachment"),
-    Relationship={define=membership.relationship},
-    transfer=require("lua.standard.membership.operations").transfer,
-    Distribution=require("lua.standard.collections.distribution"),
+-- Operations · Compose commands, queries, facts, permissions and procedures into a rulebook.
+Std.Operations = {}
+Std.Operations.Ability = D.ability                -- Std.Ability(name, params, body, result, value)  lua/standard/definition.lua:60
+Std.Operations.Admit = D.admit                    -- Std.Admit(definition, steps)  lua/standard/composition/transformations.lua:34
+Std.Operations.AsAction = D.asAction              -- Std.AsAction(definition, public)  lua/standard/definition.lua:117
+Std.Operations.Assessment = R.assessment          -- Std.Assessment(name, params, checks)  lua/standard/rulebook.lua:73
+Std.Operations.Choose = R.choose                  -- Std.Choose(name, spec)  lua/standard/selection.lua:71
+Std.Operations.Command = D.command                -- Std.Command(name, params, body, result, value)  lua/standard/definition.lua:60
+Std.Operations.Compose = D.compose                -- Std.Compose(setup, ...)  lua/standard/composition/fragments.lua:38
+Std.Operations.Context = D.context                -- Std.Context(fact, fields)  lua/standard/definition.lua:141
+Std.Operations.DispatchRoute = D.route            -- Std.DispatchRoute(family, key, definition)  lua/standard/definition.lua:145
+Std.Operations.Emit = D.emit                      -- Std.Emit(fact, fields)  lua/standard/definition.lua:42
+Std.Operations.EventRule = D.rule                 -- Std.EventRule(phase, name, on, body)  lua/standard/definition.lua:151
+Std.Operations.Explain = R.explain                -- Std.Explain(session, event, permission)  lua/standard/rulebook/permission.lua:112
+Std.Operations.Export = D.export                  -- Std.Export(definition)  lua/standard/definition.lua:111
+Std.Operations.Expose = D.expose                  -- Std.Expose(definition, public)  lua/standard/definition.lua:98
+Std.Operations.Extend = R.extend                  -- Std.Extend(book, permission, specs)  lua/standard/rulebook/permission.lua:88
+Std.Operations.Fact = D.fact                      -- Std.Fact(name, params)  lua/standard/definition.lua:136
+Std.Operations.GuardedQuery = D.guarded_query     -- Std.GuardedQuery(name, params, result, condition, value, fallback)  lua/standard/definition.lua:130
+Std.Operations.Intercept = D.intercept            -- Std.Intercept(definition, step)  lua/standard/composition/transformations.lua:38
+Std.Operations.Interrupt = D.interrupt            -- Std.Interrupt(name, params, body, result, value)  lua/standard/definition.lua:60
+Std.Operations.Invoker = D.invoker                -- Std.Invoker(definition)  lua/standard/definition.lua:67
+Std.Operations.Parameters = D.parameters          -- Std.Parameters(params)  lua/inputs.lua:21
+Std.Operations.Permission = R.permission          -- Std.Permission(permission, params)  lua/standard/rulebook/permission.lua:70
+Std.Operations.Procedure = D.procedure            -- Std.Procedure(name, params, body, result, value)  lua/standard/definition.lua:60
+Std.Operations.Proposal = D.proposal              -- Std.Proposal(name, params, checks, apply, result, value)  lua/standard/definition.lua:80
+Std.Operations.Publish = D.publish                -- Std.Publish(fact, fields)  lua/standard/definition.lua:43
+Std.Operations.PublishRulebook = R.publish        -- Std.PublishRulebook(book, policy)  lua/standard/rulebook/publish.lua:41
+Std.Operations.Query = D.query                    -- Std.Query(name, params, result, value)  lua/standard/definition.lua:125
+Std.Operations.Redirect = R.redirect              -- Std.Redirect(book, target, parameter, contributions)  lua/standard/rulebook/redirect.lua:8
+Std.Operations.Relation = R.relation              -- Std.Relation(name, spec)  lua/standard/rulebook.lua:54
+Std.Operations.Resolution = R.resolution          -- Std.Resolution(name, spec)  lua/standard/resolution/decision.lua:6
+Std.Operations.RulebookAction = R.action          -- Std.RulebookAction(name, spec)  lua/standard/rulebook.lua:85
+Std.Operations.RulebookConcept = R.concept        -- Std.RulebookConcept(name, spec)  lua/standard/rulebook.lua:38
+Std.Operations.Scope = D.scope                    -- Std.Scope(definition, role)  lua/standard/definition.lua:91
+Std.Operations.Selector = R.selector              -- Std.Selector(name, spec)  lua/standard/selection.lua:38
+Std.Operations.Steps = D.steps                    -- Std.Steps(...)  lua/standard/definition.lua:15
 
-    -- Declare work and reserve its costs
-    Declaration=require("lua.standard.declaration"),
-    Targets=require("lua.standard.targets"),
-    Selection=require("lua.standard.selection"),
-    Allowance=require("lua.standard.allowance"),
-    Once=require("lua.standard.allowance.once"),
-    Payment=require("lua.standard.payment"),
+-- State · Create subjects, track presence and traits, and constrain quantities and resources.
+Std.State = {}
+Std.State.Allocation = S.Allocation               -- Std.Allocation(name, default, spec)  lua/standard/state/allocation.lua:121
+Std.State.CreationCatalog = S.Creation.catalog    -- Std.CreationCatalog(spec)  lua/standard/creation/catalog.lua:77
+Std.State.CreationInspect = S.Creation.inspect    -- Std.CreationInspect(s, actor, instance)  lua/standard/creation/evidence.lua:39
+Std.State.CreationLibrary = S.Creation.library    -- Std.CreationLibrary()  lua/standard/creation/evidence.lua:19
+Std.State.DefineCondition = S.Condition.define    -- Std.DefineCondition(name, spec)  lua/standard/state/condition.lua:59
+Std.State.DefineCreation = S.Creation.define      -- Std.DefineCreation(name, spec)  lua/standard/creation.lua:45
+Std.State.DefineModifiers = S.Modifiers.define    -- Std.DefineModifiers(name, spec)  lua/standard/modifiers.lua:78
+Std.State.DefinePresence = S.Presence.define      -- Std.DefinePresence(name, spec)  lua/standard/presence.lua:105
+Std.State.DefineQuantity = S.Quantity.define      -- Std.DefineQuantity(name, spec)  lua/standard/state/quantity.lua:60
+Std.State.DefineResource = S.Resource.define      -- Std.DefineResource(name, spec)  lua/standard/resource.lua:27
+Std.State.ModifiersAmend = S.Modifiers.amend      -- Std.ModifiersAmend(name, event, key, target, layers)  lua/standard/modifiers.lua:118
+Std.State.ModifiersProcedure = S.Modifiers.procedure -- Std.ModifiersProcedure(name, params, result, target, base, layers)  lua/standard/modifiers.lua:114
+Std.State.ModifiersQuery = S.Modifiers.query      -- Std.ModifiersQuery(name, params, result, target, base, layers)  lua/standard/modifiers.lua:70
+Std.State.QuantityField = S.Quantity.field        -- Std.QuantityField(value)  lua/standard/state/quantity.lua:51
+Std.State.TraitsActive = S.Traits.active          -- Std.TraitsActive(trait, subject)  lua/standard/traits.lua:6
+Std.State.TraitsHas = S.Traits.has                -- Std.TraitsHas(traits, property, subject)  lua/standard/traits.lua:25
+Std.State.TraitsPrevents = S.Traits.prevents      -- Std.TraitsPrevents(traits, permission, subject)  lua/standard/traits.lua:29
 
-    -- Coordinate turns and pending work
-    Participants=require("lua.standard.participants.roster"),
-    Match=require("lua.standard.match"),
-    Priority=require("lua.standard.priority"),
-    Pending=require("lua.standard.pending"),
-    Program=require("lua.standard.program"),
-    Timing=require("lua.standard.timing"),
-    Prefabs=require("lua.standard.prefabs"),
+-- Collections · Relate subjects, attach them, transfer members between zones, shuffle and distribute.
+Std.Collections = {}
+Std.Collections.Deal = S.Prefabs.deal             -- Std.Deal(reference, spec)  lua/standard/membership/deal.lua:9
+Std.Collections.DefineAttachment = S.Attachment.define -- Std.DefineAttachment(name, spec)  lua/standard/membership/attachment.lua:156
+Std.Collections.DefineDistribution = S.Distribution.define -- Std.DefineDistribution(reference, input)  lua/standard/collections/distribution.lua:84
+Std.Collections.DefineRelationship = S.Relationship.define -- Std.DefineRelationship(name, spec)  lua/standard/membership/define.lua:77
+Std.Collections.DefineZone = S.Zone.define        -- Std.DefineZone(name, spec)  lua/standard/membership/define.lua:69
+Std.Collections.Populate = S.Zone.populate        -- Std.Populate(zone, entities, shape)  lua/standard/membership/grid.lua:25
+Std.Collections.Transfer = S.transfer             -- Std.Transfer(name, source, destination, spec)  lua/standard/membership/operations.lua:71
+Std.Collections.ZoneField = S.Zone.field          -- Std.ZoneField(name, spec)  lua/standard/membership/field.lua:2
+Std.Collections.ZoneReorder = S.Zone.reorder      -- Std.ZoneReorder(zone, owner, chooser)  lua/standard/membership/zone.lua:18
+Std.Collections.ZoneReorderPrefix = S.Zone.reorderPrefix -- Std.ZoneReorderPrefix(zone, owner, ordered, spec)  lua/standard/membership/zone.lua:40
+Std.Collections.ZoneShuffle = S.Zone.shuffle      -- Std.ZoneShuffle(zone, owner)  lua/standard/membership/zone.lua:12
 
-    -- React, intervene and settle mandatory work
-    Bindings=require("lua.standard.watch"),
-    WatchSnapshot=require("lua.standard.watch.snapshot"),
-    Modifiers=require("lua.standard.modifiers"),
-    Reactions=require("lua.standard.timing.reactions.dispatch"),
-    replacement=require("lua.standard.intervention.replacement"),
-    Prevention=require("lua.standard.prevention"),
-    Veto=require("lua.standard.intervention.veto"),
-    Consequence=require("lua.standard.settlement.consequence").define,
-    Settlement=require("lua.standard.settlement.waves"),
+-- Space · Describe grids, offsets, ranges and patterns. Move, place or exchange occupants.
+Std.Space = {}
+Std.Space.At = S.Space.at                         -- Std.At(x, y, spec)  lua/standard/space/patterns/projection.lua:74
+Std.Space.CanAdvance = S.Space.movement.canAdvance -- Std.CanAdvance(grid, offset, spec)  lua/standard/space/movement.lua:163
+Std.Space.Contains = S.Space.contains             -- Std.Contains(projection, origin, item, source)  lua/standard/space/patterns/offset_range.lua:8
+Std.Space.Destination = S.Space.movement.destination -- Std.Destination(zone)  lua/standard/space/movement.lua:55
+Std.Space.Destinations = S.Space.movement.destinations -- Std.Destinations(zone, operation, subject, candidates)  lua/standard/space/movement.lua:48
+Std.Space.Displacement = S.Space.displacement     -- Std.Displacement(origin, forward, right, spec)  lua/standard/space/patterns/projection.lua:42
+Std.Space.Exchange = S.Space.movement.exchange    -- Std.Exchange(zone, name, spec)  lua/standard/space/movement.lua:142
+Std.Space.Grid = S.Space.grid                     -- Std.Grid(name, spec)  lua/standard/space/grid.lua:10
+Std.Space.InspectMovement = S.Space.movement.inspect -- Std.InspectMovement(session, zone, event)  lua/standard/space/movement.lua:24
+Std.Space.LeaveGrid = S.Space.movement.leave_grid -- Std.LeaveGrid(zone, name, spec)  lua/standard/space/movement.lua:97
+Std.Space.MatchGrid = S.Space.matchGrid           -- Std.MatchGrid(spec)  lua/standard/space/patterns/grid.lua:125
+Std.Space.Move = S.Space.movement.move            -- Std.Move(zone, name, spec)  lua/standard/space/movement.lua:109
+Std.Space.MoveTo = S.Space.movement.to            -- Std.MoveTo(zone, operation, subject, destination)  lua/standard/space/movement.lua:42
+Std.Space.MovementFacts = S.Space.movement.facts  -- Std.MovementFacts(zone)  lua/standard/space/movement.lua:15
+Std.Space.Neighbors = S.Space.neighbors           -- Std.Neighbors(zone, origin, options)  lua/standard/space/neighbors.lua:7
+Std.Space.Offset = S.Space.offset                 -- Std.Offset(dx, dy)  lua/standard/space/patterns/offsets.lua:33
+Std.Space.OffsetRange = S.Space.offsetRange       -- Std.OffsetRange(name, spec)  lua/standard/space/patterns/offset_range.lua:30
+Std.Space.Offsets = S.Space.offsets               -- Std.Offsets(name)  lua/standard/space/patterns/offsets.lua:37
+Std.Space.Pattern = S.Space.pattern               -- Std.Pattern(name, spec)  lua/standard/space/patterns/projection.lua:160
+Std.Space.Patterns = S.Space.patterns             -- Std.Patterns(name, storage)  lua/standard/space/patterns/catalog.lua:49
+Std.Space.Place = S.Space.movement.place          -- Std.Place(zone, name, spec)  lua/standard/space/movement.lua:129
+Std.Space.Project = S.Space.project               -- Std.Project(spec)  lua/standard/space/patterns/projection.lua:100
+Std.Space.Range = S.Space.range                   -- Std.Range(zone, origin, radius, options)  lua/standard/space/range.lua:10
+Std.Space.SamePosition = S.Space.movement.same    -- Std.SamePosition(zone, first, second)  lua/standard/space/movement.lua:38
+Std.Space.Traversal = S.Space.traversal           -- Std.Traversal(name, spec)  lua/standard/space/traversal.lua:30
+Std.Space.Within = S.Space.within                 -- Std.Within(zone, origin, target, radius)  lua/standard/space/range.lua:6
 
-    -- Inspect play and expose player decisions
-    History=require("lua.standard.history"),
-    Takeback=require("lua.standard.takeback"),
-    Route=require("lua.viewer.route"),
-    View=require("lua.viewer.view"),
+-- Turns · Choose participants, pass priority, limit actions and determine match results.
+Std.Turns = {}
+Std.Turns.DefineAllowance = S.Allowance.define    -- Std.DefineAllowance(name, spec)  lua/standard/allowance.lua:64
+Std.Turns.DefineOnce = S.Once.define              -- Std.DefineOnce(name, spec)  lua/standard/allowance/once.lua:21
+Std.Turns.DefineParticipants = S.Participants.define -- Std.DefineParticipants(name, spec)  lua/standard/participants/roster.lua:55
+Std.Turns.DefinePriority = S.Priority.define      -- Std.DefinePriority(name, spec)  lua/standard/priority.lua:97
+Std.Turns.LastStanding = S.Prefabs.lastStanding   -- Std.LastStanding(name, spec)  lua/standard/match/victory.lua:27
+Std.Turns.MatchInspect = S.Match.inspect          -- Std.MatchInspect(session, actor, name)  lua/standard/time/clock/inspect.lua:21
+Std.Turns.MatchInspectResult = S.Match.inspectResult -- Std.MatchInspectResult(session, name)  lua/standard/match/result.lua:111
+Std.Turns.MatchInstall = S.Match.install          -- Std.MatchInstall(book, name, input)  lua/standard/match.lua:144
+Std.Turns.MatchResult = S.Match.result            -- Std.MatchResult(name, spec)  lua/standard/match/result.lua:89
+Std.Turns.PriorityWindows = S.Priority.windows    -- Std.PriorityWindows(name, spec)  lua/standard/priority/windows.lua:33
+Std.Turns.ScoreVictory = S.Prefabs.scoreVictory   -- Std.ScoreVictory(name, spec)  lua/standard/match/victory.lua:40
 
-    Space={
-        matchGrid=require("lua.standard.space.patterns.grid"),
-        offset=points.Offset,
-        offsets=points.Offsets,
-        traversal=require("lua.standard.space.traversal"),
-        offsetRange=offsets.define,
-        contains=offsets.contains,
-        movement=require("lua.standard.space.movement"),
-        range=range.range,
-        within=range.within,
-        neighbors=require("lua.standard.space.neighbors"),
-        patterns=require("lua.standard.space.patterns.catalog"),
-        grid=require("lua.standard.space.grid"),
-        pattern=pattern.define,
-        project=pattern.project,
-        at=pattern.at,
-        displacement=pattern.displacement,
-    },
-    Time={
-        clock=require("lua.standard.clock").define,
-        choice=continuation.inspect,
-        preview=continuation.preview,
-        transition=continuation.transition,
-        duration=require("lua.standard.time.scheduling.duration"),
-        schedule=require("lua.standard.time.scheduling.schedule"),
-        expiration=require("lua.standard.time.scheduling.expiration").define,
-    },
-}
+-- Time · Advance clocks, schedule work and expire effects.
+Std.Time = {}
+Std.Time.Clock = S.Time.clock                     -- Std.Clock(spec)  lua/standard/clock.lua:108
+Std.Time.ClockChoice = S.Time.choice              -- Std.ClockChoice(session, actor, name, boundary)  lua/standard/time/clock/continuation.lua:136
+Std.Time.Duration = S.Time.duration               -- Std.Duration(name, spec)  lua/standard/time/scheduling/duration.lua:9
+Std.Time.Expiration = S.Time.expiration           -- Std.Expiration(name, spec)  lua/standard/time/scheduling/expiration.lua:47
+Std.Time.PreviewTransition = S.Time.preview       -- Std.PreviewTransition(session, actor, name)  lua/standard/time/clock/continuation.lua:103
+Std.Time.Schedule = S.Time.schedule               -- Std.Schedule(name, spec)  lua/standard/time/scheduling/schedule.lua:86
+Std.Time.Transition = S.Time.transition           -- Std.Transition(session, name, event)  lua/standard/time/clock/continuation.lua:127
+
+-- Choices · Filter candidates, select targets, confirm choices and retarget.
+Std.Choices = {}
+Std.Choices.DefineSelectionRetarget = S.Selection.Retarget.define -- Std.DefineSelectionRetarget(reference, spec)  lua/standard/selection/retarget.lua:116
+Std.Choices.DefineTargets = S.Targets.define      -- Std.DefineTargets(spec)  lua/standard/targets.lua:154
+Std.Choices.Select = S.Selection.define           -- Std.Select(reference, spec)  lua/standard/selection.lua:116
+Std.Choices.SelectionCandidates = S.Selection.candidates -- Std.SelectionCandidates(selector, origin, source, item)  lua/standard/selection.lua:16
+Std.Choices.SelectionChoose = S.Selection.choose  -- Std.SelectionChoose(name, spec)  lua/standard/selection.lua:71
+Std.Choices.SelectionCompile = S.Selection.compile -- Std.SelectionCompile(graph, policy)  lua/standard/selection/calls.lua:153
+Std.Choices.SelectionConfirm = S.Selection.confirm -- Std.SelectionConfirm(name, chooser, key, available)  lua/standard/selection.lua:26
+Std.Choices.SelectionFilter = S.Selection.filter  -- Std.SelectionFilter(name, from, filters)  lua/standard/selection/filter.lua:123
+Std.Choices.SelectionFrom = S.Selection.from      -- Std.SelectionFrom(selector, prompt, spec)  lua/standard/selection/calls.lua:77
+Std.Choices.SelectionMay = S.Selection.may        -- Std.SelectionMay(prompt, steps, chooser)  lua/standard/selection/prompts.lua:25
+Std.Choices.SelectionOptions = S.Selection.options -- Std.SelectionOptions(prompt, options, chooser)  lua/standard/selection/prompts.lua:32
+Std.Choices.SelectionPick = S.Selection.pick      -- Std.SelectionPick(prompt, items, chooser)  lua/standard/selection/prompts.lua:20
+Std.Choices.SelectionRequireOne = S.Selection.requireOne -- Std.SelectionRequireOne(key, spec)  lua/standard/selection/entities.lua:43
+Std.Choices.SelectionRetargetChanges = S.Selection.Retarget.changes -- Std.SelectionRetargetChanges(s, actor, reference, occurrence)  lua/standard/selection/retarget.lua:144
+Std.Choices.SelectionSelector = S.Selection.selector -- Std.SelectionSelector(name, spec)  lua/standard/selection.lua:38
+Std.Choices.TargetsBind = S.Targets.bind          -- Std.TargetsBind(name, selector, options)  lua/standard/targets.lua:14
+Std.Choices.TargetsCandidate = S.Targets.candidate -- Std.TargetsCandidate(session, actor, record, base, spec)  lua/standard/targets/request.lua:103
+Std.Choices.TargetsCheck = S.Targets.check        -- Std.TargetsCheck(session, actor, record, base, bindings)  lua/standard/targets/request.lua:61
+Std.Choices.TargetsChoices = S.Targets.choices    -- Std.TargetsChoices(session, actor, record, base, bindings)  lua/standard/targets/request.lua:41
+Std.Choices.TargetsCommand = S.Targets.command    -- Std.TargetsCommand(graph, action, spec)  lua/standard/targets/command.lua:27
+Std.Choices.TargetsDiscover = S.Targets.discover  -- Std.TargetsDiscover(session, actor, inputs, offer)  lua/standard/targets/request.lua:123
+Std.Choices.TargetsInspect = S.Targets.inspect    -- Std.TargetsInspect(session, schema, work, describe)  lua/standard/targets/request.lua:141
+Std.Choices.TargetsInstances = S.Targets.instances -- Std.TargetsInstances(reserved)  lua/standard/targets/instances.lua:71
+Std.Choices.TargetsLink = S.Targets.link          -- Std.TargetsLink(scope, item, selectors, refinements)  lua/standard/targets.lua:47
+Std.Choices.TargetsOffers = S.Targets.offers      -- Std.TargetsOffers(session, actor, actions, present)  lua/standard/targets/request.lua:75
+Std.Choices.TargetsProject = S.Targets.project    -- Std.TargetsProject(session, actor, record, base, proposals)  lua/standard/targets/request.lua:47
+Std.Choices.TargetsRefinement = S.Targets.refinement -- Std.TargetsRefinement(name, spec)  lua/standard/targets/refinement.lua:27
+Std.Choices.TargetsRequest = S.Targets.request    -- Std.TargetsRequest(session, actor, record, base, bindings)  lua/standard/targets/request.lua:30
+Std.Choices.TargetsSubmit = S.Targets.submit      -- Std.TargetsSubmit(session, actor, record, base, bindings)  lua/standard/targets/request.lua:67
+
+-- Costs · Declare actions, link costs, reserve resources and inspect payment receipts.
+Std.Costs = {}
+Std.Costs.DeclarationCommit = S.Declaration.commit -- Std.DeclarationCommit(spec)  lua/standard/declaration.lua:84
+Std.Costs.DeclarationInspect = S.Declaration.inspect -- Std.DeclarationInspect(s, actor, field, key)  lua/standard/declaration/evidence.lua:40
+Std.Costs.DeclarationInstall = S.Declaration.install -- Std.DeclarationInstall(name, spec)  lua/standard/declaration.lua:114
+Std.Costs.DeclarationLibrary = S.Declaration.library -- Std.DeclarationLibrary()  lua/standard/declaration/evidence.lua:17
+Std.Costs.DeclarationLinkCosts = S.Declaration.linkCosts -- Std.DeclarationLinkCosts(scope, spec, types)  lua/standard/declaration/methods.lua:18
+Std.Costs.DeclarationMembers = S.Declaration.members -- Std.DeclarationMembers(spec)  lua/standard/declaration/members.lua:78
+Std.Costs.DeclarationOutcome = S.Declaration.outcome -- Std.DeclarationOutcome(session, actor, work)  lua/standard/declaration/evidence.lua:67
+Std.Costs.DeclarationPublish = S.Declaration.publish -- Std.DeclarationPublish(records, key, row, identity)  lua/standard/declaration/methods.lua:89
+Std.Costs.DeclarationRoute = S.Declaration.route  -- Std.DeclarationRoute(name, spec)  lua/standard/declaration.lua:120
+Std.Costs.DefineDeclaration = S.Declaration.define -- Std.DefineDeclaration(name, spec)  lua/standard/declaration.lua:130
+Std.Costs.PaymentAll = S.Payment.All              -- Std.PaymentAll(spec)  lua/standard/payment/settlement/plan.lua:108
+Std.Costs.PaymentAny = S.Payment.Any              -- Std.PaymentAny(name, spec)  lua/standard/payment/consent/alternatives.lua:104
+Std.Costs.PaymentCost = S.Payment.Cost            -- Std.PaymentCost(label, spec)  lua/standard/payment.lua:36
+Std.Costs.PaymentEvents = S.Payment.events        -- Std.PaymentEvents(operation)  lua/standard/payment/settlement/receipts.lua:12
+Std.Costs.PaymentInspect = S.Payment.inspect      -- Std.PaymentInspect(s, actor, id)  lua/standard/payment/settlement/receipts.lua:176
+Std.Costs.PaymentInspectObligation = S.Payment.inspectObligation -- Std.PaymentInspectObligation(s, actor, name, receipt)  lua/standard/obligation/evidence.lua:35
+Std.Costs.PaymentInspectResolution = S.Payment.inspectResolution -- Std.PaymentInspectResolution(s, actor, work, ordinal)  lua/standard/payment/consent/resolution.lua:111
+Std.Costs.PaymentInspectStep = S.Payment.inspectStep -- Std.PaymentInspectStep(s, actor, step)  lua/standard/payment/consent/resolution.lua:117
+Std.Costs.PaymentLibrary = S.Payment.library      -- Std.PaymentLibrary(methods, extension)  lua/standard/payment/library.lua:9
+Std.Costs.PaymentLink = S.Payment.link            -- Std.PaymentLink(scope, terms, types, reader, method)  lua/standard/payment/costs/bindings.lua:35
+Std.Costs.PaymentObligation = S.Payment.Obligation -- Std.PaymentObligation(name, spec)  lua/standard/obligation/commitment.lua:74
+Std.Costs.PaymentOffers = S.Payment.offers        -- Std.PaymentOffers(types)  lua/standard/payment/offers/declaration.lua:61
+Std.Costs.PaymentOperation = S.Payment.Operation  -- Std.PaymentOperation(spec)  lua/standard/payment/costs/instruments.lua:53
+Std.Costs.PaymentPresent = S.Payment.present      -- Std.PaymentPresent(value)  lua/standard/payment/selection/products.lua:8
+Std.Costs.PaymentPricing = S.Payment.pricing      -- Std.PaymentPricing(name, spec)  lua/standard/payment.lua:32
+Std.Costs.PaymentProduct = S.Payment.product      -- Std.PaymentProduct(value)  lua/standard/payment/selection/products.lua:12
+Std.Costs.PaymentProducts = S.Payment.products    -- Std.PaymentProducts(session, work, contract)  lua/standard/payment/selection/products.lua:79
+Std.Costs.PaymentResolution = S.Payment.Resolution -- Std.PaymentResolution(reference, spec)  lua/standard/payment/consent/resolution.lua:72
+Std.Costs.PaymentResource = S.Payment.Resource    -- Std.PaymentResource(spec)  lua/standard/payment/costs/instruments.lua:36
+Std.Costs.PaymentReversal = S.Payment.reversal    -- Std.PaymentReversal(name, spec)  lua/standard/payment/settlement/reversal.lua:58
+Std.Costs.PaymentSelection = S.Payment.Selection  -- Std.PaymentSelection(spec)  lua/standard/payment/costs/instruments.lua:40
+
+-- Execution · Order pending work, run programs, copy actions and resolve queues or stacks.
+Std.Execution = {}
+Std.Execution.DefinePending = S.Pending.define    -- Std.DefinePending(name, spec)  lua/standard/pending.lua:60
+Std.Execution.DefineProgram = S.Program.define    -- Std.DefineProgram(name, fragments)  lua/standard/program.lua:111
+Std.Execution.DefineTiming = S.Timing.define      -- Std.DefineTiming(spec)  lua/standard/timing.lua:58
+Std.Execution.PendingBind = S.Pending.bind        -- Std.PendingBind(view, name)  lua/standard/pending.lua:39
+Std.Execution.PendingBinding = S.Pending.binding  -- Std.PendingBinding(session, actor, domain, work, through)  lua/standard/pending.lua:14
+Std.Execution.PendingController = S.Pending.controller -- Std.PendingController(options)  lua/standard/selection/pending.lua:17
+Std.Execution.PendingDomain = S.Pending.domain    -- Std.PendingDomain(concept, spec)  lua/standard/selection/pending.lua:119
+Std.Execution.PendingInclude = S.Pending.include  -- Std.PendingInclude(game, view)  lua/standard/pending.lua:29
+Std.Execution.PendingInterventions = S.Pending.interventions -- Std.PendingInterventions(domain, spec)  lua/standard/pending/interventions.lua:63
+Std.Execution.PendingItems = S.Pending.items      -- Std.PendingItems(session, actor, view)  lua/standard/pending.lua:73
+Std.Execution.ProgramChanges = S.Program.changes  -- Std.ProgramChanges(session, actor, name, work)  lua/standard/program.lua:140
+Std.Execution.ProgramCompletion = S.Program.completion -- Std.ProgramCompletion(effect)  lua/standard/program.lua:11
+Std.Execution.Queue = S.Prefabs.queue             -- Std.Queue(name, spec)  lua/standard/prefabs.lua:34
+Std.Execution.Stack = S.Prefabs.stack             -- Std.Stack(name, spec)  lua/standard/prefabs.lua:12
+Std.Execution.TimingActivation = S.Timing.activation -- Std.TimingActivation(work)  lua/standard/timing/reactions/evidence.lua:9
+Std.Execution.TimingAdmit = S.Timing.admit        -- Std.TimingAdmit(profile, spec)  lua/standard/timing.lua:151
+Std.Execution.TimingAllowed = S.Timing.allowed    -- Std.TimingAllowed(name, ...)  lua/standard/timing.lua:65
+Std.Execution.TimingCapture = S.Timing.capture    -- Std.TimingCapture(item)  lua/standard/timing/reactions/capture.lua:17
+Std.Execution.TimingChannel = S.Timing.channel    -- Std.TimingChannel(name, profile, spec)  lua/standard/timing/reactions/channel.lua:28
+Std.Execution.TimingCopies = S.Timing.copies      -- Std.TimingCopies(name, policy)  lua/standard/timing.lua:147
+Std.Execution.TimingEarning = S.Timing.earning    -- Std.TimingEarning(work)  lua/standard/timing/reactions/evidence.lua:15
+Std.Execution.TimingEvents = S.Timing.events      -- Std.TimingEvents(name, book, spec)  lua/standard/timing.lua:171
+Std.Execution.TimingInspect = S.Timing.inspect    -- Std.TimingInspect(session, actor, work)  lua/standard/timing/reactions/evidence.lua:44
+Std.Execution.TimingInspectAdmission = S.Timing.inspectAdmission -- Std.TimingInspectAdmission(session, actor, query, work)  lua/standard/timing/execution/resolution.lua:89
+Std.Execution.TimingInspectCapture = S.Timing.inspectCapture -- Std.TimingInspectCapture(s, actor, receipt)  lua/standard/timing/reactions/capture.lua:37
+Std.Execution.TimingLapse = S.Timing.lapse        -- Std.TimingLapse(receipt)  lua/standard/timing/reactions/capture.lua:13
+Std.Execution.TimingLibrary = S.Timing.library    -- Std.TimingLibrary(profiles)  lua/standard/timing.lua:124
+Std.Execution.TimingMembers = S.Timing.members    -- Std.TimingMembers(name, profile, spec)  lua/standard/timing.lua:96
+Std.Execution.TimingOperation = S.Timing.operation -- Std.TimingOperation(name, spec)  lua/standard/timing/execution/operation.lua:25
+Std.Execution.TimingRemaining = S.Timing.remaining -- Std.TimingRemaining(session, member, info)  lua/standard/timing/replacements.lua:112
+Std.Execution.TimingReplacements = S.Timing.replacements -- Std.TimingReplacements(name, policy)  lua/standard/timing.lua:99
+Std.Execution.TimingRequest = S.Timing.request    -- Std.TimingRequest(name, profiles, key, work)  lua/standard/timing.lua:159
+Std.Execution.TimingResolve = S.Timing.resolve    -- Std.TimingResolve(spec)  lua/standard/timing/execution/resolution.lua:68
+Std.Execution.TimingResolver = S.Timing.resolver  -- Std.TimingResolver(name, params, spec)  lua/standard/timing/execution/resolution.lua:100
+Std.Execution.TimingResolving = S.Timing.resolving -- Std.TimingResolving(session)  lua/standard/timing.lua:198
+Std.Execution.TimingScheduler = S.Timing.scheduler -- Std.TimingScheduler(name, spec)  lua/standard/timing.lua:196
+Std.Execution.TimingSource = S.Timing.source      -- Std.TimingSource(name, declaration)  lua/standard/timing/reactions/evidence.lua:21
+Std.Execution.TimingSources = S.Timing.sources    -- Std.TimingSources(name, profile, spec)  lua/standard/timing.lua:95
+Std.Execution.TimingTransfer = S.Timing.transfer  -- Std.TimingTransfer(spec)  lua/standard/timing/pending/transfer.lua:5
+Std.Execution.TimingTransform = S.Timing.transform -- Std.TimingTransform(name, profile, spec)  lua/standard/timing.lua:103
+
+-- Intervention · Watch occurrences, dispatch reactions, replace, prevent or veto proposed changes.
+Std.Intervention = {}
+Std.Intervention.BindingsApplies = S.Bindings.applies -- Std.BindingsApplies(binding, kind, target)  lua/standard/watch.lua:104
+Std.Intervention.BindingsAssign = S.Bindings.assign -- Std.BindingsAssign(spec)  lua/standard/watch.lua:45
+Std.Intervention.BindingsConsume = S.Bindings.consume -- Std.BindingsConsume(binding)  lua/standard/watch.lua:109
+Std.Intervention.BindingsExpireAt = S.Bindings.expire_at -- Std.BindingsExpireAt(name, event, scope, where, settled)  lua/standard/watch.lua:87
+Std.Intervention.BindingsExpireSource = S.Bindings.expire_source -- Std.BindingsExpireSource(name, event, source, scope, where)  lua/standard/watch.lua:91
+Std.Intervention.BindingsLibrary = S.Bindings.library -- Std.BindingsLibrary(default)  lua/standard/watch.lua:50
+Std.Intervention.BindingsListen = S.Bindings.listen -- Std.BindingsListen(name, event, kind, target, respond, where)  lua/standard/watch.lua:118
+Std.Intervention.BindingsMatch = S.Bindings.match -- Std.BindingsMatch(kind, target, key)  lua/standard/watch.lua:99
+Std.Intervention.BindingsRelease = S.Bindings.release -- Std.BindingsRelease(item)  lua/standard/watch.lua:95
+Std.Intervention.DefinePrevention = S.Prevention.define -- Std.DefinePrevention(name, spec)  lua/standard/prevention.lua:63
+Std.Intervention.On = S.Reactions.on              -- Std.On(spec)  lua/standard/timing/reactions/dispatch.lua:90
+Std.Intervention.PreventionOccurrence = S.Prevention.occurrence -- Std.PreventionOccurrence(name, spec)  lua/standard/prevention/occurrence.lua:92
+Std.Intervention.ReactionsOrderPrompt = S.Reactions.orderPrompt -- Std.ReactionsOrderPrompt(name)  lua/standard/timing/reactions/dispatch.lua:28
+Std.Intervention.ReactionsSiblings = S.Reactions.siblings -- Std.ReactionsSiblings(book, signals)  lua/standard/timing/reactions/dispatch.lua:117
+Std.Intervention.Replacement = S.replacement      -- Std.Replacement(name, spec)  lua/standard/intervention/replacement.lua:17
+Std.Intervention.Veto = S.Veto                    -- Std.Veto(name, spec)  lua/standard/intervention/veto.lua:36
+Std.Intervention.WatchSnapshot = S.WatchSnapshot  -- Std.WatchSnapshot(name, spec)  lua/standard/watch/snapshot.lua:7
+
+-- Consequences · Declare consequences and reconsider mandatory rules until the state settles.
+Std.Consequences = {}
+Std.Consequences.Consequence = S.Consequence      -- Std.Consequence(spec)  lua/standard/settlement/consequence.lua:9
+Std.Consequences.DefineSettlement = S.Settlement.define -- Std.DefineSettlement(name, input)  lua/standard/settlement/waves.lua:46
+Std.Consequences.SettlementAffected = S.Settlement.affected -- Std.SettlementAffected(rule, subjects)  lua/standard/settlement/consequence.lua:28
+Std.Consequences.SettlementCancelPending = S.Settlement.cancelPending -- Std.SettlementCancelPending()  lua/standard/settlement/waves.lua:103
+Std.Consequences.SettlementInspect = S.Settlement.inspect -- Std.SettlementInspect(session, name, event)  lua/standard/settlement/waves.lua:83
+Std.Consequences.SettlementTerminal = S.Settlement.terminal -- Std.SettlementTerminal(spec)  lua/standard/settlement/waves.lua:107
+
+-- Inspection · Read history, expose decisions to players and define takeback scopes.
+Std.Inspection = {}
+Std.Inspection.HistoryCopyAt = S.History.copy_at  -- Std.HistoryCopyAt(position, source, destination, keys)  lua/standard/history.lua:19
+Std.Inspection.HistoryCurrent = S.History.current -- Std.HistoryCurrent(first)  lua/standard/history.lua:36
+Std.Inspection.HistoryInterval = S.History.interval -- Std.HistoryInterval(start, stop)  lua/standard/history.lua:32
+Std.Inspection.HistoryOccurred = S.History.occurred -- Std.HistoryOccurred(record, subject, origin)  lua/standard/history.lua:104
+Std.Inspection.HistoryOccurrence = S.History.occurrence -- Std.HistoryOccurrence(event, position)  lua/standard/history.lua:62
+Std.Inspection.HistoryPrevious = S.History.previous -- Std.HistoryPrevious(first, last, openingKey)  lua/standard/history.lua:28
+Std.Inspection.HistoryQuery = S.History.query     -- Std.HistoryQuery(name, params, spec)  lua/standard/history.lua:75
+Std.Inspection.HistoryRepeatLatest = S.History.repeat_latest -- Std.HistoryRepeatLatest(names)  lua/standard/history.lua:8
+Std.Inspection.Route = S.Route                    -- Std.Route(command)  lua/viewer/route.lua:81
+Std.Inspection.TakebackScope = S.Takeback.scope   -- Std.TakebackScope(name, spec)  lua/standard/takeback.lua:25
+Std.Inspection.ViewConsequences = S.View.consequences -- Std.ViewConsequences(surface, state, occurrence)  lua/viewer/receipts.lua:97
+Std.Inspection.ViewFacts = S.View.facts           -- Std.ViewFacts(key, event, describe, translate)  lua/viewer/view.lua:77
+Std.Inspection.ViewHistory = S.View.history       -- Std.ViewHistory(route, references, key, event, extend)  lua/viewer/view.lua:84
+Std.Inspection.ViewIncoming = S.View.incoming     -- Std.ViewIncoming(session, actor, query, groups)  lua/viewer/view.lua:31
+Std.Inspection.ViewLocator = S.View.locator       -- Std.ViewLocator(fields)  lua/viewer/view.lua:9
+Std.Inspection.ViewPacketMembers = S.View.packetMembers -- Std.ViewPacketMembers(surface, state, opening, nested)  lua/viewer/receipts.lua:108
+Std.Inspection.ViewReceipts = S.View.receipts     -- Std.ViewReceipts(surface)  lua/viewer/receipts.lua:88
+
+---@type StrataStandard
+local standard = require("lua.standard.authoring.surface").publish(S, Std)
+return standard

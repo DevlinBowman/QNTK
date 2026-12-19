@@ -1,16 +1,30 @@
 -- Use stable square identities throughout the rulebook. Players occupy IDs 1
 -- and 2, followed by the 64 squares in algebraic order from a1 to h8.
-local Position = require("rules.position")
-local grid = Position.grid
-local Castle = require("rules.castling")
-local roster = require("chess").roster
-local Board = setmetatable({pieceNames=roster.names},{__index=roster.codes})
+local Std = require("lua.standard")
+local Chess = require("chess")
+local grid = Chess.grid
+local Turn = require("rules.turn")
+local Clock = require("rules.clock")
+local Pawn = require("rules.pawn")
+local notation = require("rules.notation")
+local Board = {pieceNames={}}
+local a = Std.Author
+Board.Square = Std.Query("Square",grid.x..":int "..grid.y..":int","ref",
+    a.nth(grid.zone.cellsAt(a.arg(grid.x),a.arg(grid.y)),1))
+Board.library = {definitions={Board.Square}}
+
+local letters = {}
+for code,piece in ipairs(Chess.Piece:items()) do
+    local name,letter = piece.name:lower(),notation.letter(piece.name)
+    Board[name],Board.pieceNames[code] = code,name
+    letters[code] = letter
+end
 Board.playerNames = {"White","Black"}
 Board.width, Board.height = grid.width, grid.height
 local seats = #Board.playerNames
 Board.first, Board.last = seats + 1, seats + grid.width * grid.height
 
-function Board.letter(kind) return roster.letters[kind] or "" end
+function Board.letter(kind) return letters[kind] or "" end
 
 function Board.square(file, rank) return seats + (rank - 1) * grid.width + file end
 
@@ -33,34 +47,37 @@ function Board.id(name)
     return Board.square(name:byte(1)-96, tonumber(name:sub(2)))
 end
 
-local function cell(file, rank, piece, rights)
-    local kind = piece=="." and 0 or assert(roster.symbols[piece:upper()],"unknown FEN piece "..piece)
-    local side = kind == 0 and 0 or (piece == piece:upper() and 1 or 2)
-    local id = Board.square(file,rank)
-    return { id=id, cell=true, file=file, rank=rank,
-        rising=file-rank, falling=file+rank, side=side, kind=kind,
-        unit=kind~=0 and id or 0,
-        virgin=kind==Board.king or (kind==Board.rook and Castle.right(file,side,rights)) }
+local function occupant(position,cell)
+    local file,rank = cell[grid.x],cell[grid.y]
+    local white = position.white[rank] and position.white[rank][file]
+    local black = position.black[rank] and position.black[rank][file]
+    assert(not (white and black),"two pieces on "..Board.name(cell.id))
+    local name = white or black
+    if not name then return end
+    local kind = Chess.Piece:code(Chess[name])
+    local moved = position.moved and position.moved[rank]
+    local virgin = (kind==Board.king or kind==Board.rook) and not (moved and moved[file])
+    return Chess.Occupant.initial(cell,kind,white and 1 or 2,virgin)
 end
 
-Board.initial = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
+Board.initial = require("data.opening")
 
--- Accept a trusted FEN starting position so tests can exercise short endgames.
-function Board.position(fen)
-    local placement, active, rights, target, quiet = (fen or Board.initial):match("^(%S+) ([wb]) (%S+) (%S+) (%d+)")
+function Board.position(position)
+    position = position or Board.initial
+    if type(position)=="string" then position=require("import.fen")(position) end
     local entities = {
-        {id=Position.id, seat=1, turn=active=="w" and 1 or 2, quiet=tonumber(quiet),
-            ep=target=="-" and Position.id or Board.id(target)},
-        {id=2, seat=2},
+        {id=Turn.stateId, [Turn.seat]=1, [Turn.active]=position.turn or 1,
+            [Clock.quiet]=position.quiet or 0,
+            [Pawn.target]=position.enPassant and Board.id(position.enPassant) or Turn.stateId},
+        {id=2, [Turn.seat]=2},
     }
-    local rows = {}
-    for row in placement:gmatch("[^/]+") do
-        rows[#rows+1] = row:gsub("%d", function(n) return ("."):rep(assert(tonumber(n))) end)
-    end
-    for rank=1,grid.height do
-        local row = rows[grid.height+1-rank]
-        assert(#row == grid.width, "invalid rank")
-        for file=1,grid.width do entities[#entities+1] = cell(file,rank,row:sub(file,file),rights) end
+    grid:populate(entities)
+    for id=Board.first,Board.last do
+        local unit = occupant(position,entities[id])
+        if unit then
+            unit.id = #entities+1
+            entities[unit.id] = unit
+        end
     end
     return entities
 end

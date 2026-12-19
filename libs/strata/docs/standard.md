@@ -348,6 +348,8 @@ local undo=D.command("UndoOrder","",{sorting:undo("Arrange")})
 local game=S.compose(setup,sorting,{definitions={undo}})
 ```
 
+Compose the scope itself. For a hand-built fragment, declare `takebacks = { Sorting = scopeData }` in place of `records.Takeback`. Read the frozen definition with `session:record("Takeback","Sorting")`. The public record layout and its contribution to the catalog fingerprint stay the same.
+
 Each write must match its declared subject and field. Use `orders` for permutations, `fields` for local quantities such as coordinates, and `facts` for the local facts that may be withdrawn. A matching final state alone is insufficient. An unrelated command, different actor, undeclared write or fact, random draw, choice, or queue operation closes the window. Include priority and information disclosures in authoritative gameplay evidence so the engine can see them.
 
 An explicit request outside the window returns a blocked decision. For reversible gestures, put `scope:inverse("Step",{"dx","dy"})` before ordinary movement. It tries the opposite of the latest Step. If the initial scope check fails, the command continues through normal legality and cost checks. The Quali rule keeps a Step and a Turn independently reversible. Preview exposes `takeback=true` only on a successful correction.
@@ -794,7 +796,9 @@ local purchase = R.action("Buy", plan)
 local receipts = Payment.library({ "Spend" })
 ```
 
-Compose `purchase` and `receipts` with the book. Query `Buy.allowed` before committing. `Payment.Resource` accepts a variable amount, an optional pure `adjust(base)` expression builder and a minimum of one by default. With `minimum = 0`, a waiver records the adjustment and skips the debit. [Shared balances](../tests/features/payment/selection/payment_capacity.lua) reserve the sum of adjusted charges across operations. A direct field read groups by field and account. A symbolic balance query with one reference parameter groups by query and the account it reads. Other computed balances default to the operation and supplier. Give different formulas or methods the same `pool` name and `account` expression when they draw from the same balance. Each contributing operation retains its own receipt. `Payment.Operation` checks readiness before calling a one-subject operation.
+Compose `purchase` and `receipts` with the book. Query `Buy.allowed` before committing. `Payment.Resource` accepts a variable amount, an optional pure `adjust(base)` expression builder and a minimum of one by default. With `minimum = 0`, a waiver records the adjustment and skips the debit. [Shared balances](../tests/features/payment/selection/payment_capacity.lua) reserve the sum of adjusted charges across operations. Use an integer field or single-account integer query as `balance` to read it for the supplier or an explicit `account`. A direct read also carries the account it reads. A resource or allocation declares which stored field backs its availability query. Charges against that field on the same account share the tightest quoted limit, including when they use different operations. Other single-account symbolic queries identify their own pools.
+
+A computed formula has no implicit storage owner. Supply `pool = credits` for a declared field or `pool = tank.available` for its query to share capacity with direct reads. Use a common string for an independent named pool. Set `account` explicitly when the supplier spends another account’s balance. Without a pool, a computed formula groups by operation and account. Each contributing operation retains its own receipt. `Payment.Operation` checks readiness before calling a one-subject operation.
 
 For an exact receipt, supply a `committed(receipt)` builder to `Payment.All` or `Payment.Any`. It returns steps compiled into the chosen plan immediately after the commitment fact. For example, `committed=function(receipt) return {a.emit("Purchased",receipt)} end` links the purchase to the precise bill even if the same supplier spends again. Queries and unsuccessful commitments run no completion steps. [Alternative methods](../tests/features/payment/costs/payment.lua) · Quali declaration
 
@@ -1331,6 +1335,19 @@ Compose the declaration with `S.Space.grid("Warehouse", {width=1000, height=1000
 For constant offsets, `S.Space.project{origin=unit, offsets={{forward=1,right=0}}, where=filter}` builds an inline coordinate lookup. Supply bounds through the filter for this form. The game chooses valid facings, target policy and visibility.
 
 For a field that selects an offset list, declare `S.Space.offsetRange("Awareness",{zone=V.Arena,field=V.Field.Pattern,fx=V.Field.FacingX,fy=V.Field.FacingY})` and compose its `:build(patterns)`. The field holds a pattern key. `Awareness.cells(origin)` projects cells and `Awareness.members(origin,card)` projects occupants using the card's footprint and the origin's position and facing.
+
+## Searching a material grid
+
+With a table-form `S.Grid`, pass the assembled book and a command or boolean query with `source:ref` and `target:ref` to [grid:search](../lua/standard/space/patterns/search.lua). Build the search once after composing the rules. Rebuild it if the definitions change.
+
+```lua
+local candidates = grid:search(book, Send)
+local cells = candidates(session, source)
+```
+
+The search follows initial guards and direct pair queries. It uses the existing cell indexes for lines, offsets and advances. An unknown alternative keeps all cells. A later guard after a state change cannot narrow the initial search. Always run the actual query or command probe to check legality.
+
+A trusted host can specialize a search by passing the source expressions `{selector=kind, orientation=forward}` as the last argument to `grid:search`. Supply their values from the same position as `candidates(session, source, kindCode, sign)`, with a sign of 1 or −1. Omit unavailable values to keep all possibilities. The [conveyor example](../tests/features/space/grid/contract_grid_search.lua) uses direction alone. [Chess2](../../../examples/chess2/rules/game.lua) uses both.
 
 ## Shared grid zones
 

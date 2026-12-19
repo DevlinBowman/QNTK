@@ -2,17 +2,20 @@
 -- Only the initial position varies between matches of this rulebook.
 local Std = require("lua.standard")
 local Board = require("rules.board")
-local Position = require("rules.position")
-local catalog = require("pieces.catalog")
+local Turn = require("rules.turn")
+local Clock = require("rules.clock")
+local Pawn = require("rules.pawn")
+local Chess = require("chess")
 local Play = require("rules.play")
 local Transfer = require("rules.transfer")
-local Movers = require("rules.movers")
-local Geometry = require("rules.geometry")
+local Threats = require("rules.threats")
 local Movement = require("rules.movement")
 
-return function(fen,graph)
-    local setup = {entities=Board.position(fen)}
-    local game = Std.Compose(setup,Position.library,Play.admission,Transfer,Play.execution,
-        Movers.library,Geometry,Movement)
-    return (graph or catalog.graph):compile(game)
+return function(initial,graph)
+    local setup = {entities=Board.position(initial)}
+    local game = Std.Compose(setup,
+        Turn.library,Clock.library,Pawn.library,Chess.grid,Chess.Occupant.library,
+        Play.admission,Transfer,Play.execution,
+        Threats,Board.library,Movement.library)
+    return (graph or Chess):compile(game)
 end
