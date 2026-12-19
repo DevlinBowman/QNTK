@@ -3,11 +3,6 @@
 local Q = require("qntk")
 local a = require("lua.author")
 local D = require("lua.standard.definition")
-local Transfer = Q.Route "Transfer" {
-    source={input="crate",as="item",reference=true},
-    target={input="bay",as="site",reference=true},
-    choice={input="rate",as="service"},
-}
 local rates = Q.Options {7,0,3}
 local arms = Q.Offsets "Arm" {{2,1},{-2,1},{2,-1},{-2,-1}}
 local crate,bay,rate = a.arg("crate"),a.arg("bay"),a.arg("rate")
@@ -27,39 +22,45 @@ local function reach()
     }
 end
 
+local S=Q.Std
+local queries=S.Definitions()
+local Reach=queries:query("Reach","crate:ref bay:ref","bool",reach())
+local Crates=queries:query("Crates","","list",a.lookup("tool",tools.code(loader)))
+local Bays=queries:query("Bays","crate:ref","list",
+    a.filter(a.lookup("level",1),"site",Reach(crate,a.var("site"))))
+local delivery=S.Targets.action("Transfer",{
+    {name="crate",query=Crates},
+    {name="bay",query=Bays,reason="out of reach"},
+    {name="rate",options=rates,reason="unknown service"},
+})
+local transfer=S.Targets.execute(delivery,{apply={
+    a.set(crate,"cost",rate),
+    a.guard(a.negate(a.eq(bay,a.ref(5))),"closed"),
+    a.emit("Sent",crate,bay,rate,99),
+}})
+local Transfer = Q.Route (delivery) {
+    source={input="crate",as="item",reference=true},
+    target={input="bay",as="site",reference=true},
+    choice={input="rate",as="service"},
+}
+
 local function rules()
-    local params = "crate:ref bay:ref rate:int"
-    return {
+    return S.Compose({
         fields={{"column","int",0},{"level","int",0},{"tool","int",0},{"cost","int",0}},
         entities={
             {id=1},{id=2,column=1,tool=tools.code(loader)},{id=3,column=3,level=1},
             {id=4,column=2,level=1},{id=5,column=3,level=1},
             {id=6,level=1,tool=tools.code(trolley)},
         },
-        definitions={
-            D.query("Reach","crate:ref bay:ref","bool",reach()),
-            D.query("Bays","crate:ref","list",a.filter(a.lookup("level",1),"site",
-                a.invoke("Reach",crate,a.var("site")))),
-            D.command("Transfer",params,{
-                a.guard(a.invoke("Reach",crate,bay),"out of reach"),
-                a.guard(rates:test(rate),"unknown service"),
-                a.set(crate,"cost",rate),
-                a.guard(a.negate(a.eq(bay,a.ref(5))),"closed"),
-                a.emit("Sent",crate,bay,rate,99),
-            }),
-            D.fact("Sent",params.." internal:int"),
-        },
-    }
+        definitions={D.fact("Sent",delivery.params.." internal:int")},
+    },queries:library(),transfer)
 end
 
 local function surface(session)
     local log = Transfer:history("log","Sent"):withReceipts()
     return {
         disclosure="legal",fields={log},preview={log},
-        candidates=Transfer:candidates(session,{
-            sources=function(s) return s:find("tool",1) end,
-            targets="Bays",choices=function() return rates:values() end,
-        }),
+        candidates=Transfer:candidates(session),
     }
 end
 
@@ -72,6 +73,7 @@ local function contracts(session)
     rates:values()[1] = 1
     assert(rates:values()[1]==7 and not pcall(Q.Options,{3,3}))
     assert(not session:fork():submit(1,"Transfer",{crate=2,bay=3,rate=2}))
+    assert(not session:fork():submit(1,delivery,{6,4,7}))
     local index = Q.View.incoming(session,1,"Reach",{{sources={2},targets={3,4,5}}})
     assert(index[3][1]==2 and not index[4] and index[5][1]==2)
     local pair = Q.Route "Pair" {source="left",target="right"}

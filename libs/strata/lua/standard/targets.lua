@@ -10,6 +10,9 @@ local Plan=require("lua.standard.targets.plan")
 local T=require("lua.standard.targets.request")
 T.command=require("lua.standard.targets.command")
 T.instances=require("lua.standard.targets.instances")
+T.action=require("lua.standard.targets.domain").action
+T.execute=require("lua.standard.targets.completion").execute
+T.possible=require("lua.standard.targets.completion").possible
 
 function T.bind(name,selector,options)
     assert(Symbols.is(selector,"Selector"),"expected a Selector")

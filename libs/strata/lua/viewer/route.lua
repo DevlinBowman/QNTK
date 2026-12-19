@@ -79,9 +79,20 @@ local function candidates(route,session,spec,fields,mapping)
 end
 
 local function routeFor(command)
+    local action
+    if require("lua.symbol").is(command,"Action") then
+        action=command
+        assert(action.domain,action.id.." has no finite domains")
+        command=action.name
+    end
     name(command)
     return boundary.call(command,function(spec)
         local fields,inputs,references = mapping(spec)
+        if action then
+            local known={}
+            for _,slot in ipairs(action.domain) do known[slot.name]=true end
+            for _,key in pairs(inputs) do assert(known[key],command.." unknown route input "..key) end
+        end
         fields.command = command
         local route = {}
         function route:project(values)
@@ -98,6 +109,12 @@ local function routeFor(command)
             return {command=command,args=args,data=self:project(args),references=references}
         end
         function route:candidates(session,selectors)
+            if action then
+                assert(selectors==nil,command.." derives its inputs from the action")
+                return function(_,actor)
+                    return Targets.discover(session,actor,action,function(values) return self:offer(values) end)
+                end
+            end
             return candidates(self,session,selectors,fields,inputs)
         end
         function route:history(key,event,extend)

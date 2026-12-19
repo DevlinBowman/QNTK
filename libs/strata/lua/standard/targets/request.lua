@@ -38,7 +38,26 @@ function T.request(session,actor,record,base,bindings)
     return record.route..".declare",args,input
 end
 
+local function proposals(session,actor,inputs)
+    if require("lua.symbol").is(inputs,"Action") then
+        inputs=require("lua.standard.targets.domain").inputs(inputs,session,actor)
+    end
+    local record={inputs=sequence(inputs,"proposal inputs"),inputNames={}}
+    for _,input in ipairs(record.inputs) do
+        assert(type(input.name)=="string" and input.name~="","expected an input name")
+        assert(not record.inputNames[input.name],"duplicate input "..input.name)
+        assert((input.query~=nil)~=(input.values~=nil),"supply a query or values")
+        record.inputNames[input.name]=true
+    end
+    return record
+end
+
 function T.choices(session,actor,record,base,bindings)
+    if require("lua.symbol").is(record,"Action") then
+        assert(not base or not next(base),"finite domains supply all arguments")
+        record=proposals(session,actor,record)
+        base={}
+    end
     local args,input=pack(session,actor,record,base,bindings)
     if not args or not input then return nil,{} end
     return input.name,Discovery.options(session,actor,input,args)
@@ -121,13 +140,7 @@ end
 -- Complete proposals have no deferred declaration. The viewer probes the
 -- full command, including guards evaluated after its effects.
 function T.discover(session,actor,inputs,offer)
-    local record={inputs=sequence(inputs,"proposal inputs"),inputNames={}}
-    for _,input in ipairs(inputs) do
-        assert(type(input.name)=="string" and input.name~="","expected an input name")
-        assert(not record.inputNames[input.name],"duplicate input "..input.name)
-        assert((input.query~=nil)~=(input.values~=nil),"supply a query or values")
-        record.inputNames[input.name]=true
-    end
+    local record=proposals(session,actor,inputs)
     local function resolve(bindings)
         local args,input=pack(session,actor,record,{},bindings)
         assert(args,input and input.reason)
