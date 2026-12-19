@@ -135,6 +135,10 @@ local function action(symbol,checks,builders,build,spec)
         return role.."."..index
     end
     tool.compose = composition(builders,verified)
+    function tool:operation(implement)
+        assert(not build and not (spec and next(spec.outputs)),symbol.id.." already supplies a builder contract")
+        return require("lua.standard.authoring.operation")(self,checks,verified,implement)
+    end
     local function construct(_,input)
         local use = validate(checks,input,symbol.name)
         Contract.validate(spec,use,symbol.name)

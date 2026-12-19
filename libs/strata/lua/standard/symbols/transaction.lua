@@ -46,13 +46,12 @@ local function checkpoint(tx,scope)
     for _,binding in pairs(scope.node.bindings) do M.append(tx,binding.reads) end
 end
 
-function M.run(scope,expand,...)
-    local graph=scope.graph
+local function run(graph,scope,expand,...)
     local parent=graph.expanding
     local tx={lengths={}}
-    checkpoint(tx,scope)
+    if scope then checkpoint(tx,scope) end
     graph.expanding=tx
-    local ok,result=pcall(expand,scope,...)
+    local ok,result=pcall(expand,scope or graph,...)
     graph.expanding=parent
     if not ok then
         for i=#tx,1,-1 do tx[i]() end
@@ -62,6 +61,21 @@ function M.run(scope,expand,...)
         for _,undo in ipairs(tx) do parent[#parent+1]=undo end
     end
     return result
+end
+
+function M.run(scope,expand,...)
+    return run(scope.graph,scope,expand,...)
+end
+
+-- Creating the first scope also registers an owner. Undo that registration
+-- and any nested expansion when the enclosing command fails to assemble.
+function M.scoped(graph,owner,expand,...)
+    local function assemble(g,...)
+        local node=g.nodes[owner.id]
+        if node then remember(g.expanding,node,"bindings") end
+        return M.run(g:scope(owner),expand,...)
+    end
+    return run(graph,nil,assemble,...)
 end
 
 return M

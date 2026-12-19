@@ -49,7 +49,7 @@ end
 -- declaration route consumes the same requirements for preview and play.
 function P.inputs(fields)
     local a = require("lua.author")
-    local names,params,requires,values,byName = {},{},{},{},{}
+    local names,params,requires,values,byName,original = {},{},{},{},{},{}
     for key in pairs(fields) do
         assert(type(key)=="string" and key:match("^[%a_][%w_]*$"),"invalid input name")
         names[#names+1] = key
@@ -61,9 +61,11 @@ function P.inputs(fields)
         assert(low,"expected a bounded integer for "..key)
         local value = a.arg(key)
         params[i],values[i],byName[key] = key..":int",value,value
-        requires[i] = {key,a.between(value,low,high),parameter=key,reason=key.." outside declared range"}
+        local reason=key.." outside declared range"
+        requires[i] = {key,a.between(value,low,high),parameter=key,reason=reason}
+        original[i] = a.guard(a.between(a.original(key),low,high),reason,key)
     end
-    return {params=table.concat(params," "),requires=requires,values=values,byName=byName}
+    return {params=table.concat(params," "),requires=requires,values=values,byName=byName,original=original}
 end
 
 function P.pattern(width,height)

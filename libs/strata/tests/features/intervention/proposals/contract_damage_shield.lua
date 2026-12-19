@@ -1,62 +1,67 @@
--- A game authors Attack and Damage once. Installing an independent Shield
--- rule changes the applied amount while preserving the original request.
+-- A single bound controls construction and execution. Each use returns
+-- its own amended value to its parent and retains its application identity.
 local S=require("lua.standard")
-local D=require("lua.standard.definition")
-local R=require("lua.standard.rulebook")
-local a=require("lua.author")
 local Session=require("lua.strata")
-local amount=S.Parameter.integer(0,9)
+local a=S.Author
 local target=a.ref(2)
-local Damage=S.Action "Damage" {
-    amount=amount,
-    build=function(use,_,get) return a.invoke(use.definition,get("amount")) end,
-}
-local input=S.Parameter.inputs {amount=amount}
-local n=input.byName.amount
-local damage=R.action(Damage.symbol,{
-    params=input.params,requires=input.requires,
-    apply={a.set(target,"health",a.sub(a.get(target,"health"),n))},
-})
-local Attack=S.Concept "Attack" {hits=S.Parameter.many(Damage.check)}
-local strike=Attack "Strike" {hits={Damage {amount=5}}}
-local function shield(capacity)
-    return D.rule("before","Shield",Damage.symbol,{
-        a.amend("amount",a.max(0,a.sub(n,capacity))),
-    })
-end
-
-local function battle(capacity)
-    local graph=S.Symbols.catalog()
-    local hits=Damage:compose(strike,"hits",nil,graph:scope(strike))
-    local command=D.command("Attack","",hits)
-    command.declaration=strike
-    local book=S.compose({
-        entities={{id=1},{id=2}},fields={{"health","int",10}},
-        definitions={command},rules=capacity and {shield(capacity)} or {},
-    },damage)
-    return Session.open(arg[1],graph:compile(book))
-end
-
-local function verify(session,prevented)
-    local event=session:latest(Damage.symbol)
-    local trace=S.Symbols.explain(session,event.event)
-    local app=trace.operation.application
-    assert(app.owner==strike.id and app.site=="hits.1" and app.definition==Damage.symbol.id)
-    assert(trace.operation.inputs.amount==5 and trace.completion.inputs.amount==5-prevented)
-    assert(session:get(2,"health")==5+prevented)
-    if prevented>0 then
-        local change=trace.amendments[1]
-        assert(change.before-change.after==prevented)
-    else
-        assert(#trace.amendments==0)
+local function battle(limit,capacity)
+    local Damage=S.Action "Damage" {amount=S.Parameter.integer(0,limit)}
+    local damage=Damage:operation(function(input)
+        return {apply={a.set(target,"health",a.sub(a.get(target,"health"),input.amount))},
+            result="int",value=input.amount}
+    end)
+    local Attack=S.Concept "Attack" {hits=S.Parameter.many(Damage.check)}
+    local strike=Attack "Strike" {hits={Damage{amount=2},Damage{amount=5}}}
+    local game=S.Catalog()
+    local function report(hits)
+        return {a.set(target,"first",hits[1]),a.set(target,"total",a.add(hits[1],hits[2]))}
     end
+    local function bad() error("invalid assembly") end
+    assert(not pcall(damage.command,damage,game,"Attack",strike,"hits",bad))
+    assert(not game:used(Damage.symbol))
+    local attack=damage:command(game,"Attack",strike,"hits",report)
+    local rules={}
+    if capacity then
+        rules[1]=S.EventRule("before","Shield",Damage.symbol,{
+            a.amend("amount",a.max(0,a.sub(a.arg("amount"),capacity))),
+        })
+    end
+    local book=S.Compose({
+        entities={{id=1},{id=2}},fields={{"health","int",10},{"total","int",0},{"first","int",0}},
+        definitions={attack,S.Command("Direct","amount:int",{a.discard(damage.invoke(a.arg("amount")))})},
+        rules=rules,
+    },damage)
+    assert(not pcall(Damage,{amount=limit+1}))
+    local s=Session.open(arg[1],game:compile(book))
+    assert(not s:fork():submit(1,"Direct",{limit+1}))
+    assert(s:fork():submit(1,"Direct",{limit}))
+    return s,Damage.symbol,strike
+end
+
+local function verify(session,damage,strike,capacity)
+    local ids=session:events(damage)
+    assert(#ids==2)
+    local total=0
+    for i,requested in ipairs({2,5}) do
+        local trace=S.Symbols.explain(session,ids[i])
+        local app=trace.operation.application
+        assert(app.owner==strike.id and app.site=="hits."..i and app.definition==damage.id)
+        local applied=math.max(0,requested-capacity)
+        assert(trace.operation.inputs.amount==requested and trace.completion.inputs.amount==applied)
+        if capacity>0 then
+            local change=trace.amendments[1]
+            assert(change.before==requested and change.after==applied)
+        else assert(#trace.amendments==0) end
+        total=total+applied
+    end
+    assert(session:get(2,"first")==math.max(0,2-capacity))
+    assert(session:get(2,"health")==10-total and session:get(2,"total")==total)
 end
 for _,capacity in ipairs({false,2,8}) do
-    local s=battle(capacity)
+    local s,damage,strike=battle(capacity and 5 or 9,capacity)
     assert(s:submit(1,"Attack",{}))
-    local prevented=math.min(capacity or 0,5)
-    verify(s,prevented)
-    verify(s:restore(s:save()),prevented)
-    verify(s:replay(),prevented)
+    for _,view in ipairs({s,s:restore(s:save()),s:replay()}) do
+        verify(view,damage,strike,capacity or 0)
+    end
 end
 assert(not package.loaded.qntk)

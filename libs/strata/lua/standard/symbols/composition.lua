@@ -41,6 +41,7 @@ return function(builders,verified)
     local function expand(scope,site,use,context,derive,assemble)
         local app = source.at(scope.node,site)
         local builder = builders[use.definition]
+        if not builder then diagnostic.reject("build",app,"missing implementation for "..use.definition.id) end
         local part = diagnostic.run("build",app,produce,builder.build,use,context,derive)
         diagnostic.run("build",app,contract.outputs,builder.contract,part)
         if assemble then

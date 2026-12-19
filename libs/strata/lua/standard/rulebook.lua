@@ -98,6 +98,7 @@ function R.action(name,spec)
         owner=owner,public=public,settle=spec.settle,
     })
     for _,step in ipairs(sequence(assert(spec.apply),"action steps")) do body[#body+1]=step end
+    if spec.original then checks=D.steps(spec.original,checks) end
     local action=D.proposal(name,params,checks,body,spec.result,spec.value)
     action.declaration=owner
     action.requirements=require("lua.standard.authoring.vocabulary.requirements").requirements(requirements)
