@@ -80,7 +80,7 @@ HOST = assign({
     "Corrections": "define_takeback",
     "Catalog": "create declare define_record describe destroy count export is_exported program defines has_record record record_keys route scope",
     "State": "at entities entity field find get query query_items", "Containers": "claim membership require_membership",
-    "Checks": "check explore last_diagnostic diagnostic diagnostic_at error watch_progress",
+    "Checks": "check check_paths explore last_diagnostic diagnostic diagnostic_at error watch_progress",
     "Session": "close open fork restore restore_stream replay revision save save_stream save_to restore_from", "Random": "seed",
     "Transactions": "submit try_submit", "Audience": "expose project project_many projection_kind",
     "Preview": "probe probe_detailed viability clear_lookups lookup_stats",

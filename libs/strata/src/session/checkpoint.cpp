@@ -64,6 +64,8 @@ static void encode_setup(codec::Writer &io, Game &game) {
 static void encode_history(codec::Writer &io,HistoryPlan &p) {
     if (!p.compact() && p.retain.empty() && p.roots.empty() && p.periods.empty()) return;
     Name version=p.published_only ? "history.published.1" : "history.1";
+    // Older compact saves may have discarded inputs needed by a replacement.
+    if (p.compact() && p.rewrite_readers) version+=".rewrite.1";
     codec::record(io,version,p.mode);
     codec::dictionary(io,p.periods);
     codec::dictionary(io,p.openings);

@@ -1,5 +1,6 @@
 // Derive evidence requirements from every reachable program, including reactions and dynamic route targets.
 #include "catalog/error.hpp"
+#include "catalog/paths.hpp"
 #include "catalog/history/measure.hpp"
 
 namespace strata {
@@ -11,36 +12,27 @@ namespace {
 struct Scan {
     Game &game;
     HistoryPlan &plan;
-    std::vector<Name> pending;
     std::map<std::pair<Name,Name>,size_t> measures;
 
     bool query_cursor = false;
 
-    void follow(const Name &key) {
-        if (plan.reachable.insert(key).second) pending.push_back(key);
+    void link(const Name &target,const Name &,const Name &name,Link kind) {
+        if ((kind==Link::direct || kind==Link::queued) && game.result_sources.count(name))
+            plan.readers[target].insert("direct results");
     }
+    // Match planning considers every registered target, including nonliteral keys.
+    void missing(const Name &,const Name &,Number) {}
+
     void visit(const Name &target,const Name &owner,Instruction &i) {
         if (i.op==Op::historical) plan.historical_fields.insert(i.member);
         if (i.op==Op::at_position) plan.historical_fields.insert(i.name);
         if (i.op==Op::changed) plan.changed_fields.insert(i.name);
         if (i.op==Op::created_since || i.op==Op::retired_since) plan.lifecycle_changes=true;
         switch (i.op) {
-        case Op::dispatch: case Op::enqueue_by:
-            for (const auto &route:game.routes.at(i.name)) {
-                follow(route.second);
-                if (game.result_sources.count(route.second)) plan.readers[target].insert("direct results");
-            }
-            break;
-        case Op::invoke: case Op::queue: case Op::enqueue: case Op::attempt: case Op::permits: case Op::emit:
-            follow(i.name);
-            if (game.result_sources.count(i.name)) plan.readers[target].insert("direct results");
-            break;
         case Op::publish:
-            follow(i.name);
             plan.addressed.insert(i.name);
             break;
         case Op::collect_fact: case Op::again:
-            follow(i.name);
             plan.readers[i.name].insert(owner+" (addressed)");
             break;
         case Op::retract:
@@ -63,26 +55,6 @@ struct Scan {
         case Op::anchor: plan.addressed.insert(target); break;
         case Op::measure: bind_measure(game,i,owner,measures); break;
         default: break;
-        }
-    }
-    void run() {
-        if (plan.roots.empty()) {
-            for (const auto &[name,d]:game.definitions) {
-                const auto &kind=d.signature.kind;
-                if (kind=="command" || kind=="query" || kind=="interrupt") follow(name);
-            }
-        } else for (const auto &key:plan.roots) {
-            const auto &kind=game.definition(key).signature.kind;
-            check(kind=="query" || kind=="command" || kind=="interrupt","invalid match root "+key);
-            follow(key);
-        }
-        while (!pending.empty()) {
-            const Name key=pending.back();
-            pending.pop_back();
-            auto &d=game.definitions.at(key);
-            for (auto &i:d.body) visit(key,key,i);
-            for (auto rules:{&d.before,&d.after})
-                for (auto &rule:*rules) for (auto &i:rule.code) visit(key,rule.name,i);
         }
     }
 };
@@ -164,8 +136,10 @@ void explain(HistoryPlan &p, Definition &d) {
 }
 
 void Game::compile_history() {
-    Scan scan{*this,history,{},{}};
-    scan.run();
+    Scan scan{*this,history,{}};
+    auto paths=walk_paths(*this,PathScope::match,scan);
+    history.reachable=std::move(paths.reachable);
+    history.rewrite_readers=paths.extended_by_rewrite;
     configure(*this);
     for (auto &[key,d]:definitions) {
         d.inspect_field=!scan.query_cursor && direct_read(*this,d);

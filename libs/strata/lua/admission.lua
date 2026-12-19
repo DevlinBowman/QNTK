@@ -142,11 +142,16 @@ end
 function M.check(lib,spec,number,onError,onWarning)
     local reports={}
     local handle,analysis=compile(lib,spec,number,reports)
-    if handle~=nil then lib.st_close(handle) end
+    local warnings={}
+    if analysis then
+        local ok,result=pcall(analysis.inspect,lib,handle)
+        lib.st_close(handle)
+        if not ok then error(result,0) end
+        warnings=result
+    end
     if onError then
         for _,report in ipairs(reports) do onError(report) end
     end
-    local warnings=analysis and analysis.inspect() or {}
     if onWarning then
         for _,warning in ipairs(warnings) do onWarning(warning) end
     end

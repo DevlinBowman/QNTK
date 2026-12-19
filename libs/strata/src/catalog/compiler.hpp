@@ -4,7 +4,14 @@
 
 namespace strata {
 namespace admission {
-using Stack = std::vector<Type>;
+// Retain literal operands across nested expressions without evaluating code.
+struct Operand {
+    Type type;
+    bool literal=false;
+    Number value=0;
+    Operand(Type t) : type(t) {}
+};
+using Stack = std::vector<Operand>;
 struct Block {
     size_t jump;
     std::map<Name, size_t> locals;
@@ -17,8 +24,9 @@ struct Compiler {
     const Signature &self;
     Name phase;
     Program code;
-    Stack stack, slots;
-    std::map<size_t,Stack> indexes;
+    Stack stack;
+    std::vector<Type> slots;
+    std::map<size_t,std::vector<Type>> indexes;
     std::map<Name, size_t> locals;
     std::vector<Block> blocks;
     bool finished = false, admitted = false;
@@ -28,7 +36,7 @@ struct Compiler {
 
     Type pop() {
         check(!stack.empty(), "missing operand");
-        Type t = stack.back();
+        Type t = stack.back().type;
         stack.pop_back();
         return t;
     }
@@ -40,7 +48,12 @@ struct Compiler {
         code.back().exclusive = exclusive_depth != 0;
         code.back().mandatory = mandatory_depth != 0;
         code.back().atomic = atomic_depth != 0;
-        if (t != Type::none) stack.push_back(t);
+        if (t==Type::none) return;
+        stack.emplace_back(t);
+        if (op==Op::literal && t==Type::integer) {
+            stack.back().literal=true;
+            stack.back().value=value;
+        }
     }
 
     void measure(const Name &,const Name &);
@@ -205,7 +218,7 @@ struct Compiler {
         }
         if (op == "provided") return provided(name);
         if (op == "end") return close();
-        if (op == "count" && !stack.empty() && stack.back() == Type::event_list) {
+        if (op == "count" && !stack.empty() && stack.back().type == Type::event_list) {
             pop();
             return push(Type::integer,Op::count);
         }

@@ -62,8 +62,10 @@ struct Instruction {
     bool exclusive = false;
     bool mandatory = false;
     bool atomic = false;
+    bool fixed_route = false; // The key was a literal operand at admission.
     Name name;
     Number value = 0;
+    Number route_key = 0;
     size_t slot = 0;
     Name member = {};
 
@@ -118,6 +120,7 @@ struct HistoryPlan {
     std::set<Name> corrections;
     bool undo=false, published_only=false, explicit_collections=false;
     bool lifecycle_changes=false;
+    bool rewrite_readers=false;
     std::set<Name> historical_fields, changed_fields;
     bool indexes(const Name &field) const { return !compact() || historical_fields.count(field); }
     std::map<Name,std::set<Name>> readers;

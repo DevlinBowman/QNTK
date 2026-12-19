@@ -5,9 +5,11 @@
 namespace strata::admission {
 void Compiler::close_index(Block block) {
     check(!stack.empty(),"empty outcome key");
-    for (auto t : stack)
-        check(!collection_type(t),"expected scalar outcome key");
-    auto keys = std::move(stack);
+    std::vector<Type> keys;
+    for (const auto &operand:stack) {
+        check(!collection_type(operand.type),"expected scalar outcome key");
+        keys.push_back(operand.type);
+    }
     if (!--filters) accumulator.clear();
     stack = std::move(block.baseline);
     locals = std::move(block.locals);

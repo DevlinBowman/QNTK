@@ -12,7 +12,7 @@ function M.new(book)
         entries[#entries+1]={name=name,tokens=tokens}
         programs[target]=entries
     end
-    local function inspect()
+    local function inspect(lib,handle)
         local warnings={}
         local function warn(row)
             row.category,row.stage,row.severity="logic","analysis","warning"
@@ -20,7 +20,7 @@ function M.new(book)
         end
         queries(book,programs,warn)
         requirements(book,programs,warn)
-        paths.check(book,programs,warn)
+        paths(lib,handle,book,warn)
         return warnings
     end
     return {keep=keep,inspect=inspect}

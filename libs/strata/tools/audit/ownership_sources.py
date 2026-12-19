@@ -6,7 +6,7 @@ from pathlib import Path
 SOURCES = {
     "Catalog": "include/strata src/api/admission src/api/catalog src/api/records src/api/routes src/catalog/model lua/standard lua/symbol lua/native_text lua/records lua/standard/definitions lua/standard/symbols",
     "Actions": "src/catalog/ability src/catalog/admit src/runtime/execute lua/standard/definition lua/standard/composition",
-    "Checks": "src/catalog/error src/runtime/diagnostic lua/analysis lua/diagnostics lua/compile_reports lua/progress lua/admission lua/authoring",
+    "Checks": "src/api/paths src/catalog/paths src/catalog/error src/runtime/diagnostic lua/analysis lua/diagnostics lua/compile_reports lua/progress lua/admission lua/authoring",
     "Expressions": "lua/authoring/reads src/catalog/blocks src/catalog/compile src/catalog/compiler src/catalog/instructions src/runtime/evaluate src/runtime/step lua/author",
     "Session": "src/api/session src/api/boundary src/session lua/strata lua/checkpoints",
     "State": "lua/query_result src/api/query src/api/search src/runtime/world src/runtime/state src/runtime/storage/edits src/runtime/storage/snapshot",

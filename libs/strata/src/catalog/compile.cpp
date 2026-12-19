@@ -207,7 +207,11 @@ void Compiler::route(const Name &op, const Name &family) {
     check(!enqueue || s.kind != "query", "cannot enqueue query");
     for (auto i = s.params.rbegin(); i != s.params.rend(); ++i) expect(i->type);
     if (enqueue) expect(Type::reference);
+    check(!stack.empty(),"missing operand");
+    const auto key=stack.back();
     expect(Type::integer);
     push(enqueue ? Type::event : s.output, enqueue ? Op::enqueue_by : Op::dispatch, family, s.params.size());
+    code.back().fixed_route=key.literal;
+    code.back().route_key=key.value;
 }
 }

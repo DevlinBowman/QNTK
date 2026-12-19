@@ -7,6 +7,7 @@ if(NOT CMAKE_CONFIGURATION_TYPES AND NOT CMAKE_BUILD_TYPE)
 endif()
 add_library(strata SHARED
     src/runtime/history/retire.cpp
+    src/api/paths.cpp src/catalog/paths.cpp
     src/api/retention.cpp src/catalog/history/plan.cpp src/catalog/history/measure.cpp src/runtime/history/measure.cpp
     src/catalog/grouping.cpp src/runtime/grouping.cpp
     src/api/search.cpp src/api/recent.cpp src/api/routes.cpp src/catalog/ability.cpp src/catalog/admit.cpp src/catalog/compile.cpp
@@ -29,7 +30,7 @@ install(DIRECTORY lua DESTINATION . FILES_MATCHING PATTERN "*.lua")
 
 include(CTest)
 if(BUILD_TESTING)
-    foreach(test IN ITEMS contract catalog host admission)
+    foreach(test IN ITEMS contract catalog host admission paths)
         add_executable(c_${test} tests/${test}.c)
         target_link_libraries(c_${test} PRIVATE strata)
         add_test(NAME c_${test} COMMAND c_${test})
@@ -51,7 +52,7 @@ if(BUILD_TESTING)
     target_link_libraries(checkpoint_contract PRIVATE strata)
     add_test(NAME checkpoint_contract COMMAND checkpoint_contract)
     add_test(NAME inconsistent_checkpoints COMMAND checkpoint_contract --inconsistent)
-    set_tests_properties(c_host c_admission checkpoint_contract inconsistent_checkpoints PROPERTIES LABELS adequacy)
+    set_tests_properties(c_host c_admission c_paths checkpoint_contract inconsistent_checkpoints PROPERTIES LABELS adequacy)
     find_program(LUAJIT luajit)
     if(LUAJIT)
         file(GLOB_RECURSE features RELATIVE ${PROJECT_SOURCE_DIR} CONFIGURE_DEPENDS tests/features/*.lua)

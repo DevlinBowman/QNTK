@@ -74,6 +74,16 @@ uint32_t st_count(const st_game *);
 int st_describe(const st_game *, uint32_t index, const char **kind, const char **name,
                 const char **signature, const char **result);
 
+// Advisory whole-book checks from commands and interrupts. A null output counts
+// findings. Strings belong to the frozen session. Unranked work names its query.
+enum { ST_MISSING_ROUTE_KEY, ST_UNREACHABLE_ABILITY, ST_UNRANKED_WORK };
+typedef struct {
+    int32_t kind;
+    const char *operation, *constraint, *via;
+    int32_t key;
+} st_path_issue;
+int st_check_paths(const st_session *, st_path_issue *out, uint32_t capacity, uint32_t *count);
+
 // Open freezes an independent catalog. Fork shares immutable definitions and isolates play.
 st_session *st_open(const st_game *);
 st_session *st_fork(const st_session *);

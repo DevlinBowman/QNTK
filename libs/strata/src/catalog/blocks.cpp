@@ -33,7 +33,7 @@ void Compiler::block(const Name &op, const Name &name, const Name &member) {
     const bool journal = op == "events" || op == "results";
     const bool collecting = op == "any" || op == "filter" || op == "scan" || op == "map_refs" || op == "flat_refs" || op == "index_events";
     const bool collection = op == "each" || op == "collect_events" || collecting;
-    const bool events = collection && !stack.empty() && stack.back() == Type::event_list;
+    const bool events = collection && !stack.empty() && stack.back().type == Type::event_list;
     if (op == "index_events") check(events,"expected event collection");
     if (events) pop();
     else block_input(op,name,journal);
