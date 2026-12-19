@@ -68,3 +68,11 @@ local changedBook = S.Compose(book,{rules={divert}})
 local changedSession = Strata.open(arg[1],changedBook)
 assert(#grid:search(changedBook,send,spec)(changedSession,8,nil,1)==15)
 assert(changedSession:submit(1,send,{8,1}))
+
+-- A compiled source projection follows exactly the same bound and reads
+-- direction from the session, including after a reversal.
+local native = grid:search(book,send,{query="SendCells",orientation=sign})
+local projection = Strata.open(arg[1],S.Compose(book,{definitions={native}}))
+assert(table.concat(projection:query(1,"SendCells",{8}),",")=="9,15")
+assert(projection:submit(1,send,{8,15}))
+assert(table.concat(projection:query(1,"SendCells",{8}),",")=="1,7")

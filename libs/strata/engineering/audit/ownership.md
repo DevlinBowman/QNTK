@@ -10,11 +10,17 @@
 
 The [history planner](../../src/catalog/history/plan.cpp) recognizes a query that reads one field of its only reference argument. [Inspection](../../src/runtime/publication.cpp) still validates the live reference and charges the original execution budget. Reactions, scopes, history readers, measures and result dependencies keep the framed call. A reachable query cursor conservatively disables this optimization across the book. [The field query test](../../tests/features/history/retention/contract_field_query.lua) checks separate identities over the same field, rollback, historical values, an observing query, replay and restore.
 
+## Testing a declared procedure
+
+[permits](../../src/runtime/transaction.cpp) runs a synchronous procedure under the existing transaction boundary. Success and refusal both roll back. [The session test](../../tests/features/session/contract_permits.lua) compares writes, pending work, random draws and history with a control. A suspended choice or an exhausted budget fails the enclosing evaluation.
+
+[Chess2](../../../../examples/chess2/tests/authority.lua) checks replies through the same board procedure as Move. A claim on a proposed move runs the actual command inside the trial and commits only the claim. The test bypasses the host and checks closed games again after restore and replay.
+
 ## Indexed grid candidates
 
 For a material grid, [grid:candidateCells](../../lua/standard/space/patterns/candidates.lua) reads the existing cell and coordinate indexes for a set of declared patterns. It returns a sorted union of possible cells, including the source on a line. It grants no movement or visibility. The [grid test](../../tests/features/space/grid/contract_candidates.lua) covers rotated offsets, mixed axes and a member sharing coordinates. [Chess2](../../../../examples/chess2/tests/indexes.lua) compares narrowed moves and attacks with exhaustive queries. [Grid search](../../lua/standard/space/patterns/search.lua) derives those patterns from a composed command's initial guards or a boolean pair query. Grid constructors retain the geometry of their own predicates. A changed predicate loses that evidence. Conjunction can use any necessary bound. An unbounded alternative widens the union to every cell.
 
-The [conveyor test](../../tests/features/space/grid/contract_grid_search.lua) checks an additional displacement inside a nested query, changed direction, replay, restore, reversed arguments, a redirect and a guard after a write. The trusted host must use the same composed definitions and bind current source values. A search describes possible targets only. Final admission still belongs to the command.
+The [conveyor test](../../tests/features/space/grid/contract_grid_search.lua) checks an additional displacement inside a nested query, changed direction, replay, restore, reversed arguments, a redirect and a guard after a write. A trusted host can bind current source values. The [query form](../../lua/standard/space/patterns/search_query.lua) binds those expressions in the rulebook so both the host and authored rules can ask the same question. A search describes possible targets only. Final admission still belongs to the command.
 
 ## Grid departures
 

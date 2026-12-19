@@ -1,6 +1,8 @@
 # What works in Strata
 
-[Read-only field queries](audit/ownership.md#read-only-field-queries) can use the admitted field directly when no rule or history consumer needs the nested call. Commands still record the original definitions. [Grid search](audit/ownership.md#indexed-grid-candidates) follows command guards and pair queries to select [indexed grid candidates](../tests/features/space/grid/contract_candidates.lua). It recognizes standard pattern and offset expressions including those inside advances. Unrecognized alternatives preserve all cells. Chess2 uses this for Move and AttackRange. Promotion choices and final command probes still belong to the game’s projection.
+[Grid search](audit/ownership.md#indexed-grid-candidates) can expose derived candidates as a rulebook query. Chess2 uses it both for player choices and for finding legal replies. [Testing a declared procedure](audit/ownership.md#testing-a-declared-procedure) lets a rule check the effects of a move without committing them. Repetition, draw claims and endings now survive replay and restore through the rulebook.
+
+[Read-only field queries](audit/ownership.md#read-only-field-queries) can use the admitted field directly when no rule or history consumer needs the nested call. Commands still record the original definitions.
 
 [Grid departures](audit/ownership.md#grid-departures) preserve the last coordinates. Indexed `At` expressions can use the same zone and result type as grid projections.
 

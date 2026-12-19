@@ -91,13 +91,18 @@ end
 
 local function derive(grid,predicate,root,spec,code,sign)
     local active,results = {},{}
-    local function visit(node)
+    local function visit(node,selector)
         if node==false then return {} end
         if type(node)~="table" or active[node] then return nil end
         local bound = bounds.get(grid,node)
+        if bound and bound.selector then
+            local localValue
+            if not difference(bound.selector,spec.selector) then localValue = bound.localValue end
+            return visit(bound.test,localValue)
+        end
         if bound then return geometry(grid,bound,spec,sign) end
         local op,inputs = node.op,node.inputs
-        if op=="eq" and code and type(inputs[2])=="number" and not difference(inputs[1],spec.selector) then
+        if op=="eq" and code and type(inputs[2])=="number" and not difference(inputs[1],selector or spec.selector) then
             if inputs[2]~=code then return {} end
         elseif op=="call" and #inputs==2 and argument(inputs[1],"source") and argument(inputs[2],"target") then
             local test = predicate(node.name)
@@ -109,12 +114,12 @@ local function derive(grid,predicate,root,spec,code,sign)
             end
             return results[test] or nil
         elseif op=="and" or op=="and_then" or op=="or" then
-            local left = visit(inputs[1])
+            local left = visit(inputs[1],selector)
             if op=="or" and not left then return nil end
             if op~="or" and left and #left==0 then return {} end
             local other = inputs[2]
             if op=="and_then" then other = node.steps[1] end
-            return combine(op,left,visit(other))
+            return combine(op,left,visit(other,selector))
         end
         return nil
     end
@@ -124,10 +129,16 @@ end
 return function(grid,book,operation,spec)
     spec = spec or {}
     for key in pairs(spec) do
-        assert(key=="selector" or key=="orientation","unknown grid search field "..tostring(key))
+        assert(key=="selector" or key=="orientation" or key=="query" or key=="items" or key=="when","unknown grid search field "..tostring(key))
     end
     local predicate = predicates(book,operation)
     local root = predicate(operation)
+    if spec.query~=nil then
+        return require("lua.standard.space.patterns.search_query")(grid,spec,function(code,sign)
+            return derive(grid,predicate,root,spec,code,sign)
+        end)
+    end
+    assert(spec.items==nil and spec.when==nil,"search alternatives and conditions require a query")
     local cache = {}
     return args.call("grid search",function(session,source,code,sign)
         assert(code==nil or (spec.selector and type(code)=="number"),"expected a selector binding")

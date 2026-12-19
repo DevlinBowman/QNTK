@@ -27,7 +27,7 @@
 ---@field diagonal StrataLinePattern # Clear rising and falling diagonals.
 ---@field cell fun(self: StrataBoard, column: integer, row: integer, values?: table): table # Construct one cell with its coordinate and diagonal fields.
 ---@field populate fun(self: StrataBoard, entities: table, initial?: fun(x: integer, y: integer, id: integer): table?) # Append all cells in row order.
----@field search fun(self: StrataBoard, book: StrataFragment, query: StrataName, spec?: {selector?: StrataExpression, orientation?: StrataExpression}): fun(session: table, source: integer, code?: integer, sign?: integer): integer[] # Build a candidate search from a query's geometry.
+---@field search fun(self: StrataBoard, book: StrataFragment, operation: StrataName, spec?: {selector?: StrataExpression, orientation?: StrataExpression, query?: StrataName, items?: table, when?: StrataExpression}): (fun(session: table, source: integer, code?: integer, sign?: integer): integer[])|StrataDefinition # Supply query to compile a source query instead of returning a host search.
 ---@field candidateCells fun(self: StrataBoard, session: table, source: integer, patterns: StrataSymbol[], orientation?: integer): integer[] # Narrow the search by geometry before checking legality.
 
 ---@class StrataLookup

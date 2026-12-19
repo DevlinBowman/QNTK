@@ -91,6 +91,12 @@ end
 function Grid:match(spec)
     fields(spec,{items=true,selector=true,field=true,halfTurn=true})
     assert(spec.halfTurn==nil or type(spec.halfTurn)=="function","expected a half turn function")
+    -- A field selector may itself locate the subject through a query.
+    -- Bind that reference once across the alternatives for this match.
+    local selector = spec.selector
+    local subject = type(selector)=="table" and selector.op=="get" and selector.inputs[1]
+    if type(subject)~="table" or subject.op~="nth" then subject=nil end
+    if subject then selector = a.get(a.var("grid.subject"),selector.name) end
     local tests = {}
     local index = {}
     for _,pattern in ipairs(self.order) do index[pattern] = {} end
@@ -98,7 +104,7 @@ function Grid:match(spec)
         local function orient(amount)
             return spec.halfTurn(amount,item)
         end
-        local matches = a.eq(spec.selector,code)
+        local matches = a.eq(selector,code)
         for _,pattern in ipairs(sequence(item[spec.field],spec.field)) do
             local users = index[pattern]
             if users then
@@ -106,7 +112,7 @@ function Grid:match(spec)
             else
                 local points = self.offsets(pattern,spec.field).offsets
                 local test = footprint(self,points,spec.halfTurn and orient or identity)
-                tests[#tests+1] = a.both(matches,test)
+                tests[#tests+1] = a.and_then(matches,test)
             end
         end
     end
@@ -116,7 +122,10 @@ function Grid:match(spec)
             tests[#tests+1] = a.and_then(either(users,1,#users),lines(self,pattern))
         end
     end
-    return either(tests,1,#tests)
+    local test = either(tests,1,#tests)
+    if not subject or test==false then return test end
+    local match = a.any(a.list(subject),"grid.subject",test)
+    return bounds.mark(self,match,{selector=spec.selector,localValue=selector,test=test})
 end
 
 local args = require("lua.authoring.arguments")
