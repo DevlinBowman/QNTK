@@ -1,16 +1,17 @@
 -- An exhaustive query is the reference for each indexed projection.
 local C = require("chess")
-local candidates = require("candidates")
 local project = require("position")
 
 local function destinations(session,p)
     for _,unit in pairs(p.board) do
         if unit.side==p.turn then
-            local sign = session:at(nil,unit.side,C.forward)
-            assert(#C.moves(session,unit.cell,unit.kind,sign)<64,unit.square)
-            assert(#C.attacks(session,unit.cell,unit.kind,sign)<64,unit.square)
-            local full = session:query(p.turn,C.Destinations,{unit.cell})
-            local narrow = candidates(session,unit)
+            assert(#session:query(p.turn,C.moves,{unit.cell})<64,unit.square)
+            assert(#session:query(p.turn,C.attacks,{unit.cell})<64,unit.square)
+            local full = {}
+            for _,target in ipairs(session:query(p.turn,C.Board.cells,{})) do
+                if session:query(p.turn,C.Reach,{unit.cell,target})==1 then full[#full+1]=target end
+            end
+            local narrow = session:query(p.turn,C.Destinations,{unit.cell})
             assert(table.concat(full,",")==table.concat(narrow,","),unit.square)
         end
     end

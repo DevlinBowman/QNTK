@@ -14,10 +14,9 @@ C.side = D:field("side","ref",1)
 C.kind = D:field("kind","int",0)
 C.unmoved = D:field("unmoved","bool",true)
 C.passed = D:field("passed","ref",1)
-C.resigned = D:field("resigned","bool",false)
 C.quiet = D:field("quiet","int",0)
 C.Position = S.Symbol("Concept","Position",{
-    board=C.Board, turn=C.Turn, pieces=C.kind, owners=C.side, rights=C.unmoved, reply=C.passed,
+    state=1, board=C.Board, turn=C.Turn, pieces=C.kind, owners=C.side, rights=C.unmoved, reply=C.passed,
 })
 
 local jump = S.Offsets "KnightJump" {
@@ -44,7 +43,7 @@ C.Piece:defineAll {
     King   = {move=step, attack=step},
 }
 
-C.Move = S.Symbol("Action","Move",{board=C.Board})
+C.Move = S.Symbol("Action","Move",{board=C.Board,params="source:ref target:ref promotion:int"})
 C.Attack = S.Symbol("Operation","Attack",{pattern="attack"})
 C.Capture = S.Symbol("Action","Capture",{board=C.Board})
 C.DoubleAdvance = S.Symbol("Operation","DoubleAdvance",{piece=C.Pawn, offset={0,2}})
@@ -52,11 +51,12 @@ C.EnPassant = S.Symbol("Operation","EnPassant",{piece=C.Pawn, reply=C.passed})
 C.Promotion = S.Symbol("Operation","Promotion",{
     piece=C.Pawn, choices={C.Queen,C.Rook,C.Bishop,C.Knight},
 })
+C.PromotionOptions = S.Options(C.Promotion.choices,function(piece) return C.Piece:code(piece) end)
 C.Castle = S.Symbol("Operation","Castle",{
     piece=C.King, partner=C.Rook, home=5,
     flanks={{corner=1,cross=4,finish=3},{corner=8,cross=6,finish=7}},
 })
-C.MoveLimit = S.Symbol("Rule","MoveLimit",{clock=C.quiet, count="quiet", claim=100, automatic=150})
-C.Repetition = S.Symbol("Rule","Repetition",{position=C.Position, count="visits", claim=3, automatic=5})
+C.MoveLimit = S.Symbol("Rule","MoveLimit",{clock=C.quiet, claim=100, automatic=150})
+C.Repetition = S.Symbol("Rule","Repetition",{position=C.Position, claim=3, automatic=5})
 C.definitions = D
 return C

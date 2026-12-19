@@ -9,6 +9,7 @@ local function move(match,from,to)
             local preview = assert(match:preview(row))
             assert(match:play(row))
             require("tests.indexes")(match.session,match.view)
+            assert(preview.movement==match.view.moves[#match.view.moves].movement)
             local target = row.data.to
             assert(table.concat(preview.attacks[target] or {},",")==table.concat(match.view.attacks[target] or {},","))
             return
@@ -29,6 +30,8 @@ local function resume(open)
     assert(match.view.turn==1 and #match.view.moves==4)
     assert(match.view.board[B.id("d5")]==B.pawn and match.view.board[B.id("f6")]==-B.knight)
     assert(#match.session:events("Capture")==1)
+    assert(match.view.moves[1].movement=="DoubleAdvance")
+    assert(match.view.moves[3].movement=="Capture" and not match.view.moves[4].movement)
     match:close()
 end
 

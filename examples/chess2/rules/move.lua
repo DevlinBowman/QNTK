@@ -1,31 +1,23 @@
--- One command owns admission, consequences and final king safety.
--- A failed guard rolls back the entire move, including captures and rook movement.
+-- The command owns turn admission and publication. A hypothetical reply
+-- uses the very same board changes and final king safety as actual play.
 local S = require("strata").Std
 local C = require("chess")
 local B = require("rules.board")
 local action = require("rules.actions")
 local a = S.Author
-local from,to = B.from,B.to
+local from,to,promotion = B.from,B.to,a.arg("promotion")
 local moving = a.var("moving")
-local reset = a.either(B.is(moving,C.Pawn),B.occupied(to))
-local Played = S.Fact("Played",B.pair.." unit:ref promotion:int")
-
+local params = C.Move.params
+C.Played = S.Fact("Played",params.." unit:ref player:ref reset:bool position:list")
 C.KingSafe = C.definitions:query("KingSafe","side:ref","bool",a.negate(C.Check(a.arg("side"))))
 C.Legality = S.Symbol("Rule","Legality",{command=C.Move,requires=C.Reach,after=C.KingSafe})
-local Move = S.Command(C.Legality.command,B.pair.." promotion:int",{
-    a.guard(a.eq(B.turn,a.actor()),"wrong turn"),
-    a.guard(a.negate(a.get(B.state,C.resigned)),"game over"),
-    a.guard(a.both(C.Square(from),C.Square(to)),"expected squares"),
-    a.guard(B.occupied(from),"empty source"),
+C.Apply = S.Symbol("Operation","ApplyMove",{rule=C.Legality})
+local apply = S.Procedure(C.Apply,params,{
     a.let("moving",B.unit),
-    a.guard(a.eq(B.side,B.turn),"not your piece"),
-    a.guard(C.Legality.requires(from,to),"unreachable"),
     a.let("promotes",C.Promotes(from,to)),
-    a.guard(a.either(a.var("promotes"),a.eq(a.arg("promotion"),0)),"unexpected promotion"),
+    a.guard(a.either(a.var("promotes"),a.eq(promotion,0)),"unexpected promotion"),
     a.let("reply",C.CanPass(from,to)),
     a.set(B.state,C.passed,B.state),
-    a.set(B.state,C.quiet,a.add(a.get(B.state,C.quiet),1)),
-    a.when(reset,{a.set(B.state,C.quiet,0)}),
     a.when(C.CanDouble(from,to),{action.double}),
     a.when(C.IsCastle(from,to),{action.castle}),
     a.when(B.occupied(to),{action.attack}),
@@ -33,8 +25,26 @@ local Move = S.Command(C.Legality.command,B.pair.." promotion:int",{
     action.relocate,
     a.when(a.var("promotes"),{action.promote}),
     a.guard(C.Legality.after(B.turn),"king in check"),
-    a.set(B.state,C.Turn,B.next),
-    S.Emit(Played,{source=from,target=to,unit=moving,promotion=a.arg("promotion")}),
 })
 
-return S.Compose(action.library,{definitions={Move,Played}})
+local history = require("rules.repetition")
+local endings = require("rules.endings")
+local clock = C.MoveLimit.clock
+local reset = a.var("reset")
+local Move = S.Command(C.Legality.command,params,{
+    a.guard(a.eq(B.turn,a.actor()),"wrong turn"),
+    a.guard(a.negate(C.Stopped()),"game over"),
+    a.guard(C.Legality.requires(from,to),"unreachable"),
+    a.guard(a.eq(B.side,B.turn),"not your piece"),
+    a.let("moving",B.unit),
+    a.let("reset",a.either(B.is(moving,C.Pawn),B.occupied(to))),
+    a.let("position",a.empty()),
+    a.when(a.negate(reset),{a.assign("position",C.PositionKey())}),
+    S.Invoker(apply)(from,to,promotion),
+    a.set(B.state,clock,a.add(a.get(B.state,clock),1)),
+    a.when(reset,{a.set(B.state,clock,0)}),
+    a.set(B.state,C.Turn,B.next),
+    S.Emit(C.Played,{source=from,target=to,unit=moving,promotion=promotion,
+        player=a.actor(),reset=reset,position=a.var("position")}),
+})
+return S.Compose(action.library,history,endings,{definitions={apply,Move,C.Played}})

@@ -34,7 +34,7 @@ local function status(input)
     end
     local total = #match.routes
     local hint = total..(total==1 and " legal move" or " legal moves")
-    if match.result=="Checkmate" then hint = B.playerNames[3-view.turn].." wins"
+    if view.winner then hint = B.playerNames[view.winner].." wins"
     elseif match.result then hint = "Game drawn"
     elseif input.move.order then
         hint = "Promote to"

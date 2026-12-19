@@ -20,6 +20,9 @@ end
 C.Travel = pair("Travel",pattern("move"))
 C.Range = pair("AttackRange",pattern(C.Attack.pattern))
 
+local unit = a.var("unit")
+C.Sources = D:query("Sources","","list",a.map_refs(
+    a.lookup_pair(C.Board.field,true,C.side,B.turn),"unit",B.cell(unit)))
 local side = a.arg("side")
 local enemies = a.filter(C.Board.members(),"unit",
     a.negate(a.eq(a.get(a.var("unit"),C.side),side)))
@@ -48,6 +51,8 @@ local enemy = a.any(B.units(to),"victim",a.both(opponent,a.negate(B.is(victim,C.
 local capture = a.and_then(enemy,C.Range(from,to))
 local empty = a.negate(B.occupied(to))
 C.Reach = pair("Reach",a.either(capture,a.and_then(empty,vacant)))
+C.moves = S.Symbol("Query","MoveCells",{params="source:ref",returns="list"})
+C.attacks = S.Symbol("Query","AttackCells",{params="source:ref",returns="list"})
 C.Destinations = D:query("Destinations","source:ref","list",
-    a.filter(C.Board.cells(),"cell",C.Reach(from,a.var("cell"))))
+    a.filter(C.moves(from),"cell",C.Reach(from,a.var("cell"))))
 return B

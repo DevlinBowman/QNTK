@@ -17,18 +17,25 @@ assert(#game:inspect():events("Capture") == 1)
 | Concepts | Definition |
 | --- | --- |
 | Board, Square, Player, Piece, Pawn, Knight, Bishop, Rook, Queen, King | [chess.lua](chess.lua) declares a grid, participants and six Things with independent movement and attack patterns. |
-| Position | [position.lua](position.lua) reads members, side to move, castling rights and any legal en passant reply. |
+| Position | [chess.lua](chess.lua) binds the fields and board. [position.lua](position.lua) projects them for the player. |
 | Setup | [setup.lua](setup.lua) creates the armies. A puzzle may instead provide two tables of pieces keyed by square. |
 | Occupancy, Obstruction | [chess.lua](chess.lua) uses the grid's occupants and blockers directly. |
 | Threat, Check | [reach.lua](rules/reach.lua) tests attack patterns even for pinned pieces. |
 | Attack, Capture, Double Advance, En Passant, Promotion, Castle | [actions.lua](rules/actions.lua) composes named operations with grid movement and removal. |
 | Move, Turn, Legality | [move.lua](rules/move.lua) checks entry and final king safety in one transaction. |
 | Checkmate, Stalemate, Dead Position, Resign | [endings.lua](rules/endings.lua) defines predicates and the resignation command. |
-| Repetition, Move Limit, Claim Draw | [adjudicate.lua](adjudicate.lua) applies the declared thresholds to committed or proposed positions. |
+| Repetition, Move Limit, Claim Draw | [repetition.lua](rules/repetition.lua) compares recorded positions and [endings.lua](rules/endings.lua) applies the thresholds. |
 
-## Where the declarations run out
+## Following a decision
 
-- **Move generation.** [Game setup](rules/game.lua) asks the grid to derive searches from Move and AttackRange. Double advance and castling enter through [Reach](rules/reach.lua). [Candidates](candidates.lua) binds the current piece kind and direction, then checks Reach before [position.lua](position.lua) expands promotion options. Strata tests the complete commands through `viability`. Lua supplies the resulting count to mate and stalemate.
-- **Consequences.** [move.lua](rules/move.lua) orders special actions, resets the clock and expires en passant. A grid relocation alone cannot say which effects belong to that move.
-- **History.** Lua computes position equality and counts visits. `game:ClaimDraw()` tests the current position. `game:ClaimDraw("a1","a2")` tests a proposed move on a fork. Desktop resume rebuilds visit counts from retained moves. Native replay preserves moves and resignation. Accepted draw claims and final adjudication remain in Lua.
-- **Dead positions.** The query recognizes bare kings, one knight alone against a king, and bishops all on the same square color. Other positions in which mate is impossible can go undetected.
+[Game setup](rules/game.lua) derives candidate queries from Move and AttackRange. The player and the rulebook use the same search. To decide mate or stalemate, the rulebook looks for a reply through the same board changes and king safety check as Move. [Result](rules/endings.lua) supplies the reason and optional winner query to both interfaces.
+
+Each reversible move records the position it left in Played. Position equality includes the player, placement by side and kind, castling rights and legal en passant. [The authority tests](tests/authority.lua) exercise direct submissions, replay and restore.
+
+Use `game:ClaimDraw()` for the current position or `game:ClaimDraw("a1","a2")` for a proposed move. The latter tests Move and rolls it back. Only a successful claim enters history. A raw ClaimDraw takes Move's arguments, using `{C.Position.state,C.Position.state,0}` for the current position.
+
+The desktop uses a fresh `chess2-v2` save slot. Earlier saves remain separate. History retains the game's named queries and board transitions. Temporary helper queries may be omitted.
+
+## Limits
+
+Dead Position recognizes bare kings, one knight alone against a king, and bishops all on the same square color. Other positions in which mate is impossible can go undetected.

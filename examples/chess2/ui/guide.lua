@@ -28,7 +28,7 @@ function Guide.preview(preview)
     if not preview then return end
     local move,view = preview.row.data,preview.view
     return {from=move.from,id=move.to,check=view.check,
-        attackers=view.attacks[move.to],promotion=move.promotion,movement=move.movement}
+        attackers=view.attacks[move.to],promotion=move.promotion,movement=view.movement}
 end
 
 return Guide

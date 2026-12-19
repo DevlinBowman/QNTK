@@ -49,9 +49,8 @@ local castle = S.Procedure(C.Castle,B.pair,{
 })
 
 local promote = a.arg("promotion")
-local choices = S.Options(C.Promotion.choices,function(piece) return C.Piece:code(piece) end)
 local promotion = S.Procedure(C.Promotion,"unit:ref promotion:int",{
-    a.guard(choices:test(promote),"choose a promotion"),
+    a.guard(C.PromotionOptions:test(promote),"choose a promotion"),
     a.set(a.arg("unit"),C.kind,promote),
 })
 
