@@ -208,8 +208,9 @@ Choose participants, pass priority, limit actions and determine match results.
 | `Std.DefinePriority(name, spec)` | `Std.Turns.DefinePriority` | [`Std.Priority.define`](../lua/standard/priority.lua) |
 | `Std.LastStanding(name, spec)` | `Std.Turns.LastStanding` | [`Std.Prefabs.lastStanding`](../lua/standard/match/victory.lua) |
 | `Std.MatchInspect(session, actor, name)` | `Std.Turns.MatchInspect` | [`Std.Match.inspect`](../lua/standard/time/clock/inspect.lua) |
-| `Std.MatchInspectResult(session, name)` | `Std.Turns.MatchInspectResult` | [`Std.Match.inspectResult`](../lua/standard/match/result.lua) |
+| `Std.MatchInspectResult(session, name, actor)` | `Std.Turns.MatchInspectResult` | [`Std.Match.inspectResult`](../lua/standard/match/result.lua) |
 | `Std.MatchInstall(book, name, input)` | `Std.Turns.MatchInstall` | [`Std.Match.install`](../lua/standard/match.lua) |
+| `Std.MatchOutcomes(name, entries)` | `Std.Turns.MatchOutcomes` | [`Std.Match.outcomes`](../lua/standard/match/outcomes.lua) |
 | `Std.MatchResult(name, spec)` | `Std.Turns.MatchResult` | [`Std.Match.result`](../lua/standard/match/result.lua) |
 | `Std.PriorityWindows(name, spec)` | `Std.Turns.PriorityWindows` | [`Std.Priority.windows`](../lua/standard/priority/windows.lua) |
 | `Std.ScoreVictory(name, spec)` | `Std.Turns.ScoreVictory` | [`Std.Prefabs.scoreVictory`](../lua/standard/match/victory.lua) |
@@ -249,16 +250,19 @@ Filter candidates, select targets, confirm choices and retarget.
 | `Std.SelectionRequireOne(key, spec)` | `Std.Choices.SelectionRequireOne` | [`Std.Selection.requireOne`](../lua/standard/selection/entities.lua) |
 | `Std.SelectionRetargetChanges(s, actor, reference, occurrence)` | `Std.Choices.SelectionRetargetChanges` | [`Std.Selection.Retarget.changes`](../lua/standard/selection/retarget.lua) |
 | `Std.SelectionSelector(name, spec)` | `Std.Choices.SelectionSelector` | [`Std.Selection.selector`](../lua/standard/selection.lua) |
+| `Std.TargetsAction(name, domains, contract)` | `Std.Choices.TargetsAction` | [`Std.Targets.action`](../lua/standard/targets/domain.lua) |
 | `Std.TargetsBind(name, selector, options)` | `Std.Choices.TargetsBind` | [`Std.Targets.bind`](../lua/standard/targets.lua) |
 | `Std.TargetsCandidate(session, actor, record, base, spec)` | `Std.Choices.TargetsCandidate` | [`Std.Targets.candidate`](../lua/standard/targets/request.lua) |
 | `Std.TargetsCheck(session, actor, record, base, bindings)` | `Std.Choices.TargetsCheck` | [`Std.Targets.check`](../lua/standard/targets/request.lua) |
 | `Std.TargetsChoices(session, actor, record, base, bindings)` | `Std.Choices.TargetsChoices` | [`Std.Targets.choices`](../lua/standard/targets/request.lua) |
 | `Std.TargetsCommand(graph, action, spec)` | `Std.Choices.TargetsCommand` | [`Std.Targets.command`](../lua/standard/targets/command.lua) |
 | `Std.TargetsDiscover(session, actor, inputs, offer)` | `Std.Choices.TargetsDiscover` | [`Std.Targets.discover`](../lua/standard/targets/request.lua) |
+| `Std.TargetsExecute(action, spec)` | `Std.Choices.TargetsExecute` | [`Std.Targets.execute`](../lua/standard/targets/completion.lua) |
 | `Std.TargetsInspect(session, schema, work, describe)` | `Std.Choices.TargetsInspect` | [`Std.Targets.inspect`](../lua/standard/targets/request.lua) |
 | `Std.TargetsInstances(reserved)` | `Std.Choices.TargetsInstances` | [`Std.Targets.instances`](../lua/standard/targets/instances.lua) |
 | `Std.TargetsLink(scope, item, selectors, refinements)` | `Std.Choices.TargetsLink` | [`Std.Targets.link`](../lua/standard/targets.lua) |
 | `Std.TargetsOffers(session, actor, actions, present)` | `Std.Choices.TargetsOffers` | [`Std.Targets.offers`](../lua/standard/targets/request.lua) |
+| `Std.TargetsPossible(action, question, fixed)` | `Std.Choices.TargetsPossible` | [`Std.Targets.possible`](../lua/standard/targets/completion.lua) |
 | `Std.TargetsProject(session, actor, record, base, proposals)` | `Std.Choices.TargetsProject` | [`Std.Targets.project`](../lua/standard/targets/request.lua) |
 | `Std.TargetsRefinement(name, spec)` | `Std.Choices.TargetsRefinement` | [`Std.Targets.refinement`](../lua/standard/targets/refinement.lua) |
 | `Std.TargetsRequest(session, actor, record, base, bindings)` | `Std.Choices.TargetsRequest` | [`Std.Targets.request`](../lua/standard/targets/request.lua) |
@@ -395,11 +399,13 @@ Read history, expose decisions to players and define takeback scopes.
 | `Std.HistoryCopyAt(position, source, destination, keys)` | `Std.Inspection.HistoryCopyAt` | [`Std.History.copy_at`](../lua/standard/history.lua) |
 | `Std.HistoryCurrent(first)` | `Std.Inspection.HistoryCurrent` | [`Std.History.current`](../lua/standard/history.lua) |
 | `Std.HistoryInterval(start, stop)` | `Std.Inspection.HistoryInterval` | [`Std.History.interval`](../lua/standard/history.lua) |
+| `Std.HistoryKey(name, spec)` | `Std.Inspection.HistoryKey` | [`Std.History.key`](../lua/standard/history/observation.lua) |
 | `Std.HistoryOccurred(record, subject, origin)` | `Std.Inspection.HistoryOccurred` | [`Std.History.occurred`](../lua/standard/history.lua) |
 | `Std.HistoryOccurrence(event, position)` | `Std.Inspection.HistoryOccurrence` | [`Std.History.occurrence`](../lua/standard/history.lua) |
 | `Std.HistoryPrevious(first, last, openingKey)` | `Std.Inspection.HistoryPrevious` | [`Std.History.previous`](../lua/standard/history.lua) |
 | `Std.HistoryQuery(name, params, spec)` | `Std.Inspection.HistoryQuery` | [`Std.History.query`](../lua/standard/history.lua) |
 | `Std.HistoryRepeatLatest(names)` | `Std.Inspection.HistoryRepeatLatest` | [`Std.History.repeat_latest`](../lua/standard/history.lua) |
+| `Std.HistoryVisits(name, spec)` | `Std.Inspection.HistoryVisits` | [`Std.History.visits`](../lua/standard/history.lua) |
 | `Std.Route(command)` | `Std.Inspection.Route` | [`Std.Route`](../lua/viewer/route.lua) |
 | `Std.TakebackScope(name, spec)` | `Std.Inspection.TakebackScope` | [`Std.Takeback.scope`](../lua/standard/takeback.lua) |
 | `Std.ViewConsequences(surface, state, occurrence)` | `Std.Inspection.ViewConsequences` | [`Std.View.consequences`](../lua/viewer/receipts.lua) |
