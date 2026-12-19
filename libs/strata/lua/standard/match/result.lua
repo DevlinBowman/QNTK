@@ -6,6 +6,7 @@ local collections=require("lua.standard.collections")
 local sequence=require("lua.sequence")
 local settlement=require("lua.standard.settlement.waves")
 local M={}
+local symbol=require("lua.symbol")
 local players,qualified=a.var("result.players"),a.var("result.qualified")
 local outcome=a.var("result.code")
 
@@ -31,12 +32,24 @@ local function evaluate(rule,pool)
     }
 end
 
+-- A stored match and a query-only game both start undecided. Evaluate
+-- only while the current result remains open, in the declared order.
+local function preview(name,checks,owner)
+    local body={a.let("result.code",0)}
+    for _,check in ipairs(checks) do
+        local active=a.and_then(a.eq(outcome,0),check.when)
+        body[#body+1]=a.when(active,check.steps)
+    end
+    body[#body+1]=a.finish(outcome)
+    return {kind="query",name=name,declaration=owner,params="",result="int",body=body}
+end
+
+M.outcomes=require("lua.standard.match.outcomes")(preview)
+
 local function programs(r,rule,index,pool,scope,enter)
     local evaluation=evaluate(rule,pool)
     local active=a.invoke(r.active)
-    local preview={kind="query",name=rule.name..".preview",params="",result="int",body={
-        a.let("result.code",0),a.when(active,{unpack(evaluation)}),a.finish(outcome),
-    }}
+    local question=preview(rule.name..".preview",{{when=active,steps=D.steps(evaluation)}})
     local finish={
         a.set(scope,r.field,outcome),enter,
         a.emit(r.decided,outcome,index,players,qualified),
@@ -48,7 +61,7 @@ local function programs(r,rule,index,pool,scope,enter)
     local check=D.procedure(rule.name,"",{
         a.let("result.code",0),a.when(active,evaluation),
     })
-    return preview,check
+    return question,check
 end
 
 local function subscription(rule)
@@ -108,7 +121,14 @@ function M.define(name,spec)
     }
 end
 
-function M.inspect(session,name)
+function M.inspect(session,name,actor)
+    if symbol.is(name,"Query") then
+        local code=session:query(actor,name,{})
+        if code==0 then return {status="ongoing"} end
+        local row=assert(name.outcomes[code],"unknown outcome")
+        local winner=row.winner and session:query(actor,row.winner,{})
+        return {status=winner and "decided" or "adjudication",code=code,winner=winner,reason=row.reason}
+    end
     local match=assert(session:record("Match",name),"unknown match")
     local r=session:record("MatchResult",assert(match.result,"match has no result policy"))
     local decided=session:latest(r.decided)

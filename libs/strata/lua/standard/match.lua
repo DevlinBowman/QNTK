@@ -5,7 +5,8 @@ local D=require("lua.standard.definition")
 local sequence=require("lua.sequence")
 local result=require("lua.standard.match.result")
 local bind=require("lua.standard.match.bind")
-local M={inspect=require("lua.standard.time.clock.inspect"),result=result.define,inspectResult=result.inspect}
+local M={inspect=require("lua.standard.time.clock.inspect"),result=result.define,inspectResult=result.inspect,
+    outcomes=result.outcomes}
 local states={"setup","ready","input","held","release","complete","automatic"}
 local code={}
 for index,state in ipairs(states) do code[state]=index end
