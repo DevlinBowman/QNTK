@@ -2,6 +2,12 @@
 
 Use QNTK Inspector to pick a rendered object, follow its rules and history, and tune its motion while the game runs. The companion window works with the game's existing declarations.
 
+## Browse a headless game
+
+Run `qntk browse .` from a game directory. Press **s** for the standard library. Use **→** and **←** to expand and collapse branches such as **Space → Movement → Move**, **/** to search names and descriptions, and **Enter** to inspect a call. Its signature and source come from Strata. Purpose, grouping and authoring guidance come from the [capability guide](../docs/standard-capabilities.md) when available.
+
+Press **d** for game declarations. A recorded **Native** link opens the standard constructor. Follow **Capabilities** to the generated Actions, Queries and facts. Choose a fact and **History** to see retained publications. **Membership** lists current owners with nonempty lists. For a Thing, **Models** and **Instances** separate registered templates from live setup copies. Press **h** to go back and **q** to exit.
+
 ## Open the companion window
 
 On macOS, run `qntk dev .` from a game directory with the [linked launcher](../docs/quickstart.md#use-qntk-from-any-game). From the SDK root, try `./bin/qntk dev examples/chess` without installing anything. The normal `run` and `test` commands omit the companion. The development command uses the game's ordinary save identity, so playing a move still has the game's usual effects.

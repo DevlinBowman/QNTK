@@ -10,22 +10,46 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def check_imports(game, run):
+    source = """-- Import each library directly in a game with no SDK setup.
+assert(require("helper") == "local module")
+local Forma = require("forma")
+local Porta = require("porta")
+local Memoria = require("memoria")
+assert(not package.loaded["qntk"] and not package.loaded["lua.strata"])
+
+local Strata = require("strata")
+local Q = require("qntk")
+assert(Q.strata == Strata and Q.Std == Strata.Std)
+assert(Q.forma == Forma and Q.porta == Porta and Q.memoria == Memoria)
+local valid, issues = Q.check(function()
+    return {entities = {{id = 1}}, definitions = {}}
+end)
+assert(valid, issues[1] and issues[1].message)
+"""
+    (game / "helper.lua").write_text('-- Identify the game directory.\nreturn "local module"\n')
+    (game / "main.lua").write_text(source)
+    (game / "tests").mkdir()
+    (game / "tests/run.lua").write_text(source)
+
+    for cwd, arg in [(game, "main.lua"), (game.parent, "another game/main.lua"), (game, "test")]:
+        result = run(cwd, arg)
+        assert result.returncode == 0, result.stderr
+        assert result.stdout == "", "terminal entry reached LÖVE"
+
+    (game / "failure.lua").write_text("-- Preserve the script's exit code.\nos.exit(7)\n")
+    assert run(game, "failure.lua").returncode == 7
+    assert "Missing absent.lua" in run(game, "absent.lua").stderr
+
+
 def check(directory, library):
     game = directory / "another game"
     game.mkdir()
-    (game / "main.lua").touch()
     (directory / "qntk").symlink_to(ROOT / "bin/qntk")
-    for tool in ("realpath", "dirname", "uname", "cat"):
+    for tool in ("realpath", "dirname", "uname", "cat", "grep", "luajit"):
         (directory / tool).symlink_to(shutil.which(tool))
-    stub = directory / "love"
-    stub.write_text("""#!/bin/sh
-# Report exactly what the launcher passes to the game.
-set -eu
-[ "$#" -eq 1 ]
-[ "${SDL_MOUSE_FOCUS_CLICKTHROUGH:-0}" = "$EXPECTED_CLICK" ]
-printf '%s\\n' "$PWD" "$1" "$QNTK_STRATA" "$LUA_PATH"
-""")
-    stub.chmod(0o700)
+    install_love_stub(directory)
+
     env = {"PATH": str(directory), "QNTK_BUILD_DIR": str(library.parent)}
 
     def run(cwd, *args):
@@ -43,6 +67,7 @@ printf '%s\\n' "$PWD" "$1" "$QNTK_STRATA" "$LUA_PATH"
         search = paths.split(";")
         assert search.index(str(ROOT / "qntk/?.lua")) < search.index(str(ROOT / "?.lua"))
 
+    check_imports(game, run)
     verify(game, ".")
     verify(directory, game.name)
     verify(game, "run")
@@ -53,6 +78,21 @@ printf '%s\\n' "$PWD" "$1" "$QNTK_STRATA" "$LUA_PATH"
     assert run(game, ".", "unexpected").returncode == 2
 
 
+def install_love_stub(directory):
+    stub = directory / "love"
+    stub.write_text("""#!/bin/sh
+# Execute the ordinary module imports with no script argument or graphics.
+set -eu
+[ "$#" -eq 1 ]
+[ "${SDL_MOUSE_FOCUS_CLICKTHROUGH:-0}" = "$EXPECTED_CLICK" ]
+if [ "$EXPECTED_CLICK" = 0 ]; then
+    luajit -e 'arg = {}' -e 'assert(loadfile("main.lua"))("main")'
+fi
+printf '%s\\n' "$PWD" "$1" "$QNTK_STRATA" "$LUA_PATH"
+""")
+    stub.chmod(0o700)
+
+
 with tempfile.TemporaryDirectory() as temp:
     check(Path(temp).resolve(), Path(sys.argv[1]).resolve())
-print("Launcher passed: installed link, current directory, external game and explicit modes")
+print("Launcher passed: external games, direct imports, native checks and terminal scripts")

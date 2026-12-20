@@ -21,7 +21,9 @@ build_engine() {
 usage() {
     cat <<'HELP'
 Usage: qntk <game-directory> | qntk run [game-directory]
+       qntk <script.lua>            Run a terminal script with LuaJIT
        qntk dev [game-directory]    Run with QNTK Inspector on macOS
+       qntk browse [game-directory] Explore a headless game in the terminal
        qntk test [game-directory]   Run the game's headless tests
        qntk build                   Build the SDK's native engine
        qntk check                   Check the SDK
@@ -42,12 +44,21 @@ case "${1:-}" in
     dev)
         [ "$(uname -s)" = Darwin ] || { echo "QNTK Inspector currently requires macOS." >&2; exit 2; }
         ;;
-    run) ;;
+    run|browse) ;;
     test) entry=tests/run.lua ;;
     -h|--help) usage; exit ;;
     *)
-        [ "$#" -eq 1 ] && [ -d "$1" ] || invalid_usage
-        set -- run "$1" ;;
+        [ "$#" -eq 1 ] || invalid_usage
+        if [ -d "$1" ]; then
+            set -- run "$1"
+        else
+            case "$1" in
+                *.lua)
+                    entry=${1##*/}
+                    set -- script "$(dirname "$1")" ;;
+                *) invalid_usage ;;
+            esac
+        fi ;;
 esac
 [ "$#" -le 2 ] || invalid_usage
 CDPATH= cd "${2:-.}"
@@ -64,8 +75,22 @@ if [ ! -f "$library" ] || { [ -f "$build/CMakeCache.txt" ] &&
     build_engine
 fi
 export QNTK_STRATA="$library"
-export LUA_PATH="$root/qntk/?.lua;$root/?.lua;./?.lua;./?/init.lua;;"
-if [ "$1" = test ]; then exec luajit "$entry"; fi
+# Make each library independently importable before the game loads QNTK.
+libs="$root/libs"
+paths="$root/qntk/?.lua;$libs/strata/?.lua;$libs/strata/?/init.lua"
+paths="$paths;$libs/porta/?.lua;$libs/forma/?.lua;$libs/memoria/?.lua"
+export LUA_PATH="$paths;$root/?.lua;./?.lua;./?/init.lua;;"
+if [ "$1" = browse ]; then
+    # Re-enter in a fresh VM on an explicit reload. A game's modules may
+    # hold cached declarations, so package.loaded alone cannot reset it.
+    while true; do
+        if luajit "$root/inspector/terminal/main.lua" "${PWD##*/}"; then exit 0; else code=$?; fi
+        [ "$code" -eq 75 ] || exit "$code"
+    done
+fi
+case "$1" in
+    test|script) exec luajit -- "$entry" ;;
+esac
 if [ "$1" = dev ]; then
     export SDL_MOUSE_FOCUS_CLICKTHROUGH=1
     export LUA_PATH="$root/inspector/launch/?.lua;$LUA_PATH"

@@ -22,15 +22,40 @@ From the directory containing your game's `main.lua`, choose a command.
 | Command | What it does |
 | --- | --- |
 | `qntk .` | Start the current game in LÖVE. Equivalent to `qntk run .`. |
+| `qntk main.lua` | Run a Lua script in its own directory with LuaJIT, without a window. |
 | `qntk dev .` | Open the game and [QNTK Inspector](../inspector/README.md#open-the-companion-window) on macOS. |
+| `qntk browse .` | [Explore a live headless game](#browse-a-headless-game) in a terminal. |
 | `qntk test` | Run the game's `tests/run.lua` with LuaJIT. |
 | `qntk build` | Rebuild Strata after a native source change. Works from any directory. |
 
 The link selects the SDK checkout. The directory selects the game. For example, `qntk examples/chess` works from the SDK root. Prefix a directory that shares a command name with `./`, as in `qntk ./test`.
 
-The launcher sets the Lua search path and native library for that process, then starts LÖVE with the game directory. Plain `love .` still works for standalone LÖVE games. A QNTK game needs the SDK on its Lua search path so that `require("qntk")` can load.
+Use whichever libraries you need directly in `main.lua`. Each import works on its own under the launcher.
+
+```lua
+local Strata = require("strata")
+local Forma = require("forma")
+local Porta = require("porta")
+local Memoria = require("memoria")
+```
+
+For a terminal checker, use `qntk main.lua`. Plain Lua 5.5 lacks the LuaJIT FFI used by Strata. For a desktop game, use `qntk .`. Both commands set the working directory, module paths and native engine for the process. Use game-relative paths such as `loadfile("content/zones.lua")`. LÖVE can leave `arg[0]` unset.
+
+Use `require("qntk").check(compile)` to check a rulebook with the selected engine. It accepts a rulebook or factory and forwards Strata’s validity flag, errors and warnings.
 
 Keep each game in its own repository and use a separate native build directory per checkout. To select a particular revision for one game, call `/path/to/QNTK/bin/qntk .` directly. See [verification and versioning](development.md#using-a-tested-checkout).
+
+## Browse a headless game
+
+From the SDK root run `./bin/qntk browse examples/chess2`. In a game directory run `qntk browse .`. The launcher uses LuaJIT and system ncurses. It hosts its own in-memory match with trusted access to all objects and history. It neither attaches to another process nor reads the desktop save.
+
+Use **Tab** to switch between the menu and the list. Arrows select, **Enter** follows a link, **Left** returns, **/** filters this page, **Space** expands a value and **?** lists the controls. **r** reloads the game from disk. **q** quits.
+
+- Press **a** to inspect the current player's options. **p** plays the selected choice. **x** expands alternatives and **n** answers a numeric prompt. Press **t** to follow the trace and **u** to undo when available.
+- Press **d** for declarations, **f** for programs and **o** for live objects. Named zones distinguish values supplied by the user, native defaults and programs generated from the zone. Unknown means the book did not retain enough information to identify the origin.
+- A rejected rulebook opens in draft mode. Diagnostics link to available declarations. Objects and history require a successful opening.
+
+Keep graphics imports inside the screen factory so `main.lua` can load without LÖVE. A standalone rulebook can return its factory when `... == "qntk.browse"`. It supports inspection without a player surface.
 
 ## What belongs in the game
 
