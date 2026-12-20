@@ -22,7 +22,7 @@ end
 
 local options = {
     name=true,width=true,height=true,x=true,y=true,marker=true,blocked=true,
-    member=true,cell=true,field=true,adjacency=true,
+    member=true,cell=true,field=true,adjacency=true,publicTransitions=true,
 }
 
 local function layout(spec,group)
@@ -36,12 +36,14 @@ local function layout(spec,group)
         local zone = group:gridZone(spec.name,{
             member=spec.member,cell=spec.cell,field=spec.field,adjacency=spec.adjacency,
             x=x,y=y,marker=marker,blocks=spec.blocked,
+            publicTransitions = spec.publicTransitions,
         })
         local function blocked(cell)
             return a.and_then(a.get(cell,marker),a.negate(zone.unoccupied(cell)))
         end
         return axes,blocked,zone
     end
+    assert(spec.publicTransitions == nil, "public transitions require a grid with members")
     assert(spec.name or spec.adjacency==nil,"name the grid to expose adjacency queries")
     return axes,spec.blocked or function() return false end
 end

@@ -1397,6 +1397,8 @@ For constant offsets, `S.Space.project{origin=unit, offsets={{forward=1,right=0}
 
 For a field that selects an offset list, declare `S.Space.offsetRange("Awareness",{zone=V.Arena,field=V.Field.Pattern,fx=V.Field.FacingX,fy=V.Field.FacingY})` and compose its `:build(patterns)`. The field holds a pattern key. `Awareness.cells(origin)` projects cells and `Awareness.members(origin,card)` projects occupants using the card's footprint and the origin's position and facing.
 
+A grid with members can opt into `publicTransitions = true`. With this option, `grid.zone.departed` and `grid.zone.moved` are Fact symbols. Their public fields come from the existing transition signatures. Pass the symbols directly to history calls, or use `.name` for a string. By default the facts have no public field description. The option does not grant players access to the journal. An ordinary relocation can publish both facts. Inspect the owning action to distinguish removal from displacement. See [Chess2](../../../examples/chess2/tests/consequences.lua).
+
 ## Searching a material grid
 
 With a table-form `S.Grid`, pass the assembled book and a command or boolean query with `source:ref` and `target:ref` to [grid:search](../lua/standard/space/patterns/search.lua). Build the search once after composing the rules. Rebuild it if the definitions change.

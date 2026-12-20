@@ -68,7 +68,8 @@ local function build(zone,shape,policy)
     local record={grid=zone.grid.name,field=zone.field.name,exclusive=zone.exclusive,
         cell=zone.cell.name,accepts=zone.member.name}
     local definitions=require("lua.standard.space.movement").facts(zone)
-    record.departed,record.moved=zone.departed,zone.moved
+    record.departed = S.name(zone.departed, "Fact")
+    record.moved = S.name(zone.moved, "Fact")
     local function install(key,...)
         local op=zone[key]
         record[key]=op.name
@@ -104,8 +105,17 @@ function M.define(group,name,spec)
     zone.x,zone.y,zone.exclusive,zone.adjacency=x,y,spec.exclusive,spec.adjacency or "orthogonal"
     location.declare(zone,name,spec)
     require("lua.standard.space.occupancy")(zone,name,spec)
-    zone.departed=spec.departed or name..".departed"
-    zone.moved=spec.moved or name..".moved"
+    local public = spec.publicTransitions
+    assert(public == nil or type(public) == "boolean", "expected boolean publicTransitions")
+    local function transition(key)
+        local event = spec[key] or name .. "." .. key
+        if public and type(event) == "string" then return S.define("Fact", event) end
+        return event
+    end
+
+    zone.publicTransitions = public
+    zone.departed = transition("departed")
+    zone.moved = transition("moved")
     zone.build=build
     return S.executable("Zone",name,zone)
 end

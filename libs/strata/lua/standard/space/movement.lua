@@ -13,9 +13,17 @@ local function append(items,extra)
 end
 
 function M.facts(zone)
+    local function transition(name, params)
+        local fact = D.fact(name, params)
+        if not zone.publicTransitions then return fact end
+
+        local fields = {}
+        for _, key in ipairs(D.parameters(params)) do fields[key] = {} end
+        return D.context(fact, fields)
+    end
     return {
-        D.fact(zone.departed,"unit:ref x:int y:int"),
-        D.fact(zone.moved,"unit:ref fromX:int fromY:int toX:int toY:int"),
+        transition(zone.departed, "unit:ref x:int y:int"),
+        transition(zone.moved, "unit:ref fromX:int fromY:int toX:int toY:int"),
     }
 end
 
@@ -23,7 +31,8 @@ end
 -- keep their original group cardinality even when a later reaction moves again.
 function M.inspect(session,zone,event)
     local row=session:occurrence(event)
-    assert(row.kind=="fact" and (row.name==zone.departed or row.name==zone.moved),"expected a grid transition")
+    local program = row.program or row.name
+    assert(row.kind == "fact" and (program == zone.departed or program == zone.moved), "expected a grid transition")
     local change=row.inputs
     local unit=change.unit
     local result={unit=unit,fromX=change.fromX or change.x,fromY=change.fromY or change.y,

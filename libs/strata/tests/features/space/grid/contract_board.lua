@@ -12,6 +12,11 @@ assert(not pcall(S.Grid,{width=2,height=2,typo=1}))
 assert(not pcall(S.Grid,{width=2,height=2,member="Unit"}))
 assert(not pcall(S.Grid,{width=2,height=2,marker="x"}))
 
+assert(not pcall(S.Grid, {width = 2, height = 2, publicTransitions = true}))
+assert(not pcall(S.Grid, {
+    name = "Invalid", width = 2, height = 2, member = "Robot", cell = "Tile", publicTransitions = 1,
+}))
+
 local floor=S.Grid {
     name="Floor",width=3,height=2,member="Robot",cell="Tile",
     x="column",y="row",field="present",
@@ -38,6 +43,7 @@ local game=S.Compose({entities=entities,definitions={
     S.Command("Remove","",{leave.invoke(a.ref(1))}),
 }},floor,drive,leave)
 local s=Strata.open(arg[1],game)
+assert(#s:produces("Drive") == 0 and #s:produces("Withdraw") == 0)
 local function check(session,moved)
     assert(session:query(1,"Step",{2,3})==(moved and 1 or 0))
     assert(session:query(1,"Stride",{2,4})==(moved and 1 or 0))
