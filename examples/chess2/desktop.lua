@@ -1,12 +1,13 @@
--- Run the same Chess2 rulebook through QNTK's local player and save controls.
+-- Both desktop seats play the same rulebook and use the same turn reader.
 local rules = require("rules.game")
 local C = require("chess")
-local B = require("ui.coordinates")
+local position = require("position")
+local format = "chess2-v4"
 
 return {
-    rules=rules, surface=require("surface"),
-    players=#B.playerNames, entityNames=B.playerNames,
-    seat=function(s) return s:at(nil,C.Position.state,C.Turn) end,
-    result=function(view) return view.ending end,
-    save={name="chess2-v3",format="chess2-v3"}, undo=true,
+    rules = rules, surface = require("surface"),
+    players = #C.Setup.players, entityNames = require("ui.coordinates").entityNames,
+    seat = position.turn,
+    result = function(view) return view.ending end,
+    save = {name = format, format = format}, undo = true,
 }

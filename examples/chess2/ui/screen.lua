@@ -48,7 +48,7 @@ return function(match)
         underlay=function()
             text("Art by GCHOC / bz.gamedev",10,678,655,muted,240)
             for file=1,Board.width do
-                text(string.char(96+file),16,32+(file-1)*80,652,muted)
+                text(Board.file(file),16,32+(file-1)*80,652,muted)
             end
             for rank=Board.height,1,-1 do
                 text(tostring(rank),16,-30,32+(Board.height-rank)*80,muted)

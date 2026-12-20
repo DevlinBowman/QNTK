@@ -3,6 +3,6 @@ local qntk = require("qntk")
 
 qntk.run {
     game = require("desktop"),
-    screen = require("ui.screen"),
+    screen = function(controls) return require("ui.screen")(controls) end,
     background = {.066,.14,.145},
 }

@@ -1,31 +1,35 @@
--- Link the definitions once. Each starting position instantiates a new board.
+-- Install the game's declarations and derive each spatial search from
+-- its predicate. Only the initial entities change between puzzles.
 local S = require("strata").Std
 local C = require("chess")
+local B = require("rules.board")
 require("setup")
 local moves = require("rules.move")
+
 C.definitions:declare(C)
 C:declareAll(C)
-local book = S.Compose(C.grid,C.definitions:library(),moves)
+local book = S.Compose(C.grid, C.definitions:library(), moves)
 
-local B = require("rules.board")
-local function search(query,operation)
-    return C.grid:search(book,operation,{
-        query=query,selector=B.kind,orientation=B.forward,items=C.Piece:items(),
-        when=B.occupied(B.from),
+local function search(query)
+    return C.grid:search(book, query.predicate, {
+        query = query, selector = B.kind, orientation = B.forward,
+        items = C.Piece:items(), when = B.occupied(B.from),
     })
 end
-book = S.Compose(book,{definitions={
-    search(C.moves,C.Legality.requires),search(C.attacks,C.Range),
-}})
 
--- Keep the game's own queries and transitions. Let the standard history
--- planner release temporary lookups used to implement those definitions.
-local retain = {[C.Board.moved]="match",[C.Board.departed]="match"}
-for _,concept in pairs(C) do
-    if S.SymbolsIs(concept,"Query") then retain[concept.name]="match" end
+book = S.Compose(book, {definitions = {search(C.moves), search(C.attacks)}})
+
+-- Preserve the game's own queries and public occurrences for inspection.
+-- Temporary helpers remain subject to Strata's history planner.
+local retain = {}
+for _, concept in pairs(C) do
+    if S.SymbolsIs(concept, "Query") then retain[concept.name] = "match" end
 end
-book.history = {mode="replay",retain=retain}
+for _, definition in ipairs(book.definitions) do
+    if definition.context and definition.kind == "fact" then retain[definition.name] = "match" end
+end
+book.history = {mode = "replay", retain = retain}
 
 return function(position)
-    return C:compile(S.Compose({entities=C.Setup:build(position)},book))
+    return C:compile(S.Compose({entities = C.Setup:build(position)}, book))
 end

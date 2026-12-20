@@ -3,15 +3,15 @@
 local C = require("chess")
 local open = require("game")
 local surface = require("surface")
-local coordinates = require("setup")
+local Squares = require("squares")
 local adjudicate = require("adjudicate")
 
 local function square(s,name)
-    return s:query(1,C.Board.cellsAt,{coordinates(name)})[1]
+    return Squares.cell(s, C.Setup.first, name)
 end
 
 local function result(s,expected,winner)
-    local turn = s:at(nil,1,C.Turn)
+    local turn = s:at(nil, C.Position.state, C.Position.turn)
     local outcome = C.Result.outcomes[s:query(turn,C.Result,{})]
     assert(outcome.reason.name==expected)
     assert((outcome.winner and s:query(turn,outcome.winner,{}))==winner)
@@ -46,12 +46,12 @@ local function closed(game,from,to)
     assert(game.result)
     for _,s in ipairs({live,live:restore(live:save()),live:replay()}) do
         result(s,game.result,game.winner)
-        local turn,before = s:at(nil,1,C.Turn),s:save()
+        local turn,before = s:at(nil, C.Position.state, C.Position.turn),s:save()
         local args={square(s,from),square(s,to),0}
         assert(s:query(turn,C.Move.admitted,args)==0)
         assert(not s:submit(turn,C.Move,args))
         assert(not s:submit(turn,C.Resign,{}))
-        assert(not s:submit(turn,C.ClaimDraw,{1,1,0}))
+        assert(not s:submit(turn,C.ClaimDraw, C.ClaimDraw.current))
         assert(s:save()==before)
     end
 end
@@ -77,7 +77,7 @@ return function(lib)
     assert(proposed:ClaimDraw("a1","a2"))
     local saved = proposed:inspect()
     assert(saved:revision()==1 and #saved:events(C.ClaimDraw)==1)
-    assert(#saved:events(C.Move)==0 and #saved:events(C.Played.name)==0)
+    assert(#saved:events(C.Move)==0 and #saved:events(C.Played)==0)
     assert(proposed:position().quiet==99 and proposed:position().board.a1)
     assert(proposed.winner==nil)
     closed(proposed,"a1","a2")

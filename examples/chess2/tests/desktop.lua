@@ -2,6 +2,7 @@
 local qntk = require("qntk")
 local desktop = require("desktop")
 local B = require("ui.coordinates")
+local C = require("chess")
 
 local function move(match,from,to)
     for _,row in ipairs(match.routes) do
@@ -29,7 +30,7 @@ local function resume(open)
     match = open(nil,backend)
     assert(match.view.turn==1 and #match.view.moves==4)
     assert(match.view.board[B.id("d5")]==B.pawn and match.view.board[B.id("f6")]==-B.knight)
-    assert(#match.session:events("Capture")==1)
+    assert(#match.session:events(C.Capture)==1)
     assert(match.view.moves[1].movement=="DoubleAdvance")
     assert(match.view.moves[3].movement=="Capture" and not match.view.moves[4].movement)
     match:close()
@@ -42,6 +43,15 @@ return function(library)
         }))
     end
     resume(open)
+    local special = open()
+    move(special, "e2", "e4")
+    move(special, "a7", "a6")
+    move(special, "e4", "e5")
+    move(special, "d7", "d5")
+    move(special, "e5", "d6")
+    assert(special.view.moves[5].movement == C.EnPassant.name)
+    special:close()
+
     require("tests.screen")(open)
     require("tests.application")(qntk,desktop)
 end
