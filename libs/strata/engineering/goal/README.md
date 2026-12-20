@@ -1,5 +1,7 @@
 # Current goal for Strata
 
+**Minimize the concepts an author must learn about Strata to describe a game.** Apply [World and History](world-and-history.md) to every authoring feature. An author should be able to follow a game concept into play and ask what happened using the same vocabulary. Strata owns the machinery that makes those answers possible.
+
 The [implementation guide](implementation-guide.md), approved December 16, is normative for Strata and all consuming games. Use Giant Scorpion as the reference case for typed composition and apply the acceptance criteria to new work and migrations.
 
 The [approved Strata Engine Design](engine-design.md) preserves the two chapters accepted on December 13, 2026. On December 14, [Chapter III](engine-design.md#iii-expressive-completeness-and-composability) added expressive completeness and closure under composition to the goal for **every** family below. Keep implementation evidence separate from the approved text.

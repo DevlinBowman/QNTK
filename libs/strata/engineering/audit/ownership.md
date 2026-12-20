@@ -6,6 +6,30 @@
 
 **The public API can already answer useful questions about composed actions. The new grouping index removed a scaling failure on the original workload.** The highest remaining risks are what a viewer may learn, whether a question is evaluated at the right moment and how much work a large result requires. Adding a card handler for any of these would put the fix in the wrong place.
 
+## Preconditions during resolution
+
+The [round drain rule](../../tests/support/outcomes/round_drain.lua) checks `All(Opponent, Did(Attack, Round.this))` when a queued ability resolves. Its local `If` uses the existing `a.when` builder for the native `if` instruction. Only an event rule subscribes to life loss in this example. The ability's controller owns the choice and gain even if another player advances the queue.
+
+The [contract](../../tests/features/outcomes/discovery/contract_round_drain.lua) checks that a skipped clause stays skipped, later instructions run, and a round change before resolution changes the answer. The game snapshots the leaders, asks once per leader and publishes the actual loss from each quantity adjustment. `ContentMeasure` sums this invocation's outcomes across the choices and excludes an independent nested action. The rulebook still supplies the highest-life selection and the declaration of which losses count.
+
+## Questions about live subjects and history
+
+[Population questions](../../lua/standard/selection/questions.lua) reuse the world filter plan. An [authored condition](../../lua/standard/selection/criterion.lua) keeps its fact, period and polarity until a rule supplies the candidate. Named selections preserve these links for inspection. Rules use the existing history reader and its compact reductions when applicable. The [period](../../lua/standard/history/period.lua) can require a current opening to be newer than the last close.
+
+The [question test](../../tests/features/selection/contract_questions.lua) checks a guard, lists, counts, role links, current control, the gap between periods, retirement and replay. [Trusted reads](../../lua/standard/history/subjects.lua) use retained event handles and the admitted subject type. The [nested and compact checks](../../tests/features/selection/contract_question_history.lua) show why a trusted lookup must reject unavailable detail even when a compiled rule can use a retained summary. No player access changes.
+
+## Filter by declaration
+
+The [classification declaration](../../lua/standard/authoring/classification.lua) preserves the parent, required predicate and excluded predicate on the owning symbol. [Qualification](../../lua/standard/rulebook/predicate.lua) supplies the subject and perspective to the same checks for concepts and named selections. The [five-role check](../../tests/features/selection/contract_classification.lua) follows one Combatant through inheritance, requirement, exclusion, an optional action parameter and an action binding. Inspect the named role before drawing conclusions from call dependencies.
+
+[World filtering](../../lua/standard/selection/world.lua) uses live entities, the relation's indexed members, or the existing selector's query. The [three-player contract](../../tests/features/selection/contract_world_filter.lua) checks native list expressions against trusted session reads, including explicit source order, changed control, retirement and restore. Trusted reads can issue a native query per candidate and restriction. The game still owns disclosure. The evidence covers explicit roles and leaves inference from arbitrary callbacks open.
+
+## Named declaration origins
+
+[Named authoring](../../lua/standard/authoring/named.lua) anchors the verified input on its bound symbol. `Std.Symbols.origins(book)` reads those handles from the existing isolated assembly and returns a detached set of supplied option keys. This is setup evidence for trusted tools only. Native records, saves and player authority are unchanged. Constructors without this evidence cannot claim user authorship. The [terminal checks](../../../../inspector/tests/terminal.lua) distinguish an explicit value equal to a default, a different capacity and unresolved references.
+
+[Participant rosters and Thing families](../../tests/features/authoring/catalog/contract_things.lua) keep their existing concept handles when used as a zone owner or member. The roster constructor supplies its emitted program names, including a custom list name. A Thing family supplies identity and the game supplies the instance predicate. Passing a second parent or input contract with the existing handle is rejected.
+
 ## Execution dependencies
 
 The [Applicative Engine](../goal/README.md#applicative-engine-and-declarative-library) owns [execution paths](../../src/catalog/paths.hpp) in the admitted catalog. The [history planner](../../src/catalog/history/plan.cpp) follows enabled match roots and retains evidence for every registered route alternative. [Authoring checks](../../src/catalog/paths.cpp) start from all commands and interrupts and can narrow a literal key. Both follow replacement operations, reactions and nested calls. Lua supplies policy labels and warning text.
@@ -19,6 +43,16 @@ Each walk visits each reached definition once and examines its instructions and 
 The [native cycle check](../../src/catalog/paths/cycles.cpp) takes call targets from the same admitted instructions. A direct call in a generated trial was rejected at composition while an equivalent literal route reached the runtime depth limit. [Action tests](../../tests/features/targets/contract_action_cycles.lua) cover the routed failure, a safe sibling, reactions, a live route change, preview, rollback, replay and a restored choice. A queued continuation can outlive the caller. Resolving it immediately can return to an active trial. [Native hosts](../../tests/paths.c) can apply the contract independently. [Ordinary query warnings](../../tests/features/authoring/analysis/contract_analysis_routes.lua) follow eager calls through literal routes and query rules. They leave conditional recursion available.
 
 The standard builder still reports direct references early during library-free composition. The native check owns final admission, including the selected compact body. Each admission pass caches outgoing calls per definition and walks the reachable subset for each protected root. A computed key or pending resolution requires checking at most 48 active frames on entry. Re-entry is local to one execution. A suspended caller remains active on resumption. A separate interrupt has its own stack. The guard changes the catalog fingerprint only where runtime checks are needed.
+
+### Compiled consequence discovery
+
+A literal route used to advertise facts from every alternative. A reader could select an impossible consequence and always get zero. The [survey fixture](../../tests/features/outcomes/discovery/contract_compiled_consequences.lua) changes the route after installing a capture or measurement. Both checking and opening the edited game reject the old selection. Existing forks keep the original answer. The fixture also changes a compact body and removes a public quantity.
+
+[Native discovery](../../src/catalog/paths/consequences.cpp) follows the same compiled inline targets as recursion analysis. It considers all registered targets for computed keys and excludes rollback-only trials. The [native host](../../tests/paths.c) can inspect private names after destroying the authoring handle. [Lua](../../lua/outcomes.lua) exposes facts with public fields. It checks the generated selection and projection at admission. Actual occurrence identity and order remain with the [runtime action window](../../src/runtime/events.cpp).
+
+[Structural inspection](../../src/api/paths.cpp) follows that same walk across nested ownership boundaries. It preserves individual call sites, names the after rule and returns all structural targets to a trusted host. [Historical reads](../../lua/history.lua) use the same admitted program references. [Chess2](../../../../examples/chess2/tests/consequences.lua) checks regular and en passant captures, both possible rook sites, a quiet reply after a capture, foreign declarations and retained results. [Inspector](../../../../inspector/tests/chess2.lua) follows a declaration to its retained completion and back. The grid exposes transition fields only [by opt-in](../../tests/features/space/grid/contract_board.lua). A public field description grants no new player access.
+
+Each native call scans each reached definition at most once and sorts distinct names. Lua counts and reads the result, sharing one answer per requested action during admission. No per-turn work or saved history is added. The [draft preview](../../lua/standard/consequences.lua) still works without a native library or complete book. It can only narrow route keys represented in the source operands. Computed branches describe possibilities. Arbitrary pending work selected by a resolver has no static producer claim.
 
 ## Read-only field queries
 
@@ -80,9 +114,17 @@ The [scanner test](../../tests/features/space/grid/contract_lines.lua) changes a
 
 ## Game-scoped Things
 
+[Named Things](../../lua/standard/authoring/models.lua) check a row or load a full batch through their declared parameters. Each model is data keyed within a Thing. `:load(rows)` registers templates. `:create()`, `:create(values)` and `:create(key)` request individual instances. `:createAll(rows)` registers and requests one copy of every row, or `:createAll()` uses already loaded rows. Each match allocates individual requests first, then batches in definition order and sorted model key order. [Creation](../../lua/standard/creation/catalog.lua) owns setup identity allocation, repeated copies and finalization. With no membership field it accepts only models without children and reserves no extra entity. [The existing child allocation checks](../../tests/features/state/creation/contract_creation_catalog.lua) exercise fixed-width membership. [The loaded model check](../../tests/features/authoring/catalog/contract_things.lua) follows two copies to one source, modifies one and verifies both through restoration and replay. This path covers setup, not spawning during play.
+
+[Named Thing properties](../../lua/standard/authoring/properties.lua) use the same parameter checks for declaration and setup. The compiled contract links to integer fields and optional presence flags. Text and Action references are fixed setup records keyed by Concept ID and entity ID. The catalog checks each supplied Action against the installed program and records the reference. The [Thing tests](../../tests/features/authoring/catalog/contract_things.lua) cover omitted and zero values, foreign Actions and restored records. This covers instances built through `definitions:instance` and compiled with the catalog. It imposes no gameplay rule for invoking the Action or modifying the number.
+
 [Thing](../../lua/standard/authoring/thing.lua) binds named data through the Concept constructor. The game catalog publishes every definition when the rulebook links, including unused ones. Setup owns instance creation. The [contract test](../../tests/features/authoring/catalog/contract_things.lua) checks forward references, invalid batches, variants, cross-game identity and the number of runtime entities. A game persisting numeric codes must preserve its ordering across compatible releases.
 
 ## Standard library names
+
+The [surface directory](../../lua/standard/authoring/surface.lua) follows the same callable paths, scope order and parameter inspection as the API reference. [Named constructors](../../lua/standard/authoring/named.lua) identify their provider and expose the roles actually emitted by each Zone and participant roster. A generated fact can have a definition without a declaration ID. A model collection comes from the same address used to publish initial instances. These are detached setup descriptions. The native session remains the authority for values and history.
+
+[Inspector coverage](../../../../inspector/tests/standard.lua) exercises lookup, both directions of the provider link, an empty and a populated collection, initial model and instance links, and occurrence history after restore and replay. This does not claim that every arbitrary use of a standard function in Lua has a recorded provider. The catalog must supply that link before a consumer can show it.
 
 The [export check](../../tests/features/authoring/catalog/contract_standard.lua) compares each direct and scoped name with the original function. The [grid case](../../tests/features/space/grid/contract_direct.lua) uses that path for legal destinations, rejected and accepted commands, retained movement evidence and replay. The inventory counts each original path once. A new spelling adds no runtime owner.
 

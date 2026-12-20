@@ -1,6 +1,26 @@
 # What works in Strata
 
+[The round drain test](audit/ownership.md#preconditions-during-resolution) combines a historical prerequisite with a live ranking and a gain measured from the current action. It checks prevention, tied leaders, restore during a choice and unrelated losses. The [authoring goal](goal/world-and-history.md#what-starts-a-behavior) separates an event that starts a behavior from a prerequisite checked during it.
+
+[Population and history questions](audit/ownership.md#questions-about-live-subjects-and-history) reuse a condition such as `Std.Did(Attack, Turn.this)` for filtering, existence, exclusion and counts. [Examples](../docs/standard.md#ask-about-a-group-or-its-history) distinguish a current participant from a historical occurrence and an active turn from the most recently completed one.
+
+[Direct filters](audit/ownership.md#filter-by-declaration) let rules use `Std.Filter(Enemy, Structure)` and trusted hosts use `session:filter(player, Enemy, Structure)`. Named selections accept concept and predicate relation sources. Parent type, requirement and exclusion keep different meanings in the catalog. The [public examples](../docs/standard.md#find-things-by-concept) cover the acting player's perspective.
+
+[World and History review](audit/queries/README.md) follows Enemy through selection, an action guard and attack history. The same two attacks survive a change in execution structure and reach three viewers with different permissions. Two predicates with identical call dependencies select opposite populations. Evaluating a complete relationship at a past occurrence still requires explicit author work.
+
+[Standard capability inspection](audit/ownership.md#standard-library-names) connects the callable directory to recorded Thing, Zone and participant declarations. Zone calls and facts retain their actual execution type, parameters and return type through setup inspection. Other families remain browsable without attributing unrecorded uses.
+
+[Thing model loading](audit/ownership.md#game-scoped-things) now accepts opening requests directly on the declaration. The existing creation catalog allocates them before optional scripted setup. The contract tests check registration alone, independent openings, sorted batches and explicit copies. `ThingInstance` records link each initial entity to its Concept and, when supplied, the shared model row.
+
+[Named Thing properties](audit/ownership.md#game-scoped-things) support text, integers and Action references with optional values through the standard parameter checks. Integer state is mutable. Text and Action references are fixed at setup.
+
+[Named declaration origins](audit/ownership.md#named-declaration-origins) let Inspector distinguish supplied zone options from native defaults and generated operations, including before admission succeeds. Participant rosters and Thing families also expose their bases. A game can attach a membership predicate to an existing Concept handle through `definitions:concept`.
+
 [Execution dependencies](audit/ownership.md#execution-dependencies) now have one native traversal for history retention and authoring checks. A replacement procedure can rely on earlier facts in compact matches. Native clients can request the same path findings through `st_check_paths`.
+
+[Compiled consequences](audit/ownership.md#compiled-consequence-discovery) are available through `st_produces` and `session:produces`. Captures and measurements recheck the final action and public selection when a game opens.
+
+[Chess2](../../../examples/chess2/README.md) uses `session:consequences` to discover the actions eligible for move notation. Inspector links the compiled sites and retained occurrences. A capture and a relocation both publish a departure. The draw clock observes the completed capture within the move and retains the original pawn identity before promotion.
 
 [Synchronous call cycles](audit/ownership.md#synchronous-call-cycles) now use the admitted catalog. Generated action questions reject fixed return paths at open. Dynamic re-entry reports the call path and rolls back. Ordinary query cycles remain advisory.
 
