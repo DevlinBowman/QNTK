@@ -1,5 +1,6 @@
 -- Index journal positions only. Read labels, named inputs, changes and
 -- explanations from the current session when their page is opened.
+local Diagnostics = require("inspector.strata.diagnostics")
 local Rows = require("inspector.inspection.rows")
 local Relationships = require("inspector.strata.relationships")
 local Outcomes = require("inspector.strata.outcomes")
@@ -103,6 +104,9 @@ local function details(self,path,offset,depth)
     else
         local item = s:occurrence(s:event(pos))
         Packets.links(self,rows,pos,item)
+        if item.program and self.catalog.Definitions[item.name] then
+            rows:add("Definition", item.name, Declarations.program(item.name))
+        end
         local app = item.application
         if app then rows:add("Application",app.owner.." / "..app.site,Declarations.link(app.owner,app.site)) end
         Outcomes.append(self,rows,row.kind=="finish" and row.parent or pos)
@@ -167,7 +171,7 @@ function Trace:read(path,offset)
     if path[1]=="Diagnostics" then
         local data = {}
         while s:diagnostic(#data) do data[#data+1]=s:diagnostic(#data) end
-        return Rows.tree("Trace / Diagnostics",data,path,offset,2)
+        return Diagnostics.read(self, data, path, offset)
     end
     if path[1] then return event(self,path,offset,1) end
     local rows = Rows.new("Trace / Revision "..s:revision(),offset)

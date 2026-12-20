@@ -1,6 +1,8 @@
 -- Keep trusted reads on the development host. Follow the match's current
 -- branch across undo, rollback and restart without extending game controls.
 local Rows = require("inspector.inspection.rows")
+local Standard = require("inspector.strata.standard")
+local Definitions = require("inspector.strata.definitions")
 local Trace = require("inspector.strata.trace")
 local catalog = require("inspector.strata.catalog")
 local objects = require("inspector.strata.objects")
@@ -12,6 +14,12 @@ Source.__index = Source
 
 function Source.new()
     return setmetatable({},Source)
+end
+
+function Source:attach(session, spec)
+    self.names = {}
+    self.catalog = catalog(spec)
+    self.standalone = session
 end
 
 function Source:open(open,game,options)
@@ -49,6 +57,8 @@ local reports = {
 
 local function strata(self,path,offset)
     local section,s = path[1],self.session
+    if section == "Standard" then return Standard.read(self, path, offset) end
+    if section == "Definitions" then return Definitions.read(self, path, offset) end
     if section=="Declarations" then return Declarations.read(self,path,offset) end
     if section=="Configuration" then return self.configuration:read(path,offset) end
     if section=="Eligibility" then return decisions(self.match:controls(),path,offset,2) end
@@ -67,18 +77,42 @@ local function strata(self,path,offset)
         if collection=="Symbol" then rows:add("Declarations","Contracts and uses",{key="Declarations"}) end
     end
     if self.configuration then rows:add("Configuration","Isolated opening",{key="Configuration"}) end
-    rows:add("Eligibility","Participant decisions",{key="Eligibility"})
+    if self.match then rows:add("Eligibility","Participant decisions",{key="Eligibility"}) end
     rows:add("Records",#self.catalog.collections.." collections",{key="Records"})
     for _,name in ipairs({"Storage","Lookups","Retention"}) do
         rows:add(name,"Inspect",{key=name})
     end
+    rows:add("Standard", "Browse Strata capabilities", {key = "Standard"})
     return rows
 end
 
+-- Resolve static labels from the session's instance records once per match.
+-- Explicit game names and mounted UI labels still take precedence.
+local function instanceNames(session, names)
+    local labels, instances = {}, {}
+    for _, key in ipairs(session:record_keys("ThingInstance")) do
+        local id = tonumber(key)
+        local source = session:record("ThingInstance", key)
+        if id and source.concept then
+            local group = instances[source.concept] or {}
+            table.insert(group, id)
+            instances[source.concept] = group
+
+            local row = source.collection and session:record(source.collection, source.key)
+            local name = row and type(row.name) == "string" and row.name
+            labels[id] = names[id] or name or source.key or source.concept
+        end
+    end
+    for _, group in pairs(instances) do table.sort(group) end
+    return setmetatable(labels, {__index = names}), instances
+end
+
 function Source:sync()
-    local s = self.match.session
+    local s = self.standalone or self.match.session
     if self.session~=s then
         self.session,self.trace,self.revision,self.branch = s,Trace.new(s,self.catalog),nil,{}
+        self.membershipPage = nil
+        if s then self.instanceNames, self.instances = instanceNames(s, self.names) end
     end
     return s
 end
@@ -88,7 +122,7 @@ function Source:objects(s,report)
         self.ids,self.live,self.revision = s:entities(),{},s:revision()
         for index,id in ipairs(self.ids) do self.live[id]=index end
     end
-    self.labels,self.nodes = setmetatable({},{__index=self.names}),{}
+    self.labels,self.nodes = setmetatable({},{__index=self.instanceNames}),{}
     for _,node in ipairs(report and report.nodes or {}) do
         local id,label = node.values.entity,node.values.label
         if id and self.live[id] then

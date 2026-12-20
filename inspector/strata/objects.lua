@@ -1,6 +1,20 @@
 -- Use Strata's declared reference shapes to link related objects. The
 -- displayed square name comes from the mounted UI's own entity binding.
 local Rows = require("inspector.inspection.rows")
+local Declarations = require("inspector.strata.declarations")
+
+local function origin(session, rows, id)
+    local key = tostring(id)
+    if not session:has_record("ThingInstance", key) then return end
+    local instance = session:record("ThingInstance", key)
+    if not instance.concept then return end
+
+    rows:add("Declaration", instance.concept, Declarations.link(instance.concept))
+    if instance.collection then
+        local route = {"Records", instance.collection, instance.key}
+        rows:add("Source", instance.key, {tab = "strata", route = route})
+    end
+end
 
 local function reference(source,id)
     if not source.live[id] then return tostring(id) end
@@ -53,6 +67,7 @@ return function(source,path,offset)
     local title = "Strata / "..(source.labels[id] or "Object").." · #"..id
     if source.live[id] and path[3] then return collection(source,title,id,path[3],offset) end
     local rows = Rows.new(title,offset)
+    origin(source.session, rows, id)
     rows:add("Changes","Trace this object",{key=true,entity=id})
     for _,node in ipairs(source.nodes[id] or {}) do
         rows:add("UI",node.values.label or node.kind,{path=node.path,entity=id})
