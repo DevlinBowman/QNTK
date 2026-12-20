@@ -56,6 +56,7 @@ Name concepts, rules and actions. Declare inputs, bind symbols and install conte
 | `Std.DescribeSymbol(session, symbol)` | `Std.Authoring.DescribeSymbol` | [`Std.Symbols.describe`](../lua/standard/symbols.lua) |
 | `Std.Executable(kind, name, spec)` | `Std.Authoring.Executable` | [`Std.Symbols.executable`](../lua/symbol.lua) |
 | `Std.Options(items, encode)` | `Std.Authoring.Options` | [`Std.Options`](../lua/standard/authoring/options.lua) |
+| `Std.ParameterAction(value, path)` | `Std.Authoring.ParameterAction` | [`Std.Parameter.action`](../lua/standard/authoring/parameter.lua) |
 | `Std.ParameterBounds(check)` | `Std.Authoring.ParameterBounds` | [`Std.Parameter.bounds`](../lua/standard/authoring/parameter.lua) |
 | `Std.ParameterDescribe(check)` | `Std.Authoring.ParameterDescribe` | [`Std.Parameter.describe`](../lua/standard/authoring/parameter.lua) |
 | `Std.ParameterInputs(fields)` | `Std.Authoring.ParameterInputs` | [`Std.Parameter.inputs`](../lua/standard/authoring/parameter.lua) |
@@ -66,6 +67,7 @@ Name concepts, rules and actions. Declare inputs, bind symbols and install conte
 | `Std.ParameterOptional(check, default)` | `Std.Authoring.ParameterOptional` | [`Std.Parameter.optional`](../lua/standard/authoring/parameter.lua) |
 | `Std.ParameterPattern(width, height)` | `Std.Authoring.ParameterPattern` | [`Std.Parameter.pattern`](../lua/standard/authoring/parameter.lua) |
 | `Std.ParameterRole(role, check)` | `Std.Authoring.ParameterRole` | [`Std.Parameter.role`](../lua/standard/authoring/parameter.lua) |
+| `Std.ParameterText(value, path)` | `Std.Authoring.ParameterText` | [`Std.Parameter.text`](../lua/standard/authoring/parameter.lua) |
 | `Std.Rule(name)` | `Std.Authoring.Rule` | [`Std.Rule`](../lua/standard/authoring/rule.lua) |
 | `Std.Symbol(kind, name, contract)` | `Std.Authoring.Symbol` | [`Std.Symbols.define`](../lua/symbol.lua) |
 | `Std.SymbolsArgument(definition, key)` | `Std.Authoring.SymbolsArgument` | [`Std.Symbols.argument`](../lua/standard/symbols/applications.lua) |
@@ -74,6 +76,7 @@ Name concepts, rules and actions. Declare inputs, bind symbols and install conte
 | `Std.SymbolsExplain(session, event, expected)` | `Std.Authoring.SymbolsExplain` | [`Std.Symbols.explain`](../lua/standard/symbols.lua) |
 | `Std.SymbolsIs(value, kind)` | `Std.Authoring.SymbolsIs` | [`Std.Symbols.is`](../lua/symbol.lua) |
 | `Std.SymbolsName(value, kind)` | `Std.Authoring.SymbolsName` | [`Std.Symbols.name`](../lua/symbol.lua) |
+| `Std.SymbolsOrigins(book)` | `Std.Authoring.SymbolsOrigins` | [`Std.Symbols.origins`](../lua/standard/symbols.lua) |
 | `Std.SymbolsUsedBy(session, symbol)` | `Std.Authoring.SymbolsUsedBy` | [`Std.Symbols.usedBy`](../lua/standard/symbols.lua) |
 | `Std.SymbolsUsersPage(session, symbol, index)` | `Std.Authoring.SymbolsUsersPage` | [`Std.Symbols.usersPage`](../lua/standard/symbols.lua) |
 | `Std.Thing(game, name)` | `Std.Authoring.Thing` | [`Std.Thing`](../lua/standard/authoring/definition.lua) |
@@ -225,6 +228,7 @@ Advance clocks, schedule work and expire effects.
 | `Std.ClockChoice(session, actor, name, boundary)` | `Std.Time.ClockChoice` | [`Std.Time.choice`](../lua/standard/time/clock/continuation.lua) |
 | `Std.Duration(name, spec)` | `Std.Time.Duration` | [`Std.Time.duration`](../lua/standard/time/scheduling/duration.lua) |
 | `Std.Expiration(name, spec)` | `Std.Time.Expiration` | [`Std.Time.expiration`](../lua/standard/time/scheduling/expiration.lua) |
+| `Std.Period(opening, closing)` | `Std.Time.Period` | [`Std.Time.period`](../lua/standard/history/period.lua) |
 | `Std.PreviewTransition(session, actor, name)` | `Std.Time.PreviewTransition` | [`Std.Time.preview`](../lua/standard/time/clock/continuation.lua) |
 | `Std.Schedule(name, spec)` | `Std.Time.Schedule` | [`Std.Time.schedule`](../lua/standard/time/scheduling/schedule.lua) |
 | `Std.Transition(session, name, event)` | `Std.Time.Transition` | [`Std.Time.transition`](../lua/standard/time/clock/continuation.lua) |
@@ -235,8 +239,14 @@ Filter candidates, select targets, confirm choices and retarget.
 
 | Direct call | Scoped call | Owner |
 | --- | --- | --- |
+| `Std.All(source, condition)` | `Std.Choices.All` | [`Std.Selection.all`](../lua/standard/selection/questions.lua) |
+| `Std.Any(source, ...)` | `Std.Choices.Any` | [`Std.Selection.any`](../lua/standard/selection/questions.lua) |
+| `Std.Count(source, ...)` | `Std.Choices.Count` | [`Std.Selection.count`](../lua/standard/selection/questions.lua) |
 | `Std.DefineSelectionRetarget(reference, spec)` | `Std.Choices.DefineSelectionRetarget` | [`Std.Selection.Retarget.define`](../lua/standard/selection/retarget.lua) |
 | `Std.DefineTargets(spec)` | `Std.Choices.DefineTargets` | [`Std.Targets.define`](../lua/standard/targets.lua) |
+| `Std.Did(source, ...)` | `Std.Choices.Did` | [`Std.Selection.did`](../lua/standard/selection/questions.lua) |
+| `Std.Filter(source, ...)` | `Std.Choices.Filter` | [`Std.Selection.world`](../lua/standard/selection/world.lua) |
+| `Std.None(source, ...)` | `Std.Choices.None` | [`Std.Selection.none`](../lua/standard/selection/questions.lua) |
 | `Std.Select(reference, spec)` | `Std.Choices.Select` | [`Std.Selection.define`](../lua/standard/selection.lua) |
 | `Std.SelectionCandidates(selector, origin, source, item)` | `Std.Choices.SelectionCandidates` | [`Std.Selection.candidates`](../lua/standard/selection.lua) |
 | `Std.SelectionChoose(name, spec)` | `Std.Choices.SelectionChoose` | [`Std.Selection.choose`](../lua/standard/selection.lua) |
@@ -267,6 +277,7 @@ Filter candidates, select targets, confirm choices and retarget.
 | `Std.TargetsRefinement(name, spec)` | `Std.Choices.TargetsRefinement` | [`Std.Targets.refinement`](../lua/standard/targets/refinement.lua) |
 | `Std.TargetsRequest(session, actor, record, base, bindings)` | `Std.Choices.TargetsRequest` | [`Std.Targets.request`](../lua/standard/targets/request.lua) |
 | `Std.TargetsSubmit(session, actor, record, base, bindings)` | `Std.Choices.TargetsSubmit` | [`Std.Targets.submit`](../lua/standard/targets/request.lua) |
+| `Std.Without(test)` | `Std.Choices.Without` | [`Std.Selection.without`](../lua/standard/selection/criterion.lua) |
 
 ## Costs
 

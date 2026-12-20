@@ -354,7 +354,82 @@ An optional numeric prompt with an empty interval (`min > max`) reports `decline
 
 ## Filters and history
 
-A filter is an ordered query. It can also test one candidate. Compose it from a zone query, a projected footprint or an existing filter. A global filter such as the list of players still works when a trigger's source has left play.
+### Find things by concept
+
+Use `Std.Filter` inside a rule to get a list of matching live instances. For example, a game that defines Enemy as an opposing permanent can ask for all enemies or just the structures.
+
+```lua
+local filter = Std.Filter
+local Enemy = rules:concept("Enemy", {
+    extends = Permanent,
+    requires = Opposing,
+})
+
+local enemies = filter(Enemy)
+local towers = filter(Enemy, Structure)
+```
+
+Here `rules` is a `Std.Definitions()` group. Permanent and Structure are concepts. Opposing is the game's relation from a player to a permanent. Strata supplies the acting player to that relation. An individual check such as `Enemy(unit)` uses the same definition. Changing the parent to Combatant restricts both lists and the individual check.
+
+| In a concept definition | Meaning |
+| --- | --- |
+| `extends = Permanent` | Every instance must be a Permanent. The concept inherits that type. |
+| `requires = Opposing` | The subject must satisfy this concept or relationship. |
+| `excludes = Hidden` | A match for this concept or relationship disqualifies the subject. |
+| `where = function(unit) ... end` | Supply an additional game-specific test. Use this for a different perspective or a more complex condition. |
+
+Parent membership is checked first, followed by the requirement, exclusion and custom test when present. Each named condition accepts one declaration. Inspect these roles through `Std.DescribeSymbol(session, Enemy)`. A call inside a custom test alone establishes no subtype.
+
+Each additional argument to `filter` is a concept, relation or condition that must also match. Plain predicates start with the live world in instance ID order. An indexed relation such as `filter(Controls)` uses its members. An existing named selection such as `filter(Hand, Spell)` keeps its order and uses the actor for its ordinary context. If a selection needs a different origin or source, pass them to the selection explicitly.
+
+The same question on a trusted running match returns a detached array of instance IDs.
+
+```lua
+local enemies = session:filter(player, Enemy)
+local towers = session:filter(player, Enemy, Structure)
+```
+
+Use the [player surface](players.md) to decide what a participant can see. See the [three-player example](../tests/features/selection/contract_world_filter.lua) for declarations and live checks.
+
+### Ask about a group or its history
+
+Name the period once using the game's own events. Use the same condition to ask several questions.
+
+```lua
+local filter, did = Std.Filter, Std.Did
+local Turn = Std.Period(BeginTurn, EndTurn)
+local attacked = did(Attack, Turn.this)
+
+local anyAttack = did(Enemy, Attack, Turn.this)
+local attackers = filter(Enemy, attacked)
+local idle = filter(Enemy, Std.Without(attacked))
+local lastTurn = filter(Enemy, did(Attack, Turn.previous))
+```
+
+| Question | Rule expression |
+| --- | --- |
+| Is there an opposing structure? | `Std.Any(Enemy, Structure)` |
+| Did no enemy attack? | `Std.None(Enemy, attacked)` |
+| Did every current enemy attack? | `Std.All(Enemy, attacked)` |
+| How many different enemies attacked? | `Std.Count(Enemy, attacked)` |
+| Which non-structure enemies attacked? | `filter(Enemy, Std.Without(Structure), attacked)` |
+| Which enemies attacked and blocked? | `filter(Enemy, attacked, did(Block, Turn.this))` |
+
+`Any`, `None` and `Count` also accept a list expression such as `attackers`. `All` asks whether there are zero exceptions. On an empty population, `All` and `None` are true, `Any` is false and `Count` is zero. A direct `Did(Enemy, Attack, Turn.this)` can stop at the first qualifying enemy.
+
+**Who counts.** The game chooses the event's subject once. For example, `local Attack = Std.Symbol("Fact", "Attack", {subject = "source"})` goes with `Std.Fact(Attack, "source:ref target:ref")`. If the fact stores `source:id`, add `identity = "id"` to the symbol. Strata uses that participant even when someone else issued the command. Two attacks by the same enemy produce one matching enemy. A named selection keeps the order and multiplicity of its source.
+
+**When membership is tested.** Enemy means an enemy now. Changing control changes the result. A departed unit stays in history and leaves the live population. Use [occurrence predicates](#nested-history-intervals) for field values at the time of an attack.
+
+**When events count.** For alternating opening and closing events, `Turn.this` matches only during the active turn. `Turn.previous` uses the latest completed turn, including between turns. Omit the period for the whole match. Passing an explicit `nil` is an error. `Std.HistoryCurrent(BeginTurn)` keeps its separate meaning of “since the latest opening”, even after a close.
+
+A trusted host can ask `session:filter(player, Enemy, attacked)` for IDs. This needs retained occurrences and boundaries for the match. If a compact game keeps only summaries, define a rule query with the same condition so Strata can plan the required history. See the [live and historical questions](../tests/features/selection/contract_questions.lua) and [retention checks](../tests/features/selection/contract_question_history.lua).
+
+### Name a selection for reuse
+
+To reuse a condition in a named selection, write `Std.SelectionFilter("Attackers", Enemy, {requires = attacked})`. The catalog retains links to the event and its boundaries.
+
+Use `Std.SelectionFilter` when a choice, target or historical condition needs a named population and a matching one-subject test. It accepts a concept or relation directly, as well as a zone, typed list query, projected footprint or existing selection. A global filter such as the list of players still works when a trigger's source has left play.
 
 ```lua
 local Filter=S.Selection.filter

@@ -113,6 +113,7 @@ A command can ask a different player to decide. Fetch the request for the intend
 | --- | --- |
 | `s:query(actor, name, args)` | Read-only result. A list or event list returns a detached array. Scalar queries return their declared scalar value. |
 | `s:query_items(actor, name, args)` | Detached array from a list query. |
+| `s:filter(actor, source, ...)` | [Find live instances](standard.md#find-things-by-concept) by concept, relation or named selection. Further concepts, relations and [conditions](standard.md#ask-about-a-group-or-its-history) narrow the result. Historical conditions require retained detail. This trusted lookup returns instance IDs and can evaluate a predicate per candidate. |
 | `s:entities()` | Detached list of all currently live identities in ascending order, including newly created objects. |
 | `s:find(field, value, other, match)` | Trusted live IDs matching one or two scalar fields, in ascending order. For a membership field, supply just the member to find its owners. |
 | `s:at(event, entity, fields)` | Read one field by name or symbol, or pass an array of fields for a table keyed by name. Lists become detached arrays. Use `nil` for current state or zero for opening state. |

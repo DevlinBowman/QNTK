@@ -1,0 +1,14 @@
+---@meta
+-- Keep the list and single-subject check attached to their named selection.
+---@class StrataEntitySelection: StrataExecutable
+---@overload fun(origin?: StrataValue, source?: StrataValue): StrataExpression
+---@field items StrataQuery
+---@field matches StrataQuery
+---@field result StrataSymbol
+
+---@alias StrataPopulation StrataConcept|StrataRelation|StrataEntitySelection
+---@alias StrataRestriction StrataConcept|StrataRelation|StrataFilterCondition
+---@class StrataFilterCondition
+---@field event? StrataFactSymbol
+---@field during? StrataHistoryPeriod
+---@field without? StrataRestriction

@@ -22,6 +22,7 @@ local calls = {}
 
 ---Declare an immutable identity with its own contract. Use the qualified ID for inspection.
 ---@overload fun(kind: 'Concept', name: string, contract?: table): StrataConcept
+---@overload fun(kind: 'Fact', name: string, contract?: table): StrataFactSymbol
 ---@overload fun(kind: 'Query', name: string, contract?: table): StrataQuery
 ---@overload fun(kind: 'Action', name: string, contract?: table): StrataActionSymbol
 ---@overload fun(kind: 'Operation', name: string, contract?: table): StrataOperationSymbol

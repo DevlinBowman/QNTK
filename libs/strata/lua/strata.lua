@@ -172,6 +172,7 @@ function Session:entry(position)
 end
 
 require("lua.history")(Session)
+Session.filter = require("lua.standard.selection.world").read
 records.install(Session,ok)
 require("lua.decisions")(Session, ok, number, parameters)
 require("lua.interaction")(Session, wrap, ok, number)

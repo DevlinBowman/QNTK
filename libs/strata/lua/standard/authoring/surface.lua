@@ -4,6 +4,9 @@ local scopeOf=require("lua.standard.authoring.scopes")
 local Surface={scopeOf=scopeOf}
 local concise={
     ["Selection.define"]="Select",
+    ["Selection.world"]="Filter",
+    ["Selection.any"]="Any", ["Selection.none"]="None", ["Selection.all"]="All",
+    ["Selection.count"]="Count", ["Selection.did"]="Did", ["Selection.without"]="Without",
     ["Symbols.define"]="Symbol", ["Symbols.executable"]="Executable", ["Symbols.catalog"]="Catalog",
     ["Symbols.binding"]="Binding", ["Symbols.describe"]="DescribeSymbol",
     ["Zone.populate"]="Populate", ["Reactions.on"]="On",

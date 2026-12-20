@@ -10,7 +10,7 @@ local function label(key)
 end
 
 function M.expression(event,method,key,match,period,amount)
-    if period and (period.openingKey or not period.first) then return end
+    if period and (period.openingKey or period.closing or not period.first) then return end
     -- Do not hoist an expression that could fail or call a program before the period opens.
     local operand=match
     if type(operand)=="table" and operand.op=="id" then operand=operand.inputs[1] end

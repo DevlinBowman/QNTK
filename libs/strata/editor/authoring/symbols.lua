@@ -22,7 +22,14 @@
 ---@class StrataConcept: StrataSymbol
 ---@overload fun(subject: StrataValue, ...: StrataValue): StrataExpression
 ---@field extends? StrataConcept
+---@field requires? StrataConcept|StrataRelation
+---@field excludes? StrataConcept|StrataRelation
 ---@field inputs? StrataSymbol[]
+
+---The subject identifies the participant used by Did.
+---@class StrataFactSymbol: StrataSymbol
+---@field subject? string
+---@field identity? 'id'|'ref'
 
 ---Call with the declared inputs to build a read in a rule or projection.
 ---@class StrataQuery: StrataSymbol

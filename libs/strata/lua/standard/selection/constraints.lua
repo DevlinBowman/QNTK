@@ -1,6 +1,7 @@
 -- Own selector constraints at setup and inspection. Inline predicates
 -- compile to programs while named references remain visible dependencies.
 local S=require("lua.standard.symbols")
+local criterion = require("lua.standard.selection.criterion")
 local M={}
 
 -- Owned zones and indexed relations already supply an anchor and result.
@@ -14,10 +15,14 @@ end
 M.members=members
 
 function M.apply(spec,filters,parent)
-    local allowed={origin=true,via=true,requires=true,concept=true,relation=true,relativeTo=true,record=true,where=true}
+    local allowed={origin=true,via=true,requires=true,excludes=true,concept=true,relation=true,relativeTo=true,record=true,where=true}
     for key,value in pairs(filters or {}) do
         assert(allowed[key],"unknown filter constraint "..key)
         spec[key]=value
+    end
+    if spec.excludes ~= nil then criterion.check(spec.excludes) end
+    if spec.requires and type(spec.requires) ~= "function" and not S.is(spec.requires, "Query") then
+        criterion.check(spec.requires)
     end
     if spec.origin~=nil then
         assert(spec.origin==true and spec.anchor and not parent,"expected an anchored source query")

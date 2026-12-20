@@ -1,6 +1,7 @@
 -- Reuse the declared noun and role queries for targeting. Recovery receives no live reference
 -- until the captured identity is both present and eligible in the current game.
 local sequence=require("lua.sequence")
+local unpackValues = table.unpack or rawget(_G, "unpack")
 local a=require("lua.author")
 local D=require("lua.standard.definition")
 local C=require("lua.standard.collections")
@@ -12,6 +13,7 @@ local prompts=require("lua.standard.selection.prompts")
 M.pick,M.may,M.options=prompts.pick,prompts.may,prompts.options
 local filters=require("lua.standard.selection.filter")
 M.filter=filters.define
+M.world = require("lua.standard.selection.world").filter
 
 function M.candidates(selector,origin,source,item)
     if selector.work then
@@ -24,7 +26,10 @@ end
 -- A confirmation supplies one affirmative value or explicitly declines.
 -- Only this convenience maps the two response kinds onto a boolean.
 function M.confirm(name,chooser,key,available)
-    local steps,limit={a.let(key,false)},1
+    local steps = {a.let(key, false)}
+    ---@type StrataValue
+    local limit = 1
+
     if available~=nil then
         limit=a.var(key..".limit")
         steps[#steps+1]=a.let(key..".limit",0)
@@ -119,7 +124,7 @@ function M.define(reference,spec)
     local query,receipt=name..".candidates",name..".selected"
     local args={}
     for i,key in ipairs(D.parameters(params)) do args[i]=a.arg(key) end
-    local candidates=a.invoke(query,unpack(args))
+    local candidates = a.invoke(query, unpackValues(args))
     local record={candidates=query,receipt=receipt,latest=name..".latest",mode=spec.mode or "choose"}
     assert(spec.forced==nil or type(spec.forced)=="boolean","invalid forced input policy")
     if record.mode~="sample" and record.mode~="all" then record.prompt,record.forced=spec.prompt or name,spec.forced end
@@ -156,5 +161,13 @@ function M.define(reference,spec)
         },
     }
 end
+
+local questions = require("lua.standard.selection.questions")
+M.any = questions.any
+M.none = questions.none
+M.all = questions.all
+M.count = questions.count
+M.did = questions.did
+M.without = questions.without
 
 return require("lua.authoring.arguments").exports("S.Selection.",M)

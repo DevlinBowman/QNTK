@@ -38,25 +38,7 @@ function H.current(first)
     return {first=assert(first)}
 end
 
-local function bounds(period)
-    if not period then return a.opening(),a.cursor(),true end
-    if period.since then
-        return period.since,period.through,a.earlier(period.since,period.through)
-    end
-    local first=assert(period.first,"expected opening event")
-    if not period.last then
-        local start=a.history(first)
-        return start,a.cursor(),a.is_event(first,start)
-    end
-    local stop=a.history(period.last)
-    if period.openingKey then
-        local start=a.event_arg(period.last,stop,period.openingKey)
-        local pair=a.and_then(a.is_event(first,start),a.earlier(start,stop))
-        return start,stop,a.and_then(a.is_event(period.last,stop),pair)
-    end
-    local start=a.history_through(first,stop)
-    return start,stop,a.is_event(first,start)
-end
+local bounds = require("lua.standard.history.period").bounds
 
 -- Trusted predicates may inspect the recorded arguments or project a
 -- property as it stood at this exact occurrence, independently of live state.

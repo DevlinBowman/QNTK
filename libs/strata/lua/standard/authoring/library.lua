@@ -88,6 +88,7 @@ local standard = {
         displacement=pattern.displacement,
     },
     Time={
+        period = require("lua.standard.history.period").define,
         clock=require("lua.standard.clock").define,
         choice=continuation.inspect,
         preview=continuation.preview,

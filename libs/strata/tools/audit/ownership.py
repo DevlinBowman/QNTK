@@ -30,7 +30,7 @@ STANDARD = assign({
     "Audience": "Route View",
     "Catalog": "compose Definitions Symbols",
     "Authoring": "Action Concept Thing Parameter Options Rule",
-    "History": "History", "Objects": "Creation", "Visits": "Presence",
+    "History": "History Time.period", "Objects": "Creation", "Visits": "Presence",
     "Containers": "Zone transfer Prefabs.deal", "Relations": "Relationship Attachment",
     "Grid": "Space.grid Space.neighbors Space.traversal Space.range Space.within",
     "Pattern": "Space.matchGrid Space.offset Space.offsets Space.at Space.contains Space.displacement Space.offsetRange Space.pattern Space.patterns Space.project",
@@ -47,7 +47,7 @@ STANDARD = assign({
     "Proposals": "replacement Timing.remaining Timing.replacements Timing.transform Veto",
     "Program": "Program", "Watches": "Bindings WatchSnapshot",
     "Treatment": "Consequence Settlement", "Conditions": "Condition",
-    "Filters": "Selection.filter Selection.selector Selection.candidates",
+    "Filters": "Selection.filter Selection.selector Selection.candidates Selection.world Selection.any Selection.none Selection.all Selection.count Selection.did Selection.without",
     "Choices": "Selection.choose Selection.compile Selection.confirm Selection.define Selection.from Selection.may Selection.options Selection.pick Selection.requireOne",
     "Targets": "Targets", "Declaration": "Declaration", "Distribution": "Distribution",
     "Limits": "Allowance Once", "Balances": "Quantity Resource", "Allocation": "Allocation",
@@ -77,6 +77,8 @@ AUTHORS = assign({
 })
 
 HOST = assign({
+    "Filters": "filter",
+    "Authoring": "Concept",
     "Corrections": "define_takeback",
     "Catalog": "create declare define_record describe destroy count export is_exported program defines has_record record record_keys route scope nonrecursive",
     "State": "at entities entity field find get query query_items", "Containers": "claim membership require_membership",

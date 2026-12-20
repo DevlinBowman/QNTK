@@ -2,20 +2,23 @@
 -- prompts. Declaration targets and resolution choices can consume it directly.
 local a=require("lua.author")
 local arguments=require("lua.authoring.arguments")
+local unpackValues = table.unpack or rawget(_G, "unpack")
 local S=require("lua.standard.symbols")
 local D=require("lua.standard.definition")
 local History=require("lua.standard.history")
 local Range=require("lua.standard.space.patterns.offset_range")
+local predicate = require("lua.standard.rulebook.predicate")
+local criterion = require("lua.standard.selection.criterion")
 local M={}
 
 local function conditions(spec,item,origin)
     local matches
     if spec.from and not spec.via then matches=conditions(spec.from,item,origin) end
     local function add(test)
-        assert(test~=nil,"missing filter predicate")
-        if matches==nil then matches=test else matches=a.and_then(matches,test) end
+        matches = predicate.combine(matches, test)
     end
-    if spec.requires then add(spec.requires(item)) end
+    if spec.population then add(predicate.test(spec.population, origin, item)) end
+    matches = predicate.restrict(spec, item, origin, matches, criterion.test)
     if spec.concept then add(spec.concept(item)) end
     if spec.relation then
         local actor=spec.relativeTo and a.get(origin,spec.relativeTo) or origin
@@ -36,6 +39,7 @@ function M.related(items,members,where)
 end
 
 local function project(pool,origin,source)
+    if pool.population then return a.entities() end
     if pool.pattern then return pool.pattern(origin,source) end
     if pool.anchor or pool.origin then return pool.query(origin) end
     return pool.query()
@@ -77,6 +81,7 @@ local function contains(spec,origin,source,item,pool,items)
         for _,part in ipairs(pool.any) do
             inside=a.either(inside,contains(part,origin,source,item))
         end
+    elseif pool.population then inside = a.live(item)
     elseif pool.pattern then inside=Range.contains(pool.pattern,origin,item,source)
     elseif pool.container then inside=pool.container.contains(origin,item)
     elseif not pool.via and pool.query.contains then inside=pool.query.contains(item)
@@ -125,11 +130,18 @@ function M.define(name,from,filters)
     if union then from=combined(from) end
     local container=S.is(from,"Zone") and from.owner and from
     local anchor=container and container.owner or (S.is(from,"Relation") and from.from)
-    from=members(from)
+    local population
+    if S.is(from, "Concept") or (S.is(from, "Relation") and not from.members) then
+        population = predicate.check(from)
+    else
+        from = members(from)
+    end
     local pattern=S.is(from,"Pattern")
     local parent=S.is(from,"Selector") and from.items
-    assert(union or pattern or S.is(from,"Query") or parent,"expected an ordered query, projection or filter")
-    local result=assert(from.result,"missing filter result type")
+    assert(population or union or pattern or S.is(from,"Query") or parent,"expected an ordered query, projection or filter")
+    local result = population or from.result
+    if S.is(population, "Relation") then result = population.to end
+    assert(result, "missing filter result type")
     local query="Filter."..name
     local spec={result=result,anchor=anchor or from.anchor,container=container,build=compile,
         matches=S.define("Query",query..".matches",{returns="bool"}),
@@ -138,7 +150,8 @@ function M.define(name,from,filters)
             origin=origin or a.arg("origin")
             return self.items(origin,source or origin)
         end}
-    if union then spec.any=from.any
+    if population then spec.population = population
+    elseif union then spec.any=from.any
     elseif parent then spec.from=from
     elseif pattern then spec.pattern=from
     else spec.query=from end
@@ -151,7 +164,8 @@ function M.define(name,from,filters)
     end
     -- A global question (e.g. all players) remains valid after its source
     -- leaves play. Only filters that read an origin require a live reference.
-    spec.contextual=not not (pattern or spec.origin or spec.anchor or spec.relation or spec.where or
+    local relative = criterion.relative(spec.requires) or criterion.relative(spec.excludes)
+    spec.contextual=not not (pattern or spec.origin or spec.anchor or spec.relation or spec.where or relative or
         (spec.record and spec.record.where) or ((parent or union) and from.contextual))
     spec.items=S.define("Query",query,{result=spec.result})
     return S.executable("Selector",name,spec)
@@ -181,7 +195,7 @@ function M.library(selectors,public)
     end
     table.sort(keys)
     for _,key in ipairs(keys) do parts[#parts+1]=selectors[key]:build(public) end
-    return D.compose({},unpack(parts))
+    return D.compose({}, unpackValues(parts))
 end
 
 return M

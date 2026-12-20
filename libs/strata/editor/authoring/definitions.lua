@@ -3,6 +3,7 @@
 ---@class StrataDefinitions
 ---@field participants fun(self: StrataDefinitions, name: string, spec: StrataParticipantSpec): StrataParticipant, StrataRoster # Return the seat predicate and ordered roster query, in that order.
 ---@field concept fun(self: StrataDefinitions, name: string, spec: StrataConceptSpec): StrataConcept # Define a membership predicate.
+---@field thing fun(self: StrataDefinitions, name: string, checks?: table): StrataConcept # Declare a type whose live instances can be found by Filter.
 ---@field relation fun(self: StrataDefinitions, name: string, spec: StrataRelationSpec): StrataRelation # Relate subjects through a reference field or a predicate.
 ---@field zone fun(self: StrataDefinitions, name: string, spec: StrataZoneSpec): StrataZone # Declare an owned collection and its membership operations.
 ---@field gridZone fun(self: StrataDefinitions, name: string, spec: StrataGridZoneSpec): StrataGridZone # Declare addressable cells and occupants before choosing dimensions.
@@ -29,8 +30,10 @@ function group:field(name, kind, initial, options) end
 ---@field requires? string
 
 ---@class StrataConceptSpec
----@field where function
+---@field where? fun(subject: StrataExpression): StrataValue # Required unless a requirement or exclusion supplies the test.
 ---@field extends? StrataConcept
+---@field requires? StrataConcept|StrataRelation # Require membership or a relationship from the acting player.
+---@field excludes? StrataConcept|StrataRelation # Reject membership or a relationship from the acting player.
 ---@field inputs? StrataSymbol[]
 
 ---@class StrataRelationSpec

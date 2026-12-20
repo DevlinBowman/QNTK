@@ -1,0 +1,4 @@
+---@meta
+-- Name the boundaries once so rules can reuse the game's own periods.
+---@class StrataTimeCalls
+---@field Period fun(opening: StrataFactSymbol|string, closing: StrataFactSymbol|string): StrataPeriod # Define a flat turn, phase or round by its opening and closing events.

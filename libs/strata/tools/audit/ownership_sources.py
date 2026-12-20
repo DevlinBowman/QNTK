@@ -36,7 +36,7 @@ SOURCES = {
     "Signals": "lua/standard/timing/reactions",
     "Admission": "lua/standard/resolution lua/standard/timing/execution",
     "Declaration": "lua/standard/declaration", "Choices": "lua/standard/selection",
-    "Filters": "lua/standard/selection/filter lua/standard/selection/pending_filters",
+    "Filters": "lua/standard/selection/filter lua/standard/selection/pending_filters lua/standard/selection/world lua/standard/selection/questions lua/standard/selection/criterion lua/standard/authoring/classification",
     "Random": "lua/standard/selection/sample", "Distribution": "lua/standard/collections/distribution",
     "Payment": "lua/standard/payment", "Debts": "lua/standard/obligation lua/standard/payment/consent/resolution",
     "Balances": "lua/standard/state/quantity lua/standard/resource", "Limits": "lua/standard/allowance",

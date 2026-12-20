@@ -13,6 +13,12 @@ local S = require("strata").Std
 local C = S.Catalog()
 local grid = S.Grid {name="Board", width=8, height=8, cell="Square", member="Unit"}
 local D = S.Definitions()
+local Enemy = D:concept("Enemy", {where = function() return true end})
+local enemies = S.Filter(Enemy)
+local Attack = S.Symbol("Fact", "Attack", {subject = "source"})
+local Turn = S.Period("BeginTurn", "EndTurn")
+local attacked = S.Did(Attack, Turn.this)
+local didAttack = S.Did(Enemy, Attack, Turn.this)
 C.grid, C.Board, C.Square = grid, grid.zone, grid.zone.cell
 C.Occupancy, C.Obstruction = C.Board.occupants, C.Board.blockers
 C.Player, C.players = D:participants("Player", {seats={1,2}})
@@ -63,7 +69,8 @@ def check(client, file, source):
         if "StrataCellConcept" in str(client.request("textDocument/hover", at("C.Square"))):
             break
         time.sleep(0.2)
-    for word, expected in {"geometry": "StrataGeometry", "C.Square": "StrataCellConcept",
+    for word, expected in {"enemies": "StrataExpression", "attacked": "StrataFilterCondition",
+                           "didAttack": "StrataExpression", "geometry": "StrataGeometry", "C.Square": "StrataCellConcept",
                            "tiles.zone.cell": "StrataCellConcept",
                            "C.players.next": "StrataQuery", "T.Author.get": "StrataExpression",
                            "T.Space.movement.move": "StrataMove", "T.Authoring.Definitions": "StrataDefinitions"}.items():
