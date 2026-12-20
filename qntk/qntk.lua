@@ -33,6 +33,15 @@ local function native()
     return libs.."strata/build/libstrata"..assert(suffix,"provide the path to the native Strata library")
 end
 
+-- Use the same engine for standalone rule checks and playable matches.
+function qntk.check(spec, onError, onWarning)
+    return qntk.strata.check(native(), spec, onError, onWarning)
+end
+
+function qntk.content(files)
+    return require("qntk.application.content")(files)
+end
+
 function qntk.match(game,options)
     options = options or {}
     return require("qntk.session.match").open(game,options,options.library or native())
