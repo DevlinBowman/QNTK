@@ -40,14 +40,14 @@ return function(book,definitions)
     local index
     local function lower(create,node,inputs)
         index=index or consequences.index(book)
-        local definition,args=create(index,node,inputs)
+        local definition, args, source = create(index, node, inputs)
         local name=definition.name
         local existing=index.definitions[name]
         if existing then
             assert(existing.measurement,"reserved measurement name "..name)
         else
             local def=D.export(definition)
-            def.measurement=true
+            def.measurement = source or true
             definitions[#definitions+1]=def
             index.definitions[name]=def
         end

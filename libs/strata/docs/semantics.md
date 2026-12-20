@@ -69,7 +69,19 @@ Use `shipment:role("subject")` when the fact declares one unambiguous subject. A
 
 ## Discover consequences of an action
 
-With `C.describe(book,{semantics=true,occurrences=true})`, each public procedure has a sorted `produces` list. [Discovery](../lua/standard/consequences.lua) reads `emit` and `publish` in the executable body. It follows synchronous helper calls, possible dispatch destinations and inline after rules on helpers and facts. A nested action or chain owns its own consequences. Queued work and the root action's own after rules run outside the measured invocation. A conditional publication is possible even when this invocation will produce none. Only facts with public `D.context` fields appear.
+An author declares what an action does. The operation body and attached rules supply the possible consequences. Use the question that fits the stage of authoring.
+
+| Question | Read |
+| --- | --- |
+| What can the draft publish? | `C.describe(book, {occurrences = true})` includes a sorted `produces` list for each public procedure. Drafts can contain unresolved references. |
+| What can the installed definition publish? | `session:produces("Survey")` reads the frozen catalog, including the selected compact implementation. |
+| What did this invocation publish? | `session:outcomes(completion, "Mapped")` returns the retained occurrences earned by this completed action. |
+
+In the [survey example](../tests/features/outcomes/discovery/contract_compiled_consequences.lua), a fixed route selects the surface sensor. Its helper publishes a private signal whose reaction produces a public observation. The survey can produce `Located` and `Mapped`. A sensor selected during play also admits `Sounded` as a possibility. A particular survey can produce none of these.
+
+Discovery follows inline helpers, their reactions and reactions to facts. It stops at nested actions and chains. Trial calls roll back. Scheduling work grants no claim to its later results. The root's own after rules run beyond its completion. Only facts with public `D.context` fields appear in the Lua list.
+
+A draft preview runs without a native library. When checking or opening a game, Strata verifies generated measurements and captured selections against the final compiled paths. Editing the route after installing a reader can produce `compile.unavailable_consequence`. The diagnostic identifies the action, requested fact and generated reader.
 
 For example, Damage may publish both DamageApplied and HPLoss. Heal may publish HealApplied and HPGain. The [shipping test](../tests/features/outcomes/discovery/consequences.lua) changes a helper's publication and checks that both the reader and installation stop accepting the old result. There is no second list of outcomes to synchronize.
 

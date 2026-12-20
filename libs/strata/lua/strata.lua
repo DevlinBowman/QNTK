@@ -62,6 +62,14 @@ function Session:fork() return wrap(self.lib, self.lib.st_fork(self.handle),self
 function Session:revision() return tonumber(self.lib.st_revision(self.handle)) end
 function Session:size() return tonumber(self.lib.st_size(self.handle)) end
 
+function Session:produces(operation)
+    return require("lua.outcomes").public(self, operation)
+end
+
+function Session:consequences(operation)
+    return require("lua.outcomes").edges(self, operation)
+end
+
 function Session:defines(operation)
     local name=self.signatures:program(operation)
     return self.signatures.signatures[name]~=nil

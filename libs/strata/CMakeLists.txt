@@ -7,7 +7,7 @@ if(NOT CMAKE_CONFIGURATION_TYPES AND NOT CMAKE_BUILD_TYPE)
 endif()
 add_library(strata SHARED
     src/runtime/history/retire.cpp
-    src/api/paths.cpp src/catalog/paths.cpp src/catalog/paths/cycles.cpp
+    src/api/paths.cpp src/catalog/paths.cpp src/catalog/paths/cycles.cpp src/catalog/paths/consequences.cpp
     src/api/retention.cpp src/catalog/history/plan.cpp src/catalog/history/measure.cpp src/runtime/history/measure.cpp
     src/catalog/grouping.cpp src/runtime/grouping.cpp
     src/api/search.cpp src/api/recent.cpp src/api/routes.cpp src/catalog/ability.cpp src/catalog/admit.cpp src/catalog/compile.cpp

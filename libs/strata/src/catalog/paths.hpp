@@ -14,6 +14,8 @@ struct PathCoverage {
 
 uint32_t check_paths(const Game &, std::vector<st_path_issue> *);
 
+std::set<Name> consequences(const Game &, const Definition &);
+std::vector<st_consequence> consequence_edges(const Game &, const Definition &);
 void check_recursion(Game &);
 using QueryCycle = std::vector<const Name *>;
 std::vector<QueryCycle> query_cycles(const Game &);
@@ -45,15 +47,22 @@ void dependencies(const Game &game, const Instruction &i, PathScope scope, Follo
     }
 }
 
-// A scheduled operation outlives the call that scheduled it. Resolution
-// and computed dispatch select their actual synchronous target during play.
+// Both cycle checks and consequence discovery need calls within the current
+// execution. A queued or rewritten operation belongs to a later resolution.
 template<class Follow>
-bool synchronous(const Game &game,const Instruction &i,Follow follow) {
-    if (i.op==Op::resolve || (i.op==Op::dispatch && !i.fixed_route)) return false;
-    auto visit=[&](const Name &name,Link link) {
-        if (link==Link::direct || link==Link::addressed) follow(game.definition(name));
+void inline_targets(const Game &game, const Instruction &i, Follow follow) {
+    auto visit = [&](const Name &name, Link link) {
+        if (link == Link::direct || link == Link::addressed) follow(game.definition(name));
     };
-    dependencies(game,i,PathScope::authoring,visit,[](const Name &,Number){});
+    dependencies(game, i, PathScope::authoring, visit, [](const Name &, Number) {});
+}
+
+// A cycle through a computed key is only established by a live choice.
+template<class Follow>
+bool synchronous(const Game &game, const Instruction &i, Follow follow) {
+    if (i.op == Op::resolve || (i.op == Op::dispatch && !i.fixed_route)) return false;
+
+    inline_targets(game, i, follow);
     return true;
 }
 

@@ -88,7 +88,7 @@ HOST = assign({
     "Queue": "rank work work_issue work_state resolving resolving_work", "Copies": "work_control",
     "History": "history storage field_retention retention retention_count retention_at shared_rows argument entry event event_at event_position events events_by inputs inputsAt occurrence latest ancestry explain outcomes position read recent size",
     "Collections": "items list_item", "Lineage": "context event_context event_lineage event_packet packet_of packet_path event_work work_of",
-    "Publication": "group_member",
+    "Publication": "group_member", "Outcomes": "produces consequences",
 })
 
 

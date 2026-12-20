@@ -4,6 +4,7 @@
 
 ## Strata authoring
 
+- **2026-12-19 · Survey** · [Consequence discovery](../libs/strata/engineering/audit/ownership.md#compiled-consequence-discovery) distinguishes a fixed route, selectable sensors and the actual observations of one use. A later route edit invalidates stale readers at admission. Pending work still needs separate attribution.
 - [Damage](../libs/strata/tests/features/intervention/proposals/contract_damage_shield.lua) declares its range once. Two fixed applications keep their own sites and actual returns across amendment, replay and restore. A failed parent assembly can be retried.
 - [Warehouse](../tests/integration/transfer.lua) declares crates, dependent bays and service codes. The [standalone test](../libs/strata/tests/features/targets/contract_domains.lua) checks partial bindings, short circuiting, zero, empty choices, late refusal and a fourth input.
 - [Chess2](../examples/chess2/rules/move.lua) shares the same input domains with the player, command and reply search. [Repetition](../examples/chess2/rules/repetition.lua) declares observations. [Endings](../examples/chess2/rules/endings.lua) supplies precedence, reason and winner. The former candidate adapter and first-promotion shortcut are gone.

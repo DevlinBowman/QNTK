@@ -89,6 +89,19 @@ typedef struct {
 } st_path_issue;
 int st_check_paths(const st_session *, st_path_issue *out, uint32_t capacity, uint32_t *count);
 
+// All possible fact names within one command or procedure, in lexical order.
+// Names belong to the frozen session. Pass null for the output to count.
+int st_produces(const st_session *, const char *operation, const char **out, uint32_t capacity, uint32_t *count);
+
+// Trusted structural inspection across nested scopes. One row per possible
+// call or publication site and target. after is null for a body instruction.
+typedef struct {
+    const char *owner, *target, *after;
+    uint32_t instruction;
+} st_consequence;
+int st_consequences(const st_session *, const char *operation, st_consequence *out,
+                    uint32_t capacity, uint32_t *count);
+
 // Open freezes an independent catalog. Fork shares immutable definitions and isolates play.
 st_session *st_open(const st_game *);
 st_session *st_fork(const st_session *);

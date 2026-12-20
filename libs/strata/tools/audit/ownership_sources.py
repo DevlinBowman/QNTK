@@ -22,7 +22,7 @@ SOURCES = {
     "Collections": "src/runtime/collections lua/sequence lua/standard/collections",
     "Targets": "src/runtime/selection lua/standard/targets",
     "Language": "lua/prose", "Authoring": "lua/standard/authoring lua/inputs lua/standard/content",
-    "Outcomes": "src/catalog/grouping src/runtime/grouping lua/standard/consequences lua/standard/outcomes",
+    "Outcomes": "lua/outcomes src/catalog/paths/consequences src/catalog/grouping src/runtime/grouping lua/standard/consequences lua/standard/outcomes",
     "Policies": "lua/standard/rulebook",
     "Program": "lua/standard/program", "Objects": "lua/standard/creation", "Visits": "lua/standard/presence",
     "Grid": "lua/standard/membership/grid lua/standard/space",

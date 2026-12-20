@@ -64,7 +64,53 @@ static void cycles(int forbid) {
     st_close(s);
 }
 
+// A frozen catalog can report facts before play without retaining the
+// authoring handle. The unselected alternative must never appear.
+static void consequences(void) {
+    st_game *g = st_create();
+    CHECK(g && st_entity(g, 1));
+    CHECK(st_declare(g, "command", "Scan", "", "void"));
+    CHECK(st_declare(g, "procedure", "Read", "", "void"));
+    CHECK(st_declare(g, "procedure", "Skip", "", "void"));
+    CHECK(st_declare(g, "fact", "Located", "", "void"));
+    CHECK(st_declare(g, "fact", "Skipped", "", "void"));
+    CHECK(st_route(g, "Sensor", 0, "Read"));
+    CHECK(st_route(g, "Sensor", 1, "Skip"));
+
+    const st_code scan[] = {{"int",0,0,0}, {"dispatch","Sensor",0,0}, {"return",0,0,0}};
+    const st_code read[] = {{"emit","Located",0,0}, {"return",0,0,0}};
+    const st_code skip[] = {{"emit","Skipped",0,0}, {"return",0,0,0}};
+    CHECK(st_program(g, "body", "Scan", "Scan", scan, 3));
+    CHECK(st_program(g, "body", "Read", "Read", read, 2));
+    CHECK(st_program(g, "body", "Skip", "Skip", skip, 2));
+
+    st_session *s = st_open(g);
+    CHECK(s);
+    st_destroy(g);
+
+    uint32_t n = 0;
+    const char *name = NULL;
+    CHECK(st_produces(s, "Scan", NULL, 0, &n) && n == 1);
+    CHECK(!st_produces(s, "Scan", &name, 0, &n) && name == NULL);
+    CHECK(st_produces(s, "Scan", &name, 1, &n) && n == 1);
+    CHECK(!st_produces(s, "Located", NULL, 0, &n));
+    CHECK(!st_produces(s, "Missing", NULL, 0, &n));
+    CHECK(!strcmp(name, "Located"));
+
+    st_consequence edges[2] = {0};
+    CHECK(st_consequences(s, "Scan", NULL, 0, &n) && n == 2);
+    CHECK(!st_consequences(s, "Scan", edges, 1, &n) && !edges[0].owner);
+    CHECK(st_consequences(s, "Scan", edges, 2, &n) && n == 2);
+    CHECK(!strcmp(edges[0].owner, "Scan") && !strcmp(edges[0].target, "Read"));
+    CHECK(edges[0].instruction == 2 && !edges[0].after);
+    CHECK(!strcmp(edges[1].owner, "Read") && !strcmp(edges[1].target, "Located"));
+    CHECK(!st_consequences(s, "Located", NULL, 0, &n));
+    CHECK(st_size(s) == 0 && st_revision(s) == 0);
+    st_close(s);
+}
+
 int main(void) {
+    consequences();
     cycles(0);
     cycles(1);
     st_session *s=catalog();

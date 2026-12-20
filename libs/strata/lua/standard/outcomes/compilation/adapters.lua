@@ -68,7 +68,9 @@ local function facts(index,node,inputs)
     local name=key("facts",action.name,key("by",event,distinct and "field."..distinct))
     local query=D.query(name,"position:event","event_list",a.outcomes(event,position,distinct))
     local check=a.guard(a.is_event(action.name,position),"expected completion of "..action.name)
-    return D.admit(query,{check}),inputs
+
+    local source = {action = action.name, event = event, distinct = distinct, role = node.distinctRole}
+    return D.admit(query, {check}), inputs, source
 end
 
 local function field(index,node,inputs)
@@ -101,7 +103,11 @@ local function measure(index,node,inputs)
     local action,event=spec.action.name,spec.event
     local name=table.concat({"Measured",#action,action,#event,event,filter},".")
     local body={a.let("measure.sum",0),invokeAction(spec.action),collect(spec)}
-    return D.procedure(name,spec.action.params,body,"int",a.var("measure.sum")),call.inputs
+
+    local procedure = D.procedure(name, spec.action.params, body, "int", a.var("measure.sum"))
+    -- Keep the resolved projection without retaining the entire mutable definition.
+    spec.action = action
+    return procedure, call.inputs, spec
 end
 
 return {

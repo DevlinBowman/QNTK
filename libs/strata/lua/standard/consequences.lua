@@ -5,59 +5,79 @@ local a=require("lua.author")
 local Symbol=require("lua.symbol")
 local M={}
 
-local function edges(def,routes,owners)
-    local facts,calls={},{}
-    for _,token in ipairs(a.lower(def.body,owners)) do
-        local op,name=token.op,token.name
-        if op=="emit" or op=="publish" then facts[name]=true
-        elseif op=="call" or op=="attempt" or op=="again" then calls[name]=true
-        elseif op=="dispatch" then
-            for _,target in ipairs(routes[name] or {}) do calls[target]=true end
-        end
+-- A fragment may be inspected before a native library or complete book
+-- exists. The frozen catalog checks each installed projection at admission.
+local function dispatch(token, routes, compact, children)
+    local key = token.inputs and token.inputs[1]
+    if compact and type(key) == "table" then key = key.reduction or key end
+    if type(key) == "table" and key.op == "int" then key = key.value end
+
+    for value, target in pairs(routes[token.name] or {}) do
+        if type(key) ~= "number" or value == key then children[target] = true end
     end
-    return {facts=facts,calls=calls}
+end
+
+local function calls(book, owners)
+    local compact = book.history and book.history.mode ~= "inspection"
+    local routes, cache = {}, {}
+    for _, route in ipairs(book.routes or {}) do
+        local group = routes[route.family] or {}
+        group[route.key] = route.definition
+        routes[route.family] = group
+    end
+
+    return function(program, pending)
+        local children = cache[program]
+        if not children then
+            children = {}
+            local body = a.body(program, compact)
+            for _, token in ipairs(a.lower(body, owners, compact, book.records, program)) do
+                local op = token.op
+                if op == "dispatch" then
+                    dispatch(token, routes, compact, children)
+                elseif op == "emit" or op == "publish" or op == "call" or op == "attempt" or op == "again" then
+                    children[token.name] = true
+                end
+            end
+            cache[program] = children
+        end
+
+        for name in pairs(children) do pending[#pending + 1] = name end
+    end
 end
 
 function M.index(book)
-    local defs,routes,graph,after={},{},{},{}
-    local owners=Symbol.programs(book.definitions)
-    for _,rule in ipairs(book.rules or {}) do
-        if rule.phase=="after" then
-            local list=after[rule.on] or {}
-            list[#list+1]=rule
-            after[rule.on]=list
+    local defs, after = {}, {}
+    local owners = Symbol.programs(book.definitions)
+    local follow = calls(book, owners)
+
+    for _, rule in ipairs(book.rules or {}) do
+        if rule.phase == "after" then
+            local list = after[rule.on] or {}
+            list[#list + 1] = rule
+            after[rule.on] = list
         end
     end
-    for _,def in ipairs(book.definitions) do defs[def.name]=def end
-    for _,route in ipairs(book.routes or {}) do
-        local group=routes[route.family] or {}
-        group[#group+1]=route.definition
-        routes[route.family]=group
-    end
-    local function follow(program,pending)
-        graph[program]=graph[program] or edges(program,routes,owners)
-        for event in pairs(graph[program].facts) do pending[#pending+1]=event end
-        for target in pairs(graph[program].calls) do pending[#pending+1]=target end
-    end
+    for _, def in ipairs(book.definitions) do defs[def.name] = def end
+
     local function producers(root)
-        local pending,seen,found={root},{},{}
-        while #pending>0 do
-            local name=table.remove(pending)
-            local def=defs[name]
-            if not seen[name] and def and (root==name or not def.scope) then
-                seen[name]=true
-                if def.kind=="procedure" then follow(def,pending) end
-                if def.kind=="fact" and def.context then found[name]=def end
-                -- The root completes before its own reactions. A helper's
-                -- or fact's inline reactions run inside the same window.
-                if name~=root then
-                    for _,rule in ipairs(after[name] or {}) do follow(rule,pending) end
+        local pending, seen, found = {root}, {}, {}
+        while #pending > 0 do
+            local name = table.remove(pending)
+            local def = defs[name]
+            if def and not seen[name] and (name == root or not def.scope) then
+                seen[name] = true
+                if def.kind == "procedure" or def.kind == "command" then follow(def, pending) end
+                if def.kind == "fact" and def.context then found[name] = def end
+
+                if name ~= root and def.kind ~= "ability" then
+                    for _, rule in ipairs(after[name] or {}) do follow(rule, pending) end
                 end
             end
         end
         return found
     end
-    return {definitions=defs,produces=producers,owners=owners}
+    return {definitions = defs, produces = producers, owners = owners}
 end
 
 function M.describe(book,rows)
@@ -112,23 +132,33 @@ function M.fact(index,reference)
     return fact
 end
 
-function M.action(index,reference)
-    local action=lookup(index,reference)
-    assert(action and action.exported and action.kind=="procedure" and action.scope=="action",
-        "expected a public action")
+function M.publicAction(action)
+    return action and action.exported and action.kind == "procedure" and action.scope == "action"
+end
+
+function M.action(index, reference)
+    local action = lookup(index, reference)
+    assert(M.publicAction(action), "expected a public action")
     return action
 end
 
-function M.resolve(index,name,event,subject)
-    local action=M.action(index,name)
-    name,event=action.name,M.fact(index,event).name
-    local fact=index.produces(name)[event]
+function M.projectAction(action, event, fields, subject)
     local inputType
-    for key,kind in signature(action.params) do
-        if key==subject then inputType=kind end
+    for key, kind in signature(action.params) do
+        if key == subject then inputType = kind end
     end
-    local result=assert(M.projection(name,event,fact and fact.context,subject,inputType))
-    result.action=action
+
+    return M.projection(action.name, event, fields, subject, inputType)
+end
+
+function M.resolve(index, name, event, subject)
+    local action = M.action(index, name)
+    local occurrence = M.fact(index, event)
+    local fact = index.produces(action.name)[occurrence.name]
+
+    local result = assert(M.projectAction(action, occurrence.name, fact and fact.context, subject))
+    result.action = action
     return result
 end
+
 return M

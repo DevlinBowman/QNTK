@@ -6,6 +6,7 @@ local Symbol=require("lua.symbol")
 local observation=require("lua.symbol.observation")
 local records=require("lua.records")
 local diagnostics=require("lua.diagnostics")
+local outcomes = require("lua.outcomes")
 local errors=require("lua.compile_reports")
 local sequence=require("lua.sequence")
 local M={}
@@ -100,6 +101,7 @@ local function attach(ctx,item,phase,target)
     local success,status,tokens,code=pcall(program,ctx,item,phase,target)
     if success and status~=0 then
         if analysis then analysis.keep(target,item.name,tokens) end
+        if item.measurement then outcomes.collect(ctx, item, tokens) end
         return
     end
     local failure=success and diagnostics.latest(ctx.lib) or status
@@ -115,14 +117,23 @@ local function build(lib,game,spec,number,reports)
     if reports and type(spec)=="function" then spec=spec() end
     declare(lib,game,spec,checked,number)
     local analysis=reports and require("lua.analysis.init").new(spec)
-    local ctx={lib=lib,game=game,number=number,reports=reports,analysis=analysis,records=spec.records,
+    local ctx={lib=lib,game=game,number=number,reports=reports,analysis=analysis,records=spec.records,readers={},
         compact=spec.history and spec.history.mode~="inspection",owners=Symbol.programs(spec.definitions)}
     for _,d in ipairs(spec.definitions) do
         if d.body then attach(ctx,d,"body",d.name) end
     end
     for _,r in ipairs(spec.rules or {}) do attach(ctx,r,r.phase,r.on) end
     if reports and #reports>0 then return end
-    return checked(lib,lib.st_open(game)),analysis
+
+    local handle = checked(lib, lib.st_open(game))
+    if #ctx.readers > 0 then
+        local ok, failure = pcall(outcomes.verify, lib, handle, spec.definitions, ctx.readers)
+        if not ok then
+            lib.st_close(handle)
+            error(failure, 0)
+        end
+    end
+    return handle, analysis
 end
 
 local function compile(lib,spec,number,reports)

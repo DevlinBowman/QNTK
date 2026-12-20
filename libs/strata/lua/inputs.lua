@@ -50,9 +50,11 @@ Reader.__index=Reader
 
 function I.reader(definitions,records)
     local self=setmetatable({signatures={},symbols={},outputs={},owners=symbol.programs(definitions)},Reader)
+    self.occurrences = {}
     for name,row in pairs(records and records.SymbolProgram or {}) do self.symbols[name]=row.id end
     for _,def in ipairs(definitions) do
         self.signatures[def.name]=def.params or ""
+        if def.kind == "fact" and def.context then self.occurrences[def.name] = true end
         if def.result and def.result~="void" then self.outputs[def.name]=def.result end
     end
     return self
@@ -72,6 +74,18 @@ function Reader:program(operation)
     local name=symbol.programName(self.owners,operation)
     assert(not name:find("%z"),"invalid operation name")
     return name
+end
+
+-- A generated helper can share an owner while keeping its own name.
+-- Return a symbol only when it addresses the exact program in the row.
+function Reader:reference(name)
+    local owner = self.owners[name]
+    if owner and owner.name == name then return owner end
+    return name
+end
+
+function Reader:inputType(operation, key)
+    return schema(self, self:program(operation)).types[key]
 end
 
 function Reader:arguments(operation,args)

@@ -139,7 +139,10 @@ local function occurrence(self,event,expected)
     local item={event=event,kind=row.kind,name=row.name,actor=row.actor,revision=row.revision}
     if row.parent~=0 then item.parent=self:event(row.parent) end
     if row.reference~=0 then item.reference=self:event(row.reference) end
-    if self.signatures:hasInputs(row) then item.inputs,item.symbol,item.result=self:inputs(row,"occurrence") end
+    if self.signatures:hasInputs(row) then
+        item.program = self.signatures:reference(row.name)
+        item.inputs, item.symbol, item.result = self:inputs(row, "occurrence")
+    end
     item.application=application(self,row,item.symbol)
     if row.kind=="begin" and row.member~="" then item.scope=row.member end
     if row.kind=="write" or row.kind=="create" or row.kind=="remove" then item.subject=row.subject end
