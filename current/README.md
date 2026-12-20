@@ -11,6 +11,8 @@ Start here when picking up work across libraries. This directory lives in the QN
 
 [Framework intent](../INTENT.md) and the [Strata implementation guide](../libs/strata/engineering/goal/implementation-guide.md) govern design. [Architecture](../docs/architecture.md), [identity](../docs/identity.md) and [authoring](../docs/authoring.md) describe the public boundaries. Keep detailed implementation evidence with the responsible library. Link to it here. If the implementation and the intent disagree, record the gap.
 
+**For game authors** · [Follow a declaration into play](authoring-map.md) or [browse the standard library by capability](../docs/standard-capabilities.md).
+
 ## Where to resume
 
 **Strata packets** · Follow the [packet contract and acceptance order](vocabulary/packet.md) from an authored application to each execution. [Implementation evidence](../libs/strata/engineering/audit/ownership.md#packet-identity) distinguishes retained boundaries from open cases.
