@@ -10,6 +10,12 @@ local field=S.Symbols.define("Field","vehicle",{type="ref"})
 local invalid=S.Symbols.define("Field","rank",{type="int"})
 C.rejects("reference field",S.Creation.catalog,{memberOf=invalid})
 
+local plain = S.Creation.catalog {}
+C.rejects("membership field", plain.define, plain, "kit", {}, {{power = 3}})
+plain:define("unit", {}, {})
+plain:instance("unit")
+C.equal("no child slots reserved", #plain:finish(), 1)
+
 local function build(hidden)
     local catalog=S.Creation.catalog{memberOf=field,entities={{id=1},{id=2}}}
     local parts={{power=7},{power=3}}

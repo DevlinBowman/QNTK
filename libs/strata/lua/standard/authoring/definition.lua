@@ -22,17 +22,7 @@ local function schema(parent,fields,action)
     return checks
 end
 
-local function validate(checks,values,path)
-    assert(type(values)=="table",path.." expected a table")
-    for key in pairs(values) do
-        assert(checks[key],path.." unknown parameter "..tostring(key))
-    end
-    local result = {}
-    for key,check in pairs(checks) do
-        result[key] = check(values[key],path.."."..key)
-    end
-    return result
-end
+local validate = Contract.validateValues
 
 local function matches(symbol,base)
     while Symbols.is(symbol) do
@@ -150,6 +140,9 @@ local function action(symbol,checks,builders,build,spec)
 end
 
 local function Concept(name)
+    if type(name) == "table" or type(name) == "function" then
+        return require("lua.standard.authoring.named").constructor(name)
+    end
     return args.call(name,function(fields)
         assert(not fields.build,"build belongs to an action")
         return concept(Symbols.define("Concept",name),schema(nil,fields))
@@ -162,7 +155,7 @@ local function Thing(game,name)
         assert(not fields.build,"build belongs to an action")
         assert(fields.classification==nil,"reserved Thing field classification")
         local family = require("lua.symbol").thing(name,{})
-        return concept(family,schema(nil,fields),require("lua.standard.authoring.thing")(game))
+        return concept(family,schema(nil,fields),require("lua.standard.authoring.thing").attach(game))
     end)
 end
 

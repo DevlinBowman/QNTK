@@ -9,6 +9,7 @@ ffi.cdef(assert(header:match("typedef struct st_game.-st_at%b();")))
 local result=require("lua.query_result")
 local records = require("lua.records")
 local Session = {Std=require("lua.standard")}
+Session.Concept = Session.Std.Concept
 local libraries = {} -- A function pointer held by a pending finalizer must keep its library loaded.
 Session.__index = Session
 

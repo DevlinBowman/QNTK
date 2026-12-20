@@ -24,6 +24,9 @@ local function handles(p,seats)
 end
 
 local function members(seats)
+    -- An unconfigured declaration has no participants. Explicit rosters
+    -- still require a valid nonempty seat list.
+    if seats == nil then return a.empty(), false end
     local seen,order,member={},a.empty(),false
     for _,id in ipairs(sequence(seats,"participant seats")) do
         assert(type(id)=="number" and id>0 and id%1==0,"invalid participant seat")

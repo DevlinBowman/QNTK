@@ -10,6 +10,9 @@ local kinds = setmetatable({},{__mode="k"})
 local P = {offset=offsets.check}
 
 function P.integer(minimum,maximum)
+    if minimum == nil and maximum == nil then
+        minimum, maximum = -2147483648, 2147483647
+    end
     assert(type(minimum)=="number" and type(maximum)=="number" and minimum%1==0 and maximum%1==0
         and minimum>=-2147483648 and maximum<=2147483647 and minimum<=maximum,"invalid integer bounds")
     local range = {kind="integer",minimum=minimum,maximum=maximum,literal="integer"}
@@ -132,6 +135,18 @@ function P.many(check)
     return many
 end
 
+function P.text(value, path)
+    assert(type(value) == "string", (path or "value") .. " expected text")
+    return require("lua.native_text")(value)
+end
+
+function P.action(value, path)
+    assert(Symbols.is(value, "Action"), (path or "value") .. " expected an Action declaration")
+    return value
+end
+
 args.exports("S.Parameter.",P)
+kinds[P.text] = {kind = "text"}
+kinds[P.action] = {kind = "Action"}
 kinds[P.offset]={kind="offset"}
 return P

@@ -40,5 +40,11 @@ return function(label,project,preserveCopies)
         end
         return true,expected.source
     end
-    return record,check,derive
+    -- A producer can describe the original options using the same anchor
+    -- it verified. Only detached data may leave the producer.
+    local function original(anchor)
+        local expected = records[anchor]
+        if expected and expected.output then return S.snapshot(expected.output) end
+    end
+    return record, check, derive, original
 end

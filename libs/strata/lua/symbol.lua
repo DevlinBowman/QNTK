@@ -38,6 +38,7 @@ local function handle(info,behavior)
     info=snapshot(info)
     local key=setmetatable({},{
         __index=function(_,key)
+            if behavior and behavior.methods and behavior.methods[key] then return behavior.methods[key] end
             if behavior and key=="build" then return behavior.build end
             if behavior and key=="classification" and behavior.classification then
                 return behavior.classification
@@ -79,8 +80,8 @@ end
 
 -- Thing is an authoring classification of a Concept. It has the same
 -- nominal identity and executable contract as other Concepts.
-function S.thing(name,contract)
-    return declare("Concept",name,contract,{call=invoke,classification="Thing"})
+function S.thing(name, contract, methods)
+    return declare("Concept", name, contract, {call = invoke, classification = "Thing", methods = methods})
 end
 
 function S.define(kind,name,contract)

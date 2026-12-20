@@ -30,6 +30,7 @@ function Catalog:define(key,record,members)
     assert(type(key)=="string" and key~="" and not self.models[key],"invalid or duplicate model "..tostring(key))
     local rows={}
     for i,fields in ipairs(sequence(members,"model members")) do
+        assert(self.parent, "model members require a membership field")
         assert(fields.id==nil and fields[self.parent]==nil,"catalog owns membership identities")
         rows[i]=copy(fields)
     end
@@ -62,6 +63,8 @@ function Catalog:finish()
         assert(rows[binding.entity.id]==binding.entity,"instance changed during setup")
     end
     self.sealed=true
+    if not self.parent then return rows end
+
     for _,binding in ipairs(self.instances) do
         for i,fields in ipairs(binding.model.members) do
             local member=copy(fields)
@@ -78,8 +81,11 @@ return function(spec)
     if Symbol.is(spec.memberOf,"Field") then
         assert(spec.memberOf.type=="ref","membership requires a reference field")
     end
-    local parent=Symbol.name(spec.memberOf,"Field")
-    assert(type(parent)=="string" and parent~="" and parent~="id","expected a membership field")
+    local parent
+    if spec.memberOf ~= nil then
+        parent = Symbol.name(spec.memberOf, "Field")
+        assert(parent ~= "" and parent ~= "id", "expected a membership field")
+    end
     local entities=spec.entities or {}
     dense(entities)
     return setmetatable({entities=entities,parent=parent,models={},instances={},bound={},count=0,width=0},

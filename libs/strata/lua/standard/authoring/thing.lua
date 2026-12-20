@@ -3,17 +3,17 @@
 local ordered = require("lua.standard.symbols.order")
 local symbols = require("lua.symbol")
 
-local function resolveAll(family,data,keys,prepare,configure)
+local function resolveAll(owner, construct, data, keys, prepare, configure)
     local bound,visiting = {},{}
     local function resolve(name)
         if bound[name] then return bound[name] end
-        assert(data[name],family.symbol.name.." references unknown "..tostring(name))
+        assert(data[name] ~= nil, owner .. " references unknown " .. tostring(name))
         assert(not visiting[name],"circular definition at "..name)
         visiting[name] = true
         local fields = symbols.snapshot(data[name])
         if prepare then fields = prepare(name,fields,resolve) end
         if configure then configure(name,fields) end
-        bound[name] = family(name)(fields)
+        bound[name] = construct(name, fields)
         visiting[name] = nil
         return bound[name]
     end
@@ -25,6 +25,10 @@ local function attach(game)
     assert(type(game)=="table" and game.api==symbols and game.declareAll,"expected a game catalog")
     return function(tool)
         local names,source,convert
+        local function construct(name, fields)
+            return tool(name)(fields)
+        end
+
         function tool:defineAll(data,prepare,less)
             assert(not names and not game.thingsLinked,"Thing definitions already bound")
             assert(type(data)=="table","expected named Thing definitions")
@@ -34,7 +38,7 @@ local function attach(game)
                 assert(key~="thingsLinked" and key~="thingTypes" and game[key]==nil,"duplicate game name "..key)
             end
             if less then table.sort(keys,less) end
-            local bound = resolveAll(self,data,keys,prepare)
+            local bound = resolveAll(self.symbol.name, construct, data, keys, prepare)
             names,source,convert = keys,symbols.snapshot(data),prepare
             for _,key in ipairs(keys) do game[key] = bound[key] end
             game.thingTypes = game.thingTypes or {}
@@ -45,7 +49,7 @@ local function attach(game)
         function tool:variant(configure)
             assert(names and not game.thingsLinked,"expected unlinked Thing definitions")
             assert(type(configure)=="function","expected a variant function")
-            local bound = resolveAll(self,source,names,convert,configure)
+            local bound = resolveAll(self.symbol.name, construct, source, names, convert, configure)
             for _,key in ipairs(names) do game[key] = bound[key] end
         end
 
@@ -68,4 +72,4 @@ local function attach(game)
     end
 end
 
-return attach
+return {attach = attach, resolve = resolveAll}

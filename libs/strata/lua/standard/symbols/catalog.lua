@@ -191,6 +191,7 @@ function Catalog:compile(book,policy)
     local assembly=records.assembly(self)
     game=assembly:resolve(game)
     require("lua.standard.authoring.rule").compile(assembly,game)
+    require("lua.standard.authoring.properties").compile(assembly, game)
     return compose(game,{records=records.publish(assembly,game)})
 end
 

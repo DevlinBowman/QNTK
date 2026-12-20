@@ -27,18 +27,12 @@ if arg[1]=="--direct" then
 end
 
 local function write(module,name,fn)
-    fn=require("lua.authoring.arguments").declaration(fn)
-    local info=debug.getinfo(fn,"Su")
-    local params={}
-    for i=1,info.nparams do
-        local key=assert(debug.getlocal(fn,i))
-        if i==1 and key=="self" then
-            name=name:gsub("^Engine%.","s:"):gsub("^Player%.","page:")
-        else params[#params+1]=key end
+    local params, path, line = surface.signature(fn)
+    if params[1] == "self" then
+        name = name:gsub("^Engine%.", "s:"):gsub("^Player%.", "page:")
+        table.remove(params, 1)
     end
-    if info.isvararg then params[#params+1]="..." end
-    local path=info.source:gsub("^@%./","")
-    print(module,name,name.."("..table.concat(params,", ")..")",path,info.linedefined)
+    print(module, name, name .. "(" .. table.concat(params, ", ") .. ")", path, line)
 end
 local function collect(module,prefix,t,parents)
     parents=parents or {}

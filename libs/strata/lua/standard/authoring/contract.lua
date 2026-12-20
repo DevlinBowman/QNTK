@@ -73,4 +73,17 @@ function Contract.outputs(spec,part)
     return part
 end
 
+function Contract.validateValues(checks, values, path)
+    assert(type(values) == "table", path .. " expected a table")
+    for key in pairs(values) do
+        assert(checks[key], path .. " unknown parameter " .. tostring(key))
+    end
+
+    local result = {}
+    for key, check in pairs(checks) do
+        result[key] = check(values[key], path .. "." .. key)
+    end
+    return result
+end
+
 return Contract

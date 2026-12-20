@@ -16,6 +16,19 @@ local function published(book)
     return assert(sources[catalog.coverage],"missing authored catalog for transformation")
 end
 
+-- Project setup evidence through the exact handles retained for this book.
+-- The visitor stays inside Strata and the authored graph remains private.
+function M.describe(book, describe)
+    local original = published(book)
+    local result = {}
+    if original then
+        for id, symbol in pairs(original.graph.ids) do
+            result[id] = describe(symbol)
+        end
+    end
+    return result
+end
+
 function M.beforeTransform(book)
     local original=published(book)
     if original then executable.check(original.programs,book) end

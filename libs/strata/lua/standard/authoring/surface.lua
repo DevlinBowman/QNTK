@@ -97,4 +97,44 @@ function Surface.expose(standard)
     return Surface.publish(standard,sections),names
 end
 
+-- Use the same paths for setup provenance, the live reference and editor tooling.
+function Surface.provider(path)
+    local scope = scopeOf(path)
+    return {scope = scope, name = direct(path), path = path}
+end
+
+function Surface.signature(fn)
+    fn = require("lua.authoring.arguments").declaration(fn)
+    local info = debug.getinfo(fn, "Su")
+    local params = {}
+    for i = 1, info.nparams do
+        params[i] = debug.getlocal(fn, i) or ("arg" .. i)
+    end
+    if info.isvararg then params[#params + 1] = "..." end
+
+    local path = info.source:gsub("^@%./", "")
+    return params, path, info.linedefined
+end
+
+-- Build this only on request. Multiple spellings of one export share a row.
+function Surface.directory()
+    local standard, names = Surface.expose(require("lua.standard.authoring.library"))
+    local scopes = {}
+    for path, name in pairs(names) do
+        local scope, purpose, rank = scopeOf(path)
+        local section = scopes[rank] or {name = scope, purpose = purpose, calls = {}}
+        scopes[rank] = section
+
+        local entry = section.calls[name]
+        if not entry then
+            local params, file, line = Surface.signature(standard[scope][name])
+            entry = {parameters = params, file = file:match("(lua/.*)$") or file, line = line, paths = {}}
+            section.calls[name] = entry
+        end
+        table.insert(entry.paths, path)
+        table.sort(entry.paths)
+    end
+    return scopes
+end
+
 return Surface

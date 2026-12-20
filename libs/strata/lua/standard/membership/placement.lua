@@ -28,7 +28,8 @@ function placement.install(zone,query,action)
     local checks={{"membership",a.invoke(zone.name..".contains",owner,member),parameter="member"}}
     placement.checks(zone,owner,checks)
     local moved=zone.name..".moved"
-    zone.definitions[#zone.definitions+1]=D.fact(moved,"owner:ref member:ref from:int to:int")
+    zone.facts.moved = D.fact(moved, "owner:ref member:ref from:int to:int")
+    table.insert(zone.definitions, zone.facts.moved)
     action("move","owner:ref member:ref x:int y:int",checks,{
         a.let("previous",current),a.set(member,slot,placement.cell(zone)),
         a.emit(moved,owner,member,a.var("previous"),current),

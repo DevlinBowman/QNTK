@@ -15,6 +15,12 @@ local function id(symbol)
     return symbol.id
 end
 
+-- Inspector-only provenance, detached before the ordinary native session opens.
+function S.origins(book)
+    local named = require("lua.standard.authoring.named")
+    return require("lua.symbol.assembly").describe(book, named.describe)
+end
+
 function S.describe(session,symbol)
     return session:record("Symbol",id(symbol))
 end

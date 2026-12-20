@@ -49,5 +49,21 @@ end
 for key,value in pairs(S) do
     if type(value)=="function" and key:match("^%u") then assert(expected[key]==value,key) end
 end
+-- Inspection and the reference generator must see the same callable paths.
+local listed = {}
+for _, scope in ipairs(surface.directory()) do
+    for name, call in pairs(scope.calls) do
+        assert(S[scope.name][name] == expected[name])
+        assert(call.file:match("^lua/") and call.line > 0)
+        for _, path in ipairs(call.paths) do
+            local provider = surface.provider(path)
+            assert(provider.name == name and provider.scope == scope.name)
+            assert(not listed[path] and names[path] == name)
+            listed[path] = name
+        end
+    end
+end
+for path, name in pairs(names) do assert(listed[path] == name, path) end
+
 local ok,why=pcall(surface.expose,{Space={move=function() end,movement={move=S.Move}}})
 assert(not ok and why:find("conflicting standard name Move",1,true))

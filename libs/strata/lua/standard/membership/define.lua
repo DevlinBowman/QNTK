@@ -56,9 +56,11 @@ local function declare(kind,name,spec,zone)
     zone.capacity=spec.capacity and spec.capacity~=0 and spec.capacity or 65536
     zone.fields={field(zone.field,zone)}
     zone.expose={[zone.field]=spec.visibility}
-    zone.definitions={
-        D.fact(zone.entered,"owner:ref member:ref"),D.fact(zone.left,"owner:ref member:ref"),
+    zone.facts = {
+        entered = D.fact(zone.entered, "owner:ref member:ref"),
+        left = D.fact(zone.left, "owner:ref member:ref"),
     }
+    zone.definitions = {zone.facts.entered, zone.facts.left}
     zone.records={[kind]={[name]={field=zone.field,capacity=zone.capacity,exclusive=zone.exclusive,
         owner=zone.owner and Symbol.name(zone.owner,"Concept"),accepts=zone.accepts and Symbol.name(zone.accepts,"Concept"),
         grid=zone.grid and zone.grid.name,slot=zone.slot,

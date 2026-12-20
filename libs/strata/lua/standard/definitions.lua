@@ -9,9 +9,18 @@ local participants=require("lua.standard.participants.roster")
 local a=require("lua.author")
 local Group={}
 
+local function definitions()
+    return setmetatable({symbols={},fragments={},ids={}},{__index=Group})
+end
+
+local zoneFields = {
+    owner = true, accepts = true, exclusive = true, capacity = true, visibility = true,
+    grid = true, requires = true, export = true,
+}
+
 local function register(group,symbol,fragment)
     assert(not group.ids[symbol.id],"duplicate definition "..symbol.id)
-    group.ids[symbol.id]=true
+    group.ids[symbol.id] = symbol
     group.symbols[#group.symbols+1]=symbol
     group.fragments[#group.fragments+1]=fragment
     return symbol
@@ -28,10 +37,34 @@ function Group:field(name,kind,initial,options)
     return register(self,symbol,{fields={row},expose={[name]=options.visibility}})
 end
 
-function Group:concept(name,spec)
-    local symbol=S.define("Concept",name,{extends=spec.extends,inputs=spec.inputs})
-    local predicate=R.concept(symbol,{where=assert(spec.where,"expected concept predicate")})
-    return register(self,symbol,{definitions={predicate}})
+local classify = require("lua.standard.authoring.classification")
+
+function Group:concept(name, spec)
+    local symbol, check = classify(name, spec)
+    local predicate = R.concept(symbol, {where = check})
+    return register(self, symbol, {definitions = {predicate}})
+end
+
+local properties = require("lua.standard.authoring.properties")
+
+function Group:thing(name, checks)
+    if checks == nil then checks = {} end
+    checks = require("lua.symbol").snapshot(checks)
+    local fields = properties.declare(self, name, checks)
+    local fragment = {properties = checks}
+    local symbol = require("lua.standard.authoring.models").bind(name, fields, fragment)
+    local predicate = R.concept(symbol, {
+        where = function(subject) return a.get(subject, symbol.id) end,
+    })
+    fragment.fields = {{symbol.id, "bool", false}}
+    fragment.definitions = {predicate}
+    return register(self, symbol, fragment)
+end
+
+function Group:instance(symbol, id, values)
+    assert(S.is(symbol, "Concept") and symbol.classification == "Thing", "expected a Thing")
+    assert(self.ids[symbol.id] == symbol and symbol.instance, "expected a Thing from this group")
+    return symbol:instance(id, values)
 end
 
 function Group:relation(name,spec)
@@ -57,6 +90,7 @@ end
 
 function Group:participants(name,spec)
     local fragment=participants.define(name,spec)
+    require("lua.standard.authoring.named").participants(fragment, spec)
     register(self,fragment.members,{})
     return register(self,fragment.member,fragment),fragment.members
 end
@@ -68,6 +102,7 @@ function Group:zone(name,spec)
     local options={field=name}
     for key,value in pairs(spec) do
         assert(key~="field","a symbolic zone owns its storage key")
+        assert(zoneFields[key], name .. " unknown zone field " .. tostring(key))
         options[key]=value
     end
     local fragment=membership.zone(name,options)
@@ -86,6 +121,7 @@ function Group:zone(name,spec)
         assigned=operation("assigned",{spec.accepts}),
         contains=operation("contains",{spec.owner,spec.accepts}),
         visibility=spec.visibility,exclusive=fragment.exclusive,capacity=fragment.capacity})
+    require("lua.standard.authoring.named").zone(symbol, fragment, spec)
     return register(self,symbol,fragment)
 end
 
@@ -111,6 +147,10 @@ function Group:viewerList(name,zone)
     return register(self,symbol,{definitions={D.query(symbol,"","list",zone.members(a.actor()))}})
 end
 
+function Group:creation()
+    return require("lua.standard.authoring.models").creation(self)
+end
+
 function Group:library()
     return D.compose({},unpackValues(self.fragments))
 end
@@ -119,14 +159,30 @@ function Group:declare(graph)
     for index,symbol in ipairs(self.symbols) do
         graph:declare(symbol)
         local fragment=self.fragments[index]
+        if fragment.properties then fragment.published = true end
         local predicate=fragment.definitions and fragment.definitions[1]
         if predicate and (predicate.category or symbol.returns) then graph:index(symbol,predicate.body) end
     end
 end
 
+-- Stage the ordinary fragments so a late invalid name or option cannot
+-- leave an earlier zone installed when the author corrects and retries.
+function Group:defineAll(entries)
+    local staged = definitions()
+    staged.anyEntity = self.anyEntity
+    local bound = require("lua.standard.authoring.named").bind(staged, entries)
+
+    for _, symbol in ipairs(staged.symbols) do
+        assert(not self.ids[symbol.id], "duplicate definition " .. symbol.id)
+    end
+
+    for index, symbol in ipairs(staged.symbols) do
+        register(self, symbol, staged.fragments[index])
+    end
+    self.anyEntity = staged.anyEntity
+    return bound
+end
+
 local arguments=require("lua.authoring.arguments")
 arguments.exports("definitions:",Group,true)
-local function definitions()
-    return setmetatable({symbols={},fragments={},ids={}},{__index=Group})
-end
 return arguments.call("S.Definitions",definitions)
